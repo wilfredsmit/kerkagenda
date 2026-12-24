@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "wordpress",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["tests/testsite.sh"],
+      "port": 9400
+    }
+  ]
+}

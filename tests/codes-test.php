@@ -1,0 +1,85 @@
+<?php
+/**
+ * Tests voor de shortcodes. Draait in WordPress Playground, zie tests/test.sh.
+ */
+require '/wordpress/wp-load.php';
+require_once ABSPATH . 'wp-admin/includes/admin.php';
+
+use DeSchutse\{Diensten, Instellingen, Tijd};
+
+require '/tests/hulp.php';
+foreach ( array( -14, -7, 1, 8, 15 ) as $n ) {
+	bewaar( Diensten::TYPE, array( 'datum' => Tijd::nu()->modify( "$n days" )->format( 'Y-m-d' ), 'begintijd' => '10:00' ), "Dienst $n" );
+}
+// Een volgnummer in de id mag verschillen.
+$zonder_id = static fn( string $html ): string => preg_replace( '/bgds-(agenda|abonneren)-\d+/', 'id', $html );
+foreach ( array(
+	'[bgds_agenda]'                                 => '<!-- wp:bgds/agenda /-->',
+	'[bgds_eerstvolgende_dienst]'                   => '<!-- wp:bgds/eerstvolgende-dienst /-->',
+	'[bgds_diensten]'                               => '<!-- wp:bgds/dienstenlijst /-->',
+	'[bgds_diensten periode="afgelopen" aantal="1"]' => '<!-- wp:bgds/dienstenlijst {"periode":"afgelopen","aantal":1} /-->',
+	'[bgds_diensten periode="x" aantal="x"]'        => '<!-- wp:bgds/dienstenlijst {"aantal":1} /-->',
+	'[bgds_abonneren feed="diensten"]'              => '<!-- wp:bgds/abonneren {"feed":"diensten"} /-->',
+	'[bgds_abonneren feed="<script>"]'              => '<!-- wp:bgds/abonneren /-->',
+) as $code => $blok ) {
+	$html = do_shortcode( $code );
+	klopt( "$code gelijk aan blok", $zonder_id( do_blocks( $blok ) ), $zonder_id( $html ) );
+	klopt( "$code niet leeg", true, strlen( $html ) > 50 && ! str_contains( $html, '[bgds' ) );
+}
+klopt( 'aantal werkt', 2, substr_count( do_shortcode( '[bgds_diensten aantal="2"]' ), '<li' ) );
+klopt( 'opmaak wordt geladen', true, wp_style_is( 'bgds-stijl', 'enqueued' ) );
+
+// Tussen gewone tekst op een pagina, zonder kapotte alinea's.
+$html = apply_filters( 'the_content', "Welkom\n\n[bgds_agenda]\n\nTot ziens" );
+klopt( 'code tussen tekst', array( true, false ), array( (bool) preg_match( '#<p>Welkom</p>\s*<div [^>]*bgds-maand.*</div>\s*<p>Tot ziens</p>#s', $html ), str_contains( $html, '<p><div' ) ) );
+
+$html = apply_filters( 'the_content', "Welkom\n\n[bgds_details]\n\nTot ziens" );
+klopt( 'details tussen tekst', array( 0, 0 ), array( substr_count( $html, '<p><div' ), substr_count( $html, '<div' ) - substr_count( $html, '</div>' ) ) );
+
+// Abonneerknoppen direct na elkaar komen in één rij, hoe de codes ook onder elkaar staan.
+$alles    = '[bgds_abonneren]';
+$diensten = '[bgds_abonneren feed="diensten"]';
+$rijen    = static fn( string $inhoud ): array => array( substr_count( $h = apply_filters( 'the_content', $inhoud ), 'wp-block-bgds-abonneren' ), substr_count( $h, 'class="bgds-mini"' ), substr_count( $h, '<div' ) - substr_count( $h, '</div>' ), substr_count( $h, '<p>' ) + substr_count( $h, '<p ' ) - substr_count( $h, '</p>' ) );
+foreach ( array(
+	'aparte codeblokken' => "<!-- wp:shortcode -->\n$alles\n<!-- /wp:shortcode -->\n\n<!-- wp:shortcode -->\n$diensten\n<!-- /wp:shortcode -->",
+	'op één regel'       => "$alles $diensten",
+	'op twee regels'     => "$alles\n$diensten",
+	'met witregel'       => "$alles\n\n$diensten",
+	'als blokken'        => '<!-- wp:bgds/abonneren /-->' . "\n\n" . '<!-- wp:bgds/abonneren {"feed":"diensten"} /-->',
+) as $naam => $inhoud ) {
+	klopt( "knoppen naast elkaar: $naam", array( 1, 2, 0, 0 ), $rijen( $inhoud ) );
+}
+klopt( 'tekst ertussen: twee rijen', array( 2, 2, 0, 0 ), $rijen( "$alles\n\nof\n\n$diensten" ) );
+klopt( 'uitlijning', array( 1, 1, 0 ), array( substr_count( do_shortcode( '[bgds_abonneren uitlijning="rechts"]' ), 'class="bgds-mini is-rechts"' ), substr_count( do_blocks( '<!-- wp:bgds/abonneren {"uitlijning":"midden"} /-->' ), 'class="bgds-mini is-midden"' ), substr_count( do_shortcode( '[bgds_abonneren uitlijning="x\'><b>"]' ), 'is-' ) ) );
+klopt( 'uitlijning blijft bij samenvoegen', array( 1, 1 ), array( substr_count( $h = apply_filters( 'the_content', "$alles\n" . '[bgds_abonneren feed="diensten" uitlijning="midden"]' ), 'wp-block-bgds-abonneren' ), substr_count( $h, 'is-midden' ) ) );
+preg_match_all( '/ id="([^"]+)"/', apply_filters( 'the_content', "$alles $diensten" ), $ids );
+klopt( 'unieke ids', count( $ids[1] ), count( array_unique( $ids[1] ) ) );
+
+// Detailpagina als code.
+$dienst = Diensten::zoek( true, 1 )[0]['id'];
+$act    = bewaar( DeSchutse\Activiteiten::TYPE, array( 'datum' => Tijd::nu()->modify( '+3 days' )->format( 'Y-m-d' ), 'begintijd' => '18:00', 'omschrijving' => 'Samen eten' ), 'Maaltijd' );
+$pagina = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Gewone pagina' ) );
+$GLOBALS['post'] = get_post( $pagina );
+setup_postdata( $GLOBALS['post'] );
+$html = do_shortcode( '[bgds_details]' );
+klopt( 'details zonder nummer: eerstvolgende dienst', array( true, false ), array( str_contains( $html, '<h2 class="bgds-pagina__titel">Dienst 1</h2>' ), str_contains( $html, '<h1' ) ) );
+klopt( 'details met nummer van dienst', $html, do_shortcode( "[bgds_details id=\"$dienst\"]" ) );
+$html = do_shortcode( "[bgds_details id=$act breedte=breed]" );
+klopt( 'details van activiteit, breed, koppen kloppen', array( true, true, true ), array( str_contains( $html, '>Maaltijd</h2>' ), str_contains( $html, '<h3>Details</h3><p>Samen eten</p>' ), str_contains( $html, 'alignwide' ) ) );
+klopt( 'huidige pagina blijft ongemoeid', $pagina, get_the_ID() );
+wp_set_current_user( 0 );
+wp_update_post( array( 'ID' => $act, 'post_password' => 'proef' ) );
+$concept = wp_insert_post( array( 'post_type' => Diensten::TYPE, 'post_status' => 'draft', 'post_title' => 'Geheim' ) );
+foreach ( array( $act, $concept, $pagina, 999999, 0, -1, 'x' ) as $id ) {
+	klopt( "details: niets voor bezoekers bij $id", '', do_shortcode( "[bgds_details id=\"$id\"]" ) );
+}
+wp_set_current_user( get_user_by( 'login', 'redacteur' )->ID );
+klopt( 'details: redacteur krijgt uitleg, geen inhoud', array( true, false ), array( str_contains( $h = do_shortcode( "[bgds_details id=\"$concept\"]" ), 'Alleen zichtbaar voor redacteuren' ), str_contains( $h, 'Geheim' ) ) );
+ob_start();
+DeSchutse\Codes::code_bij_item( get_post( $dienst ) );
+DeSchutse\Codes::code_bij_item( get_post( $pagina ) );
+klopt( 'code staat bij de dienst, niet bij een pagina', 1, substr_count( ob_get_clean(), '[bgds_details id="' ) );
+ob_start();
+Instellingen::pagina();
+klopt( 'uitleg bij instellingen', true, str_contains( ob_get_clean(), '<code>[bgds_agenda]</code>' ) );
+klaar();

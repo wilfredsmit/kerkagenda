@@ -1,0 +1,25 @@
+<?php
+/** Gedeelde testfuncties. */
+$fout = 0;
+function klopt( string $naam, $verwacht, $echt ): void {
+	global $fout;
+	$ok = $verwacht === $echt;
+	$fout += $ok ? 0 : 1;
+	echo ( $ok ? 'ok    ' : 'FOUT  ' ) . $naam . ( $ok ? '' : ' verwacht ' . var_export( $verwacht, true ) . ' kreeg ' . var_export( $echt, true ) ) . "\n";
+}
+function klaar(): void {
+	global $fout;
+	echo $fout ? "\n$fout test(s) mislukt\n" : "\nAlles geslaagd\n";
+	if ( $fout ) {
+		throw new Exception( 'Tests mislukt' );
+	}
+}
+/** Slaat een item op zoals het formulier dat doet. */
+function bewaar( string $type, array $velden, string $titel, string $gebruiker = 'redacteur', int $id = 0 ): int {
+	wp_set_current_user( get_user_by( 'login', $gebruiker )->ID );
+	$id    = $id ?: wp_insert_post( array( 'post_type' => $type, 'post_status' => 'auto-draft', 'post_title' => 'x' ) );
+	$_POST = wp_slash( array( 'bgds' => $velden, 'bgds_nonce' => wp_create_nonce( $type . '_opslaan_' . $id ) ) );
+	wp_update_post( array( 'ID' => $id, 'post_status' => 'publish', 'post_title' => $titel ) );
+	$_POST = array();
+	return $id;
+}

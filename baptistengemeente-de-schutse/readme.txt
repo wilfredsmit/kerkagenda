@@ -1,0 +1,143 @@
+=== Baptistengemeente de Schutse ===
+Requires at least: 7.1
+Tested up to: 7.2
+Requires PHP: 8.3
+Stable tag: 1.14.1
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
+
+== Description ==
+
+* Diensten met datum, tijd, spreker, thema en een link om online te kijken.
+* Agenda met eenmalige en wekelijkse activiteiten, uitzonderingen en vakanties.
+* Agenda-abonnement (iCal) voor onder meer Apple Agenda, Google Agenda en Outlook.
+
+Redacteuren en beheerders kunnen alles invoeren. Auteurs en abonnees hebben geen toegang.
+Alle tijden zijn Nederlandse tijd (Europe/Amsterdam), ook als de website anders is ingesteld.
+
+= Blokken =
+
+* Eerstvolgende dienst
+* Dienstenlijst: komende of afgelopen diensten
+* Agenda: per maand de diensten en activiteiten samen
+* Abonneer op agenda
+
+= Korte codes =
+
+Voor plekken waar je geen blok kunt gebruiken:
+
+* [bgds_agenda]
+* [bgds_eerstvolgende_dienst]
+* [bgds_diensten periode="komend" aantal="10"], periode is komend of afgelopen
+* [bgds_details id="123" breedte="normaal"], zonder id de eerstvolgende dienst; breedte is normaal of breed
+* [bgds_abonneren feed="alles" uitlijning="links"], feed is alles, diensten of agenda; uitlijning is links, midden of rechts
+
+= Adressen van de agenda-abonnementen =
+
+* /kalender/de-schutse-agenda.ics: diensten en activiteiten
+* /kalender/de-schutse-diensten.ics: alleen diensten
+* /kalender/de-schutse-activiteiten.ics: alleen activiteiten
+
+De website moet via https bereikbaar zijn; anders werkt de abonneerknop niet in Apple Agenda.
+
+= Privacy =
+
+De plug-in heeft geen openbare formulieren en bewaart geen gegevens van bezoekers of leden.
+Een video op de website laadt pas nadat de bezoeker erop klikt, via youtube-nocookie.com.
+
+== Installation ==
+
+1. Ga als beheerder naar Plugins > Nieuwe plugin > Plugin uploaden.
+2. Kies baptistengemeente-de-schutse.zip, installeer en activeer.
+3. Controleer bij Agenda > Instellingen de link naar de online diensten.
+4. Zet de blokken op de gewenste pagina's.
+
+Bijwerken gaat op dezelfde manier: upload de nieuwe zip en kies voor vervangen.
+
+== Frequently Asked Questions ==
+
+= Wat gebeurt er met de gegevens als ik de plug-in verwijder? =
+
+Die blijven bewaard. Verwijderen wist geen diensten, activiteiten, vakanties, sprekers of instellingen.
+Ze zijn dan niet zichtbaar, maar komen terug zodra de plug-in weer is geïnstalleerd en geactiveerd.
+Wil je ze echt kwijt, verwijder ze dan eerst in WordPress zelf en leeg de prullenbak.
+
+= Een dienst of activiteit geeft "pagina niet gevonden" =
+
+Ga naar Instellingen > Permalinks en klik op Wijzigingen opslaan.
+
+== Changelog ==
+
+= 1.14.1 =
+* Kleine afbeelding op de agendakaart nu ook bij activiteiten.
+
+= 1.14.0 =
+* Agenda toont bij een dienst met een afbeelding een kleine versie daarvan op de kaart.
+
+= 1.13.3 =
+* Kaarten van de agenda en de dienstenlijst springen niet meer in als het thema lijsten laat inspringen.
+
+= 1.13.2 =
+* Pagina van een dienst of activiteit toont nu ook in een klassiek thema het menu en de voettekst van de website.
+
+= 1.13.1 =
+* Andere locatie van een dienst staat nu ook in de agenda, bij de eerstvolgende dienst en in het agenda-abonnement.
+* Snel bewerken en bulkacties publiceren geen dienst of activiteit zonder datum meer.
+* Pagina met een wachtwoord toont nu het wachtwoordveld.
+* Bladerlinks van de agenda blijven altijd op de eigen website.
+
+= 1.13.0 =
+* Code [bgds_details] om de gegevens van een dienst of activiteit op elke pagina te zetten.
+
+= 1.12.1 =
+* Afbeelding op de detailpagina gecentreerd.
+
+= 1.12.0 =
+* Detailpagina: titel, datum en tijd, en afbeelding onder elkaar, daaronder de twee kolommen.
+
+= 1.11.1 =
+* De pagina van een activiteit toont alleen de eerstvolgende keer.
+
+= 1.11.0 =
+* De pagina van een activiteit heeft dezelfde opmaak als die van een dienst.
+
+= 1.10.0 =
+* Nieuwe opmaak voor de pagina van een dienst, met afbeelding, locatie en knoppen voor kaart en route.
+
+= 1.9.0 =
+* Diensten, activiteiten, vakanties, sprekers en instellingen staan samen in één beheermenu Agenda.
+
+= 1.8.0 =
+* Agenda toont onder de komende activiteiten ook de eerdere diensten van de lopende maand.
+
+= 1.7.2 =
+* Maand boven de agenda begint met een hoofdletter.
+
+= 1.7.1 =
+* Maand boven de agenda in gewone letters; bladerknoppen rechts en met ronde hoeken.
+
+= 1.7.0 =
+* Abonneerknoppen links, in het midden of rechts.
+
+= 1.6.1 =
+* Abonneren met kleine knoppen naast elkaar.
+
+= 1.5.0 =
+* Korte codes om onderdelen op elke pagina te zetten.
+
+= 1.4.0 =
+* Transparantie van achtergronden instelbaar.
+
+= 1.3.0 =
+* Kleuren aanpasbaar bij Diensten > Instellingen.
+
+= 1.2.0 =
+* Agenda als kaarten met datum, tijd en omschrijving.
+
+= 1.1.0 =
+* Agenda per maand, met pijlen om te bladeren.
+
+= 1.0.0 =
+* Eerste versie.
