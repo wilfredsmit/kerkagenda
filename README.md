@@ -54,18 +54,16 @@ De plug-in werkt met blokthema's en met klassieke thema's.
 
 ## Installeren
 
-De knop **Code → Download ZIP** op GitHub geeft het hele project en kun je niet rechtstreeks in WordPress installeren. Maak eerst de zip van de plug-in:
-
-```bash
-./maak-zip.sh
-```
+Download **[kerkagenda.zip](https://github.com/wilfredsmit/kerkagenda/releases/latest/download/kerkagenda.zip)** van de nieuwste versie. Gebruik niet de knop **Code → Download ZIP**: die geeft het hele project en kun je niet in WordPress installeren.
 
 1. Ga in WordPress naar **Plugins → Nieuwe plugin → Plugin uploaden**.
 2. Kies `kerkagenda.zip`, installeer en activeer.
 3. Vul bij **Kerkagenda → Instellingen** het adres van de kerk, de link naar de online diensten en de standaardtijden in.
 4. Zet de blokken of codes op de gewenste pagina's.
 
-Verwijder je de plug-in, dan blijven alle gegevens bewaard.
+Bijwerken gaat op dezelfde manier: upload de nieuwe zip en kies voor vervangen. Verwijder je de plug-in, dan blijven alle gegevens bewaard.
+
+Zelf de zip maken uit de code kan met `./maak-zip.sh`.
 
 ## Op een pagina zetten
 
