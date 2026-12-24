@@ -17,6 +17,6 @@ fs.writeFileSync(doel, JSON.stringify(b));
 status=0
 ${PLAYGROUND:-npx @wp-playground/cli} run-blueprint --wp="${1:-7.2}" --php="${2:-8.3}" --verbosity=quiet \
 	--mount="$map/tests:/tests" --mount="$uit:/uit" \
-	--mount="$map/baptistengemeente-de-schutse.zip:/zip/plugin.zip" --blueprint="$uit/b.json" >"$uit/log" 2>&1 || status=1
+	--mount="$map/kerkagenda.zip:/zip/plugin.zip" --blueprint="$uit/b.json" >"$uit/log" 2>&1 || status=1
 cat "$uit/uit.txt" 2>/dev/null || status=1
 [ $status = 0 ] && grep -q 'Klaar: gegevens terug' "$uit/uit.txt" || { head -20 "$uit/log"; exit 1; }

@@ -1,4 +1,4 @@
-# Indeling van de plug-in
+# Indeling van Kerkagenda
 
 Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`.
 
@@ -24,9 +24,11 @@ Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`
 | Een blok in de editor | `blokken.js` en `blokken/<naam>/block.json` |
 | De opmaak van de pagina van een dienst of activiteit | `algemeen/class-detailpagina.php` en `algemeen/stijl.css` |
 
-Nieuwe klassen en tabbladen meld je aan in `baptistengemeente-de-schutse.php`.
+Nieuwe klassen en tabbladen meld je aan in `kerkagenda.php`.
 
 ## Niet wijzigen
+
+De mapnaam `baptistengemeente-de-schutse`: met een andere map ziet WordPress dit als een nieuwe plug-in.
 
 Namen die met `bgds_` beginnen, zoals inhoudstypen, velden, opties en codes, en de adressen van de agenda-abonnementen. Daar hangen bestaande gegevens, pagina's en abonnees aan.
 

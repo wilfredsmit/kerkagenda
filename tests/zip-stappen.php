@@ -5,7 +5,7 @@ require_once ABSPATH . 'wp-admin/includes/admin.php';
 require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 require_once __DIR__ . '/hulp.php';
 
-$plugin = 'baptistengemeente-de-schutse/baptistengemeente-de-schutse.php';
+$plugin = 'baptistengemeente-de-schutse/kerkagenda.php';
 wp_set_current_user( 1 );
 
 /** Alles wat van de plug-in in de database staat, behalve de versie voor de webadressen. */

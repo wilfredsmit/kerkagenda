@@ -1,15 +1,19 @@
 <?php
 /**
- * Plugin Name:       Baptistengemeente de Schutse
+ * Plugin Name:       Kerkagenda
+ * Plugin URI:        https://github.com/wilfredsmit/kerkagenda
  * Description:       Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
- * Version:           1.21.0
+ * Version:           1.22.2
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Baptistengemeente de Schutse
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       baptistengemeente-de-schutse
+ * Update URI:        false
  *
+ * De map en de text domain houden de oude naam: met een andere map ziet WordPress dit als een nieuwe plug-in.
+ * Update URI staat uit, zodat een andere plug-in met de naam Kerkagenda deze nooit kan vervangen.
  * Verwijderen van de plug-in wist bewust geen gegevens: er is geen uninstall.php.
  */
 
@@ -17,7 +21,7 @@ namespace DeSchutse;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '1.21.0';
+const VERSIE = '1.22.2';
 const BESTAND = __FILE__;
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
@@ -36,7 +40,7 @@ foreach ( array(
 }
 unset( $bgds_map, $bgds_klassen, $bgds_klasse );
 
-// De tabbladen staan op deze volgorde bij Agenda > Instellingen.
+// De tabbladen staan op deze volgorde bij Kerkagenda > Instellingen.
 Instellingen::start( new Algemeentab(), new Agendatab(), new Dienstentab(), new Activiteitentab(), new Vakantietab() );
 Kleuren::start();
 Blokken::start();

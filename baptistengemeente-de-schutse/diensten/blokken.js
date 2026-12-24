@@ -37,7 +37,7 @@
 		} ),
 		el( TextControl, {
 			label: __( 'Spreker', domein ),
-			help: __( 'Leeg toont alle sprekers. Schrijf de naam precies als bij Agenda > Sprekers.', domein ),
+			help: __( 'Leeg toont alle sprekers. Schrijf de naam precies als bij Kerkagenda > Sprekers.', domein ),
 			value: attributes.spreker,
 			onChange: ( spreker ) => setAttributes( { spreker } ),
 		} ),

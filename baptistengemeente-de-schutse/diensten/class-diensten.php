@@ -70,7 +70,7 @@ final class Diensten extends Inhoudstype {
 					'set_featured_image'       => __( 'Afbeelding kiezen', 'baptistengemeente-de-schutse' ),
 					'remove_featured_image'    => __( 'Afbeelding weghalen', 'baptistengemeente-de-schutse' ),
 					'use_featured_image'       => __( 'Als afbeelding gebruiken', 'baptistengemeente-de-schutse' ),
-					'menu_name'                => __( 'Agenda', 'baptistengemeente-de-schutse' ),
+					'menu_name'                => __( 'Kerkagenda', 'baptistengemeente-de-schutse' ),
 					'singular_name'            => __( 'Dienst', 'baptistengemeente-de-schutse' ),
 					'add_new'                  => __( 'Nieuwe dienst', 'baptistengemeente-de-schutse' ),
 					'add_new_item'             => __( 'Nieuwe dienst toevoegen', 'baptistengemeente-de-schutse' ),
@@ -136,7 +136,7 @@ final class Diensten extends Inhoudstype {
 				'label'  => __( 'Locatie', 'baptistengemeente-de-schutse' ),
 				'soort'  => 'text',
 				'opties' => is_admin() ? Locaties::namen() : array(),
-				'uitleg' => __( 'Kies een bekende locatie of typ een nieuwe; het adres vul je in bij Agenda > Locaties. Leeg is het adres van de kerk.', 'baptistengemeente-de-schutse' ),
+				'uitleg' => __( 'Kies een bekende locatie of typ een nieuwe; het adres vul je in bij Kerkagenda > Locaties. Leeg is het adres van de kerk.', 'baptistengemeente-de-schutse' ),
 			),
 			'livestream'     => array(
 				'label'  => __( 'Livestream', 'baptistengemeente-de-schutse' ),

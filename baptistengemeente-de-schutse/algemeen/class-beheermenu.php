@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Eén beheermenu "Agenda" voor diensten, activiteiten, vakanties, sprekers, locaties en instellingen.
+ * Eén beheermenu "Kerkagenda" voor diensten, activiteiten, vakanties, sprekers, locaties en instellingen.
  */
 final class Beheermenu {
 

@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Eén tabblad bij Agenda > Instellingen. Elk onderdeel heeft er een in zijn eigen map,
+ * Eén tabblad bij Kerkagenda > Instellingen. Elk onderdeel heeft er een in zijn eigen map,
  * met de instellingen, kleuren en codes die bij dat onderdeel horen.
  */
 abstract class Instellingentab {

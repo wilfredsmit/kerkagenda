@@ -115,7 +115,7 @@ final class Activiteiten extends Inhoudstype {
 				'label'  => __( 'Locatie', 'baptistengemeente-de-schutse' ),
 				'soort'  => 'text',
 				'opties' => is_admin() ? Locaties::namen() : array(),
-				'uitleg' => __( 'Kies een bekende locatie of typ een nieuwe; het adres vul je in bij Agenda > Locaties. Leeg is het adres van de kerk.', 'baptistengemeente-de-schutse' ),
+				'uitleg' => __( 'Kies een bekende locatie of typ een nieuwe; het adres vul je in bij Kerkagenda > Locaties. Leeg is het adres van de kerk.', 'baptistengemeente-de-schutse' ),
 			),
 			'omschrijving'   => array(
 				'label' => __( 'Omschrijving', 'baptistengemeente-de-schutse' ),

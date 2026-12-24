@@ -28,6 +28,7 @@ $opties = array();
 foreach ( array( 'algemeen', 'agenda', 'diensten', 'activiteiten', 'vakanties' ) as $tab ) {
 	$html  = $toon( $tab );
 	$groep = apply_filters( 'allowed_options', array() )[ "bgds_instellingen_$tab" ] ?? array();
+	klopt( "tab $tab: naam, versie en GitHub", 1, substr_count( $html, '<strong>Kerkagenda</strong> versie ' . DeSchutse\VERSIE . ' &middot; <a href="https://github.com/wilfredsmit/kerkagenda" target="_blank" rel="noopener">github.com/wilfredsmit/kerkagenda</a>' ) );
 	preg_match_all( '/ name="(bgds_[a-z_]+)/', $html, $namen );
 	klopt( "tab $tab: velden en groep gelijk", array( array(), array(), 1, 1 ), array( array_diff( $groep, $namen[1] ), array_diff( $namen[1], $groep ), substr_count( $html, 'aria-current="page"' ), substr_count( $html, "tab=$tab\" aria-current" ) ) );
 	klopt( "tab $tab: redacteur mag opslaan", $groep ? 'edit_others_pages' : 'manage_options', apply_filters( "option_page_capability_bgds_instellingen_$tab", 'manage_options' ) === 'edit_others_pages' && $groep ? 'edit_others_pages' : 'manage_options' );

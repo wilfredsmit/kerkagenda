@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * De pagina Agenda > Diensten importeren: rooster kiezen, controleren en dan pas diensten maken.
+ * De pagina Kerkagenda > Diensten importeren: rooster kiezen, controleren en dan pas diensten maken.
  *
  * Het bestand zelf wordt nergens bewaard; PHP gooit de upload na het verzoek weg.
  */

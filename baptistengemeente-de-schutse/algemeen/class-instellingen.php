@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * De pagina Agenda > Instellingen, met per onderdeel een tabblad. Een Redacteur mag alles wijzigen.
+ * De pagina Kerkagenda > Instellingen, met per onderdeel een tabblad. Een Redacteur mag alles wijzigen.
  *
  * Elk tabblad heeft een eigen groep opties: WordPress wist bij opslaan alles uit dezelfde groep dat niet is meegestuurd.
  */
@@ -73,12 +73,32 @@ final class Instellingen {
 		return self::$tabs[ is_string( $tab ) ? $tab : '' ] ?? reset( self::$tabs );
 	}
 
+	/** Naam, versie en GitHub-adres; ze komen uit de kop van het hoofdbestand. */
+	private static function over(): void {
+		$kop = get_file_data(
+			BESTAND,
+			array(
+				'naam'  => 'Plugin Name',
+				'adres' => 'Plugin URI',
+			)
+		);
+		printf(
+			'<p class="description"><strong>%1$s</strong> %2$s &middot; <a href="%3$s" target="_blank" rel="noopener">%4$s</a></p>',
+			esc_html( $kop['naam'] ),
+			/* translators: %s: versienummer. */
+			esc_html( sprintf( __( 'versie %s', 'baptistengemeente-de-schutse' ), VERSIE ) ),
+			esc_url( $kop['adres'] ),
+			esc_html( (string) preg_replace( '#^https?://#', '', $kop['adres'] ) )
+		);
+	}
+
 	public static function pagina(): void {
 		if ( ! current_user_can( self::RECHT ) ) {
 			return;
 		}
 		$gekozen = self::gekozen();
 		echo '<div class="wrap"><h1>' . esc_html( get_admin_page_title() ) . '</h1>';
+		self::over();
 		settings_errors();
 		echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Onderdelen', 'baptistengemeente-de-schutse' ) . '">';
 		foreach ( self::$tabs as $sleutel => $tab ) {

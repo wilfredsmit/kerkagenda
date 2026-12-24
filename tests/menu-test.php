@@ -9,7 +9,7 @@ $pagenow = 'index.php';
 require ABSPATH . 'wp-admin/menu.php';
 $slug = 'edit.php?post_type=bgds_dienst';
 $onze = static fn( array $menu ): array => array_values( array_map( static fn( array $m ): string => $m[0], array_filter( $menu, static fn( array $m ): bool => str_contains( $m[2], 'bgds_' ) ) ) );
-klopt( 'één hoofdmenu', array( 'Agenda' ), $onze( $menu ) );
+klopt( 'één hoofdmenu', array( 'Kerkagenda' ), $onze( $menu ) );
 klopt( 'onderdelen op volgorde', array( 'Diensten', 'Nieuwe dienst', 'Diensten importeren', 'Activiteiten', 'Nieuwe activiteit', 'Vakanties', 'Sprekers', 'Locaties', 'Instellingen' ), array_column( $submenu[ $slug ], 0 ) );
 klopt( 'geen los menu voor activiteiten', false, isset( $submenu['edit.php?post_type=bgds_activiteit'] ) );
 klopt( 'scherm van de instellingen', DeSchutse\Instellingen::scherm(), get_plugin_page_hookname( 'bgds_instellingen', $slug ) );

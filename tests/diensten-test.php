@@ -169,9 +169,9 @@ $eigen = wp_insert_post( array( 'post_type' => Diensten::TYPE, 'post_status' => 
 klopt( 'zelfgekozen adres blijft', 'eigen-adres', $pad( dienst( array( 'datum' => '2027-05-23', 'begintijd' => '10:00' ), 'Pinksteren', 'redacteur', true, $eigen ) ) );
 
 // Deactiveren wist niets.
-deactivate_plugins( 'baptistengemeente-de-schutse/baptistengemeente-de-schutse.php' );
+deactivate_plugins( 'baptistengemeente-de-schutse/kerkagenda.php' );
 klopt( 'gegevens na deactiveren', '2027-03-28', get_post_meta( $a, '_bgds_datum', true ) );
-activate_plugin( 'baptistengemeente-de-schutse/baptistengemeente-de-schutse.php' );
-klopt( 'geen uninstall-routine', false, is_uninstallable_plugin( 'baptistengemeente-de-schutse/baptistengemeente-de-schutse.php' ) );
+activate_plugin( 'baptistengemeente-de-schutse/kerkagenda.php' );
+klopt( 'geen uninstall-routine', false, is_uninstallable_plugin( 'baptistengemeente-de-schutse/kerkagenda.php' ) );
 
 klaar();

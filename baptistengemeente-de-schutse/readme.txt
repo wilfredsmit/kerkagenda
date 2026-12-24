@@ -1,8 +1,8 @@
-=== Baptistengemeente de Schutse ===
+=== Kerkagenda ===
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.21.0
+Stable tag: 1.22.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,11 +59,12 @@ Een video op de website laadt pas nadat de bezoeker erop klikt, via youtube-noco
 == Installation ==
 
 1. Ga als beheerder naar Plugins > Nieuwe plugin > Plugin uploaden.
-2. Kies baptistengemeente-de-schutse.zip, installeer en activeer.
-3. Loop de tabbladen bij Agenda > Instellingen na: adres, kleuren, link naar de online diensten en standaardtijden.
+2. Kies kerkagenda.zip, installeer en activeer. In de lijst met plug-ins staat hij als Kerkagenda.
+3. Loop de tabbladen bij Kerkagenda > Instellingen na: adres, kleuren, link naar de online diensten en standaardtijden.
 4. Zet de blokken op de gewenste pagina's.
 
 Bijwerken gaat op dezelfde manier: upload de nieuwe zip en kies voor vervangen.
+Kom je van versie 1.22.0 of ouder, klik daarna op Plugin activeren. Tot dan is de agenda niet zichtbaar op de website.
 
 == Frequently Asked Questions ==
 
@@ -78,6 +79,18 @@ Wil je ze echt kwijt, verwijder ze dan eerst in WordPress zelf en leeg de prulle
 Ga naar Instellingen > Permalinks en klik op Wijzigingen opslaan.
 
 == Changelog ==
+
+= 1.22.2 =
+* Het menu Agenda in het beheer heet nu Kerkagenda.
+
+= 1.22.1 =
+* Het hoofdbestand heet nu kerkagenda.php. Na het bijwerken moet je de plug-in daarom één keer opnieuw activeren. Gegevens en instellingen blijven bewaard.
+
+= 1.22.0 =
+* Naam, versienummer en GitHub-adres van de plug-in staan bovenaan bij Kerkagenda > Instellingen.
+
+= 1.21.1 =
+* De plug-in heet nu Kerkagenda. Gegevens, codes, webadressen en agenda-abonnementen blijven gelijk.
 
 = 1.21.0 =
 * Nieuw onderdeel Locaties, te kiezen bij diensten en activiteiten. Een wijziging van naam of adres geldt overal.
