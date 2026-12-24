@@ -49,8 +49,10 @@ foreach ( array( 'Proefthema', 'Proeftekst' ) as $nr => $tekst ) {
 	$plek  = array_map( static fn( string $s ) => strpos( $html, $s ), array( 'KOP-THEMA', 'bgds-pagina__titel', $tekst, 'VOET-THEMA' ) );
 	$orde  = $plek;
 	sort( $orde );
+	klopt( "$tekst: knop Terug naast de titel, zonder script naar de startpagina", array( 1, true ), array( preg_match( '#</h1><a class="bgds-pagina__terug" href="' . preg_quote( home_url( '/' ), '#' ) . '">.*?Terug</a></div>#', $html ), wp_script_is( 'bgds-terug', 'enqueued' ) ) );
 	klopt( "$tekst: tussen kop en voet van thema, één titel", array( true, true, 1 ), array( ! in_array( false, $plek, true ), $plek === $orde, substr_count( $html, '<h1' ) ) );
 }
 query_posts( array( 'post_type' => 'page' ) );
 klopt( 'andere pagina ongemoeid', '/t/page.php', Detailpagina::sjabloon( '/t/page.php' ) );
+klopt( 'code op andere pagina: geen knop Terug', array( true, false ), array( str_contains( $html = do_shortcode( '[bgds_details id="' . $items[0] . '"]' ), 'bgds-pagina__titel' ), str_contains( $html, 'pagina__terug' ) ) );
 klaar();

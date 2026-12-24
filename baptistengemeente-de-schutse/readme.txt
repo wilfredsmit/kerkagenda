@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.15.0
+Stable tag: 1.19.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -11,6 +11,7 @@ Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tone
 == Description ==
 
 * Diensten met datum, tijd, spreker, thema en een link om online te kijken.
+* Diensten van een kwartaal in één keer overnemen uit het rooster in Word.
 * Agenda met eenmalige en wekelijkse activiteiten, uitzonderingen en vakanties.
 * Agenda-abonnement (iCal) voor onder meer Apple Agenda, Google Agenda en Outlook.
 
@@ -31,7 +32,7 @@ Alle tijden zijn Nederlandse tijd (Europe/Amsterdam), ook als de website anders 
 Voor plekken waar je geen blok kunt gebruiken:
 
 * [bgds_agenda]
-* [bgds_eerstvolgende_dienst]
+* [bgds_eerstvolgende_dienst weergave="tekst"], weergave is tekst of kaart
 * [bgds_diensten periode="komend" aantal="10" spreker=""], periode is komend of afgelopen
 * [bgds_activiteiten aantal="10"]
 * [bgds_vakanties aantal="10"]
@@ -49,6 +50,7 @@ De website moet via https bereikbaar zijn; anders werkt de abonneerknop niet in 
 = Privacy =
 
 De plug-in heeft geen openbare formulieren en bewaart geen gegevens van bezoekers of leden.
+Bij het importeren van een rooster worden namen van vrijwilligers niet overgenomen en wordt het bestand niet bewaard.
 Een video op de website laadt pas nadat de bezoeker erop klikt, via youtube-nocookie.com.
 
 == Installation ==
@@ -73,6 +75,19 @@ Wil je ze echt kwijt, verwijder ze dan eerst in WordPress zelf en leeg de prulle
 Ga naar Instellingen > Permalinks en klik op Wijzigingen opslaan.
 
 == Changelog ==
+
+= 1.19.0 =
+* Bij het importeren van diensten kun je afbeeldingen kiezen of uploaden, per dienst of voor alle aangevinkte diensten tegelijk.
+* Opgelost: in sommige thema's deden de knoppen voor de vorige en volgende maand niets.
+
+= 1.18.0 =
+* Diensten importeren uit het kwartaalrooster in Word, met een controlescherm vooraf.
+
+= 1.17.0 =
+* Knop "Terug" naast de titel op de pagina van een dienst of activiteit.
+
+= 1.16.0 =
+* Eerstvolgende dienst als compacte kaart, bijvoorbeeld voor de startpagina: [bgds_eerstvolgende_dienst weergave="kaart"].
 
 = 1.15.0 =
 * Instellingen verdeeld over tabbladen: Algemeen, Agenda, Diensten, Activiteiten en Vakanties, elk met de codes die erbij horen.

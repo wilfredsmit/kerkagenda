@@ -375,6 +375,30 @@ a.bgds-maand__knop:focus-visible {
 	transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
+/* Losse kaart van de eerstvolgende dienst: zo min mogelijk witruimte, ook als het thema die aan alinea's en koppen geeft. */
+.bgds-eerstvolgende {
+	container-type: inline-size;
+	margin-block: 0 !important;
+	padding: 0;
+}
+
+.bgds-eerstvolgende .bgds-kaart {
+	gap: 0.6rem 1.25rem;
+	padding: 1rem 1.25rem;
+}
+
+.bgds-eerstvolgende .bgds-kaart__wat > * {
+	padding: 0;
+	line-height: 1.5;
+}
+
+@container (min-width: 34.01em) {
+	.bgds-eerstvolgende .bgds-kaart__beeld {
+		width: 10.5rem;
+		height: 7.5rem;
+	}
+}
+
 @media (hover: hover) {
 	.bgds-kaart:hover {
 		transform: translateY(-4px) scale(1.02);

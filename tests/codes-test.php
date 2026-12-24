@@ -27,6 +27,12 @@ foreach ( array(
 	klopt( "$code niet leeg", true, strlen( $html ) > 50 && ! str_contains( $html, '[bgds' ) );
 }
 klopt( 'aantal werkt', 2, substr_count( do_shortcode( '[bgds_diensten aantal="2"]' ), '<li' ) );
+$kaart = do_shortcode( '[bgds_eerstvolgende_dienst weergave="kaart"]' );
+klopt( 'kaart: één kaart van de eerste dienst, zonder extra kop, met opmaak', array( 1, true, false, true ), array( substr_count( $kaart, '<li' ), str_contains( $kaart, '>Dienst 1</a>' ), str_contains( $kaart, 'Eerstvolgende dienst' ), wp_style_is( 'bgds-agenda', 'enqueued' ) ) );
+klopt( 'kaart gelijk aan blok', do_blocks( '<!-- wp:bgds/eerstvolgende-dienst {"weergave":"kaart"} /-->' ), $kaart );
+klopt( 'onbekende weergave wordt tekst', do_shortcode( '[bgds_eerstvolgende_dienst]' ), do_shortcode( '[bgds_eerstvolgende_dienst weergave="x"]' ) );
+$html = apply_filters( 'the_content', "Welkom\n\n[bgds_eerstvolgende_dienst weergave=\"kaart\"]\n\nTot ziens" );
+klopt( 'kaart geeft geen lege alinea\'s', 0, preg_match( '#<p>\s*(<div|</p>)#', $html ) );
 klopt( 'opmaak wordt geladen', true, wp_style_is( 'bgds-stijl', 'enqueued' ) );
 
 // Tussen gewone tekst op een pagina, zonder kapotte alinea's.

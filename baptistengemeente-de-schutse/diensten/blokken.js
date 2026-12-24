@@ -6,7 +6,17 @@
 	const { SelectControl, RangeControl, TextControl } = wp.components;
 	const domein = 'baptistengemeente-de-schutse';
 
-	blokken.metVoorbeeld( 'bgds/eerstvolgende-dienst' );
+	blokken.metVoorbeeld( 'bgds/eerstvolgende-dienst', ( attributes, setAttributes ) => [
+		el( SelectControl, {
+			label: __( 'Weergave', domein ),
+			value: attributes.weergave,
+			options: [
+				{ value: 'tekst', label: __( 'Tekst met kop', domein ) },
+				{ value: 'kaart', label: __( 'Kaart, zoals in de agenda', domein ) },
+			],
+			onChange: ( weergave ) => setAttributes( { weergave } ),
+		} ),
+	] );
 
 	blokken.metVoorbeeld( 'bgds/dienstenlijst', ( attributes, setAttributes ) => [
 		el( SelectControl, {

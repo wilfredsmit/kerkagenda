@@ -35,6 +35,18 @@ code { font-size: .9em; }
 <p>Na afloop staat een dienst tot het eind van de maand onder <em>Eerdere diensten deze maand</em>. Daarna vind je hem door in de agenda terug te bladeren.</p>
 <p>Gaat een dienst niet door? Verplaats hem naar de prullenbak. De dienst verdwijnt dan ook uit de agenda.</p>
 
+<h2>Diensten van een kwartaal importeren</h2>
+<ol>
+<li>Ga naar <strong>Agenda → Diensten importeren</strong>, kies het rooster in Word (.docx) en klik op <strong>Rooster lezen</strong>. Er wordt dan nog niets opgeslagen.</li>
+<li>Controleer de lijst. De regel onder de datum, bijvoorbeeld <em>Avondmaal</em>, wordt de naam van de dienst. Medewerking, bijvoorbeeld van het combo, komt bij de bijzonderheden. Alles is aan te passen.</li>
+<li>Vul de begintijd in van diensten door de week. In het rooster staan geen tijden; op zondag is de standaardtijd ingevuld.</li>
+<li>Kies zo nodig een afbeelding: met <strong>Kiezen</strong> voor één dienst, of met <strong>Eén afbeelding voor alle aangevinkte diensten</strong>. Je kunt er een uit de mediabibliotheek nemen of een nieuwe uploaden.</li>
+<li>Kijk of <strong>Online te bekijken</strong> klopt. Staat er in het rooster een x bij Video, dan is dat vinkje uit.</li>
+<li>Klik op <strong>Opslaan als concept</strong> om ze later te publiceren, of op <strong>Meteen publiceren</strong>.</li>
+</ol>
+<p>Staat er al een dienst op een datum, dan zie je dat erbij en is het vinkje uit. Een gewijzigd rooster past bestaande diensten niet aan; doe dat bij de dienst zelf. Namen van vrijwilligers worden niet overgenomen en het Word-bestand wordt niet bewaard.</p>
+<p>De opzet van het rooster moet gelijk blijven: een tabel met een rij <em>Datum</em>, en rijen met de namen <em>Voorganger</em>, <em>Medewerking</em> en <em>Video</em>.</p>
+
 <h2>Een activiteit toevoegen</h2>
 <ol>
 <li>Ga naar <strong>Agenda → Nieuwe activiteit</strong> en vul de naam in.</li>
@@ -85,6 +97,7 @@ code { font-size: .9em; }
 <tr><th>Code</th><th>Wat het toont</th></tr>
 <tr><td><code>[bgds_agenda]</code></td><td>De agenda per maand</td></tr>
 <tr><td><code>[bgds_eerstvolgende_dienst]</code></td><td>De eerstvolgende dienst, kort</td></tr>
+<tr><td><code>[bgds_eerstvolgende_dienst weergave="kaart"]</code></td><td>De eerstvolgende dienst als compacte kaart, bijvoorbeeld voor de startpagina</td></tr>
 <tr><td><code>[bgds_details]</code></td><td>De eerstvolgende dienst met afbeelding en alle gegevens</td></tr>
 <tr><td><code>[bgds_details id="123"]</code></td><td>Eén vaste dienst of activiteit; de juiste code staat bij het bewerken in het vak Publiceren</td></tr>
 <tr><td><code>[bgds_diensten]</code></td><td>De komende 10 diensten</td></tr>

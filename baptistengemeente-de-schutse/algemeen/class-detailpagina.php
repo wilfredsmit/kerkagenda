@@ -34,6 +34,10 @@ final class Detailpagina {
 	 */
 	public static function html( int $post_id, string $onder = '', string $tekst = '', string $zij = '' ): string {
 		$html = '<h1 class="bgds-pagina__titel">' . esc_html( wp_strip_all_tags( get_the_title( $post_id ) ) ) . '</h1>';
+		// Alleen op de eigen pagina; met de code [bgds_details] op een andere pagina is er niets om naar terug te gaan.
+		if ( is_singular( array( Diensten::TYPE, Activiteiten::TYPE ) ) && get_queried_object_id() === $post_id ) {
+			$html = '<div class="bgds-pagina__regel">' . $html . self::terug() . '</div>';
+		}
 		if ( '' !== $onder ) {
 			$beeld = get_the_post_thumbnail( $post_id, 'full', array( 'loading' => 'eager' ) );
 			$html  = '<header class="bgds-pagina__kop">' . $html . '<p class="bgds-pagina__datum">' . esc_html( $onder ) . '</p>'
@@ -46,6 +50,14 @@ final class Detailpagina {
 			$html .= get_the_password_form( $post_id );
 		}
 		return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bgds-pagina' ) ) . '>' . $html . '</div>';
+	}
+
+	/** Naar de vorige pagina via terug.js; zonder vorige pagina op deze website naar de startpagina. */
+	private static function terug(): string {
+		wp_enqueue_script( 'bgds-terug' );
+		return '<a class="bgds-pagina__terug" href="' . esc_url( home_url( '/' ) ) . '">'
+			. '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+			. esc_html__( 'Terug', 'baptistengemeente-de-schutse' ) . '</a>';
 	}
 
 	/** Kopje met waarde in de zijkolom; de waarde is al ge-escaped. */

@@ -102,13 +102,14 @@ final class Dienstentab extends Instellingentab {
 					'spreker' => '',
 				),
 			),
-			'bgds_eerstvolgende_dienst' => array( 'bgds/eerstvolgende-dienst', array() ),
+			'bgds_eerstvolgende_dienst' => array( 'bgds/eerstvolgende-dienst', array( 'weergave' => 'tekst' ) ),
 		);
 	}
 
 	public function uitleg(): array {
 		return array(
 			'[bgds_eerstvolgende_dienst]'                    => __( 'Eerstvolgende dienst', 'baptistengemeente-de-schutse' ),
+			'[bgds_eerstvolgende_dienst weergave="kaart"]'   => __( 'Eerstvolgende dienst als kaart, zoals in de agenda. Compact, bijvoorbeeld voor de startpagina.', 'baptistengemeente-de-schutse' ),
 			'[bgds_diensten]'                                => __( 'De komende 10 diensten', 'baptistengemeente-de-schutse' ),
 			'[bgds_diensten periode="afgelopen" aantal="5"]' => __( 'De laatste 5 diensten', 'baptistengemeente-de-schutse' ),
 			'[bgds_diensten spreker="ds. Jansen"]'           => __( 'Alleen diensten van deze spreker. Schrijf de naam precies als bij Agenda > Sprekers.', 'baptistengemeente-de-schutse' ),

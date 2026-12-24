@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Baptistengemeente de Schutse
  * Description:       Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
- * Version:           1.15.0
+ * Version:           1.19.0
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Baptistengemeente de Schutse
@@ -17,14 +17,14 @@ namespace DeSchutse;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '1.15.0';
+const VERSIE = '1.19.0';
 const BESTAND = __FILE__;
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
 foreach ( array(
 	'algemeen'     => array( 'tijd', 'video', 'instellingentab', 'algemeentab', 'instellingen', 'kleuren', 'inhoudstype', 'detailpagina', 'blokken', 'codes', 'beheermenu' ),
 	'sprekers'     => array( 'sprekers' ),
-	'diensten'     => array( 'dienstentab', 'diensten', 'dienstblokken' ),
+	'diensten'     => array( 'dienstentab', 'diensten', 'dienstblokken', 'rooster', 'dienstimport' ),
 	'vakanties'    => array( 'vakantietab', 'vakanties', 'vakantieblokken' ),
 	'activiteiten' => array( 'activiteitentab', 'activiteiten', 'activiteitblokken' ),
 	'agenda'       => array( 'agendatab', 'agenda', 'agendablokken', 'ical' ),
@@ -46,6 +46,7 @@ Beheermenu::start();
 Sprekers::start();
 ( new Diensten() )->start();
 ( new Dienstblokken() )->start();
+( new Dienstimport() )->start();
 ( new Activiteiten() )->start();
 ( new Activiteitblokken() )->start();
 ( new Vakanties() )->start();

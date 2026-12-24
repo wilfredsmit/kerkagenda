@@ -199,6 +199,55 @@ final class Diensten extends Inhoudstype {
 		wp_set_object_terms( $post_id, '' === $waarden['spreker'] ? array() : array( $waarden['spreker'] ), Sprekers::TAXONOMIE );
 	}
 
+	/**
+	 * Maakt een nieuwe dienst buiten het formulier om, zoals bij importeren.
+	 *
+	 * @param array<string,mixed> $waarden   Goedgekeurd door controleer().
+	 * @param int                 $afbeelding Nummer in de mediabibliotheek, of 0.
+	 */
+	public function maak( string $titel, array $waarden, bool $publiceer, int $afbeelding = 0 ): bool {
+		$id = wp_insert_post(
+			array(
+				'post_type'   => self::TYPE,
+				'post_status' => 'draft',
+				'post_title'  => wp_slash( $titel ),
+			)
+		);
+		if ( ! $id ) {
+			return false;
+		}
+		$this->bewaar( $id, $waarden );
+		if ( $afbeelding ) {
+			set_post_thumbnail( $id, $afbeelding );
+		}
+		// Pas nu de datum bekend is, volgt het webadres; en zo staat een dienst nooit half op de website.
+		return 0 !== wp_update_post(
+			array(
+				'ID'          => $id,
+				'post_status' => $publiceer ? 'publish' : 'draft',
+			)
+		);
+	}
+
+	/**
+	 * Alle diensten op een dag, ook concepten.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function op_datum( string $datum ): array {
+		$ids = get_posts(
+			array(
+				'post_type'      => self::TYPE,
+				'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_key'       => self::META['datum'], // phpcs:ignore WordPress.DB.SlowDBQuery -- alleen bij importeren.
+				'meta_value'     => $datum, // phpcs:ignore WordPress.DB.SlowDBQuery -- alleen bij importeren.
+			)
+		);
+		return array_values( array_filter( array_map( array( self::class, 'gegevens' ), $ids ) ) );
+	}
+
 	/** Na een andere standaardduur: opnieuw berekenen wanneer komende diensten zonder eindtijd afgelopen zijn. */
 	public static function werk_einde_bij(): void {
 		$ids = get_posts(

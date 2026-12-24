@@ -25,6 +25,16 @@ final class Blokken {
 			)
 		);
 		wp_register_script(
+			'bgds-terug',
+			plugins_url( 'algemeen/terug.js', BESTAND ),
+			array(),
+			VERSIE,
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+		wp_register_script(
 			'bgds-blokken',
 			plugins_url( 'algemeen/blokken.js', BESTAND ),
 			array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-element', 'wp-i18n', 'wp-server-side-render' ),

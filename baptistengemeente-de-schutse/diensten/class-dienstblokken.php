@@ -24,8 +24,12 @@ final class Dienstblokken {
 		Blokken::sjabloon( Diensten::TYPE, __( 'Dienst', 'baptistengemeente-de-schutse' ), __( 'Toont één dienst met alle gegevens.', 'baptistengemeente-de-schutse' ), '<!-- wp:bgds/dienst-details {"align":"wide"} /-->' );
 	}
 
-	public function eerstvolgende_dienst(): string {
+	/** @param array<string,mixed> $attributen */
+	public function eerstvolgende_dienst( array $attributen = array() ): string {
 		$diensten = Diensten::zoek( true, 1 );
+		if ( $diensten && 'kaart' === ( $attributen['weergave'] ?? '' ) ) {
+			return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bgds-eerstvolgende' ) ) . '>' . ( new Agendablokken() )->dienstkaart( $diensten[0] ) . '</div>';
+		}
 		$inhoud   = '<h2 class="bgds-dienst__kop">' . esc_html__( 'Eerstvolgende dienst', 'baptistengemeente-de-schutse' ) . '</h2>';
 		if ( ! $diensten ) {
 			$inhoud .= '<p>' . esc_html__( 'Er is nog geen volgende dienst bekend.', 'baptistengemeente-de-schutse' ) . '</p>';

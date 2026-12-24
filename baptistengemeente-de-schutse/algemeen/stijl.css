@@ -34,6 +34,65 @@
 	overflow-wrap: anywhere;
 }
 
+/* Titel met rechts de knop Terug, in de stijl van de pijlknoppen van de agenda. Past het langste woord er niet naast, dan staat de knop erboven. */
+.bgds-pagina__regel {
+	display: flex;
+	flex-wrap: wrap-reverse;
+	gap: 0.75rem 1rem;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.bgds-pagina__regel .bgds-pagina__titel {
+	flex: 1;
+	max-width: 100%;
+	padding: 0;
+	overflow-wrap: break-word;
+}
+
+.bgds-pagina__terug {
+	display: inline-flex;
+	flex: none;
+	gap: 0.35rem;
+	align-items: center;
+	box-sizing: border-box;
+	height: 2.75rem;
+	margin-inline-start: auto;
+	padding-inline: 0.8rem 1.1rem;
+	border: 1px solid var(--bgds-rand);
+	border-radius: 14px;
+	background: var(--bgds-kaart);
+	box-shadow: 0 4px 10px color-mix(in srgb, var(--bgds-schaduw) 9%, transparent);
+	color: var(--bgds-accent);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bgds-pagina__terug:focus-visible {
+	outline: 3px solid var(--bgds-accent);
+	outline-offset: 2px;
+}
+
+@media (hover: hover) {
+	.bgds-pagina__terug:hover {
+		transform: translateY(-2px) scale(1.02);
+		box-shadow: 0 7px 16px color-mix(in srgb, var(--bgds-schaduw) 16%, transparent);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bgds-pagina__terug {
+		transition: none;
+	}
+
+	.bgds-pagina__terug:hover {
+		transform: none;
+	}
+}
+
 .bgds-pagina__datum {
 	margin: 0.5rem 0 0;
 	font-size: 1.125rem;

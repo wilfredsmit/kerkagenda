@@ -31,6 +31,7 @@ final class Beheermenu {
 		$volgorde = array(
 			self::OUDER,
 			'post-new.php?post_type=' . Diensten::TYPE,
+			Dienstimport::PAGINA,
 			'edit.php?post_type=' . Activiteiten::TYPE,
 			'post-new.php?post_type=' . Activiteiten::TYPE,
 			'edit.php?post_type=' . Vakanties::TYPE,

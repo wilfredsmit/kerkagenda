@@ -18,6 +18,16 @@ final class Agendablokken {
 	}
 
 	public function registreer(): void {
+		wp_register_script(
+			'bgds-maand',
+			plugins_url( 'agenda/maand.js', BESTAND ),
+			array(),
+			VERSIE,
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
 		Blokken::voeg_toe( 'agenda', array( 'agenda' => array( $this, 'agenda' ) ) );
 	}
 
@@ -50,13 +60,14 @@ final class Agendablokken {
 			}
 		}
 
+		wp_enqueue_script( 'bgds-maand' );
 		$id   = wp_unique_prefixed_id( 'bgds-agenda-' );
 		$html = '<div class="bgds-maand__kop"><h2 class="bgds-maand__titel">' . esc_html( ucfirst( Tijd::toon( $maand, 'F Y' ) ) ) . '</h2>'
 			. '<nav class="bgds-maand__knoppen" aria-label="' . esc_attr__( 'Maand kiezen', 'baptistengemeente-de-schutse' ) . '">'
 			/* translators: %s: maand en jaar. */
-			. $this->pijl( $maand > $eerste ? $maand->modify( '-1 month' ) : null, __( 'Vorige maand: %s', 'baptistengemeente-de-schutse' ), 'm15 5-7 7 7 7', $id )
+			. $this->pijl( $maand > $eerste ? $maand->modify( '-1 month' ) : null, __( 'Vorige maand: %s', 'baptistengemeente-de-schutse' ), 'm15 5-7 7 7 7' )
 			/* translators: %s: maand en jaar. */
-			. $this->pijl( $maand < $laatst ? $maand->modify( '+1 month' ) : null, __( 'Volgende maand: %s', 'baptistengemeente-de-schutse' ), 'm9 5 7 7-7 7', $id )
+			. $this->pijl( $maand < $laatst ? $maand->modify( '+1 month' ) : null, __( 'Volgende maand: %s', 'baptistengemeente-de-schutse' ), 'm9 5 7 7-7 7' )
 			. '</nav></div>';
 		$html .= $momenten
 			? '<ul class="bgds-kaarten">' . implode( '', array_map( array( $this, 'rij' ), $momenten ) ) . '</ul>'
@@ -99,14 +110,21 @@ final class Agendablokken {
 		return array_map( array( $this, 'dienst_als_moment' ), $diensten );
 	}
 
-	private function pijl( ?\DateTimeImmutable $maand, string $label, string $pad, string $id ): string {
+	private function pijl( ?\DateTimeImmutable $maand, string $label, string $pad ): string {
 		$teken = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="' . $pad . '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 		if ( ! $maand ) {
 			return '<span class="bgds-maand__knop is-uit">' . $teken . '</span>';
 		}
+		// Bewust zonder "#bgds-agenda-1": thema's als Divi vangen zulke links op om te scrollen en openen de maand dan niet. Zie maand.js.
 		// Eén schuine streep vooraan; "//ander-domein" zou naar een andere website wijzen.
 		$adres = '/' . ltrim( add_query_arg( self::VAR, $maand->format( 'Y-m' ) ), '/' );
-		return '<a class="bgds-maand__knop" rel="nofollow" href="' . esc_url( $adres . '#' . $id ) . '" aria-label="' . esc_attr( sprintf( $label, Tijd::toon( $maand, 'F Y' ) ) ) . '">' . $teken . '</a>';
+		return '<a class="bgds-maand__knop" rel="nofollow" href="' . esc_url( $adres ) . '" aria-label="' . esc_attr( sprintf( $label, Tijd::toon( $maand, 'F Y' ) ) ) . '">' . $teken . '</a>';
+	}
+
+	/** Eén dienst als losse, compacte kaart; bijvoorbeeld voor de startpagina. @param array<string,mixed> $dienst */
+	public function dienstkaart( array $dienst ): string {
+		wp_enqueue_style( 'bgds-agenda' );
+		return '<ul class="bgds-kaarten">' . $this->rij( $this->dienst_als_moment( $dienst ) ) . '</ul>';
 	}
 
 	/** Twee kaarten om de kleuren op de instellingenpagina te laten zien. */
