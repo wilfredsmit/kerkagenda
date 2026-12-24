@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Baptistengemeente de Schutse
  * Description:       Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
- * Version:           1.19.0
+ * Version:           1.21.0
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Baptistengemeente de Schutse
@@ -17,13 +17,14 @@ namespace DeSchutse;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '1.19.0';
+const VERSIE = '1.21.0';
 const BESTAND = __FILE__;
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
 foreach ( array(
 	'algemeen'     => array( 'tijd', 'video', 'instellingentab', 'algemeentab', 'instellingen', 'kleuren', 'inhoudstype', 'detailpagina', 'blokken', 'codes', 'beheermenu' ),
 	'sprekers'     => array( 'sprekers' ),
+	'locaties'     => array( 'locaties' ),
 	'diensten'     => array( 'dienstentab', 'diensten', 'dienstblokken', 'rooster', 'dienstimport' ),
 	'vakanties'    => array( 'vakantietab', 'vakanties', 'vakantieblokken' ),
 	'activiteiten' => array( 'activiteitentab', 'activiteiten', 'activiteitblokken' ),
@@ -44,6 +45,7 @@ Detailpagina::start();
 Beheermenu::start();
 
 Sprekers::start();
+Locaties::start();
 ( new Diensten() )->start();
 ( new Dienstblokken() )->start();
 ( new Dienstimport() )->start();
@@ -54,12 +56,13 @@ Sprekers::start();
 ( new Agendablokken() )->start();
 ( new Ical() )->start();
 
-// Na installatie of update één keer de webadressen verversen.
+// Na installatie of update één keer de webadressen verversen en oude locaties overnemen.
 add_action(
 	'init',
 	static function (): void {
 		if ( VERSIE !== get_option( 'bgds_versie' ) ) {
 			flush_rewrite_rules();
+			Locaties::neem_over();
 			update_option( 'bgds_versie', VERSIE );
 		}
 	},

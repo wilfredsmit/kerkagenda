@@ -66,10 +66,10 @@ final class Activiteitblokken {
 			$extra[] = __( 'Gaat niet door in vakanties.', 'baptistengemeente-de-schutse' );
 		}
 		$zij = $extra ? Detailpagina::gegeven( __( 'Bijzonderheden', 'baptistengemeente-de-schutse' ), implode( '<br>', array_map( 'esc_html', $extra ) ) ) : '';
-		// Een ingevulde locatie is vaak een zaal; daar heeft een kaart geen zin.
-		$zij .= '' !== $activiteit['locatie']
+		// Zonder adres is een locatie meestal een zaal in de kerk; daar heeft een kaart geen zin.
+		$zij .= '' !== $activiteit['locatie'] && '' === $activiteit['adres']
 			? Detailpagina::gegeven( __( 'Locatie', 'baptistengemeente-de-schutse' ), esc_html( $activiteit['locatie'] ) )
-			: Detailpagina::adres( Algemeentab::locatie() );
+			: Detailpagina::adres( '' !== $activiteit['locatie'] ? $activiteit['locatie'] . "\n" . $activiteit['adres'] : Algemeentab::locatie() );
 
 		// Ook bij een eenmalige activiteit, want die kan vervallen of verplaatst zijn.
 		if ( $activiteit['wekelijks'] || $activiteit['uitzonderingen'] ) {

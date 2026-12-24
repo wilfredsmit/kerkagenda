@@ -9,14 +9,14 @@ use DeSchutse\{Activiteiten, Diensten, Ical, Tijd};
 
 $dag  = Tijd::nu()->modify( '+2 days' )->format( 'Y-m-d' );
 $code = '&lt;script&gt;alert(1)&lt;/script&gt; " onclick="x';
-$d    = bewaar( Diensten::TYPE, array( 'datum' => $dag, 'begintijd' => '10:00', 'spreker' => $code, 'thema' => $code, 'bijzonderheden' => $code, 'locatie' => "$code\nMarkt 1", 'livestream' => '1' ), $code );
+$d    = bewaar( Diensten::TYPE, array( 'datum' => $dag, 'begintijd' => '10:00', 'spreker' => $code, 'thema' => $code, 'bijzonderheden' => $code, 'locatie' => locatie( $code . ' kerk', $code ), 'livestream' => '1' ), $code );
 $a    = bewaar( Activiteiten::TYPE, array( 'datum' => $dag, 'begintijd' => '12:00', 'locatie' => $code, 'omschrijving' => $code ), $code );
 // Ook als er langs het formulier om iets in de database is gekomen.
-foreach ( array( array( $d, '_bgds_thema' ), array( $d, '_bgds_bijzonderheden' ), array( $a, '_bgds_omschrijving' ), array( $a, '_bgds_locatie' ) ) as list( $id, $sleutel ) ) {
+foreach ( array( array( $d, '_bgds_thema' ), array( $d, '_bgds_bijzonderheden' ), array( $a, '_bgds_omschrijving' ) ) as list( $id, $sleutel ) ) {
 	update_post_meta( $id, $sleutel, '<script>alert(2)</script><img src=x onerror=alert(3)>' );
 }
 $html = '';
-foreach ( array( '[bgds_agenda]', '[bgds_eerstvolgende_dienst]', '[bgds_diensten]', '[bgds_details]', "[bgds_details id=$a]", '[bgds_abonneren]' ) as $kort ) {
+foreach ( array( '[bgds_agenda]', '[bgds_overzicht]', '[bgds_eerstvolgende_dienst]', '[bgds_diensten]', '[bgds_details]', "[bgds_details id=$a]", '[bgds_abonneren]' ) as $kort ) {
 	$html .= do_shortcode( $kort );
 }
 foreach ( array( array( new Diensten(), $d ), array( new Activiteiten(), $a ) ) as list( $type, $id ) ) {
@@ -24,6 +24,11 @@ foreach ( array( array( new Diensten(), $d ), array( new Activiteiten(), $a ) ) 
 	$type->formulier( get_post( $id ) );
 	$html .= ob_get_clean();
 }
+$plek = get_the_terms( $d, 'bgds_locatie' )[0];
+update_term_meta( $plek->term_id, 'bgds_adres', '</textarea><script>alert(4)</script>' );
+ob_start();
+DeSchutse\Locaties::veld_bewerken( $plek );
+$html .= ob_get_clean() . DeSchutse\Locaties::kolom( '', 'bgds_adres', $plek->term_id ) . do_shortcode( "[bgds_details id=$d]" );
 $gevonden = array();
 $lezer    = new WP_HTML_Tag_Processor( $html );
 while ( $lezer->next_tag() ) {
@@ -38,8 +43,8 @@ preg_match_all( '/href="([^"]*bgds_maand[^"]*)"/', do_shortcode( '[bgds_agenda]'
 klopt( 'bladerlinks blijven op de eigen site', array( 2, 0 ), array( count( $links[1] ), count( preg_grep( '#^//#', $links[1] ) ) ) );
 
 // Andere locatie overal zichtbaar.
-$e = bewaar( Diensten::TYPE, array( 'datum' => $dag, 'begintijd' => '08:00', 'locatie' => "Grote Kerk\nMarkt 1" ), 'Elders' );
-foreach ( array( '[bgds_agenda]', '[bgds_eerstvolgende_dienst]' ) as $kort ) {
+$e = bewaar( Diensten::TYPE, array( 'datum' => $dag, 'begintijd' => '08:00', 'locatie' => locatie( 'Grote Kerk', 'Markt 1' ) ), 'Elders' );
+foreach ( array( '[bgds_agenda]', '[bgds_overzicht]', '[bgds_eerstvolgende_dienst]' ) as $kort ) {
 	$_GET['bgds_maand'] = substr( $dag, 0, 7 );
 	klopt( "andere locatie in $kort", true, str_contains( do_shortcode( $kort ), 'Locatie: Grote Kerk, Markt 1' ) );
 }

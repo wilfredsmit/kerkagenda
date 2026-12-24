@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Het blok Agenda: per maand kaarten met diensten en activiteiten.
+ * Diensten en activiteiten samen op kaarten: de agenda per maand en het overzicht van wat er komt.
  */
 final class Agendablokken {
 
@@ -28,13 +28,29 @@ final class Agendablokken {
 				'in_footer' => true,
 			)
 		);
-		Blokken::voeg_toe( 'agenda', array( 'agenda' => array( $this, 'agenda' ) ) );
+		Blokken::voeg_toe(
+			'agenda',
+			array(
+				'agenda'    => array( $this, 'agenda' ),
+				'overzicht' => array( $this, 'overzicht' ),
+			)
+		);
 	}
 
 	public function agenda(): string {
 		// Alleen lezen: kiest welke maand zichtbaar is, daarom geen nonce.
 		$maand = $_GET[ self::VAR ] ?? ''; // phpcs:ignore WordPress.Security -- gecontroleerd in weergave().
 		return $this->weergave( is_string( $maand ) ? $maand : '', Tijd::nu() );
+	}
+
+	/** De eerstvolgende diensten en activiteiten samen, op volgorde van tijd. @param array<string,mixed> $attributen */
+	public function overzicht( array $attributen = array() ): string {
+		$nu       = Tijd::nu();
+		$aantal   = min( 50, max( 1, (int) ( $attributen['aantal'] ?? 10 ) ) );
+		$momenten = array_slice( $this->tussen( $nu, $nu->modify( '+1 year' ) ), 0, $aantal );
+		return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bgds-overzicht' ) ) . '>'
+			. ( $momenten ? $this->kaarten( $momenten ) : $this->leeg( __( 'Er staat op dit moment niets gepland.', 'baptistengemeente-de-schutse' ) ) )
+			. '</div>';
 	}
 
 	/** Eén maand. Een lege, ongeldige of te verre maand wordt de huidige; van die maand tonen we eerst wat nog komt en daaronder de voorbije diensten. */
@@ -69,13 +85,19 @@ final class Agendablokken {
 			/* translators: %s: maand en jaar. */
 			. $this->pijl( $maand < $laatst ? $maand->modify( '+1 month' ) : null, __( 'Volgende maand: %s', 'baptistengemeente-de-schutse' ), 'm9 5 7 7-7 7' )
 			. '</nav></div>';
-		$html .= $momenten
-			? '<ul class="bgds-kaarten">' . implode( '', array_map( array( $this, 'rij' ), $momenten ) ) . '</ul>'
-			: '<p class="bgds-maand__leeg">' . esc_html( $maand == $huidig ? __( 'Er staat deze maand niets meer gepland.', 'baptistengemeente-de-schutse' ) : __( 'Er staat in deze maand niets gepland.', 'baptistengemeente-de-schutse' ) ) . '</p>'; // phpcs:ignore Universal.Operators.StrictComparisons -- datums vergelijken op waarde.
+		if ( $momenten ) {
+			$html .= $this->kaarten( $momenten );
+		} elseif ( $maand < $huidig ) {
+			$html .= $this->leeg( __( 'Er stond in deze maand niets gepland.', 'baptistengemeente-de-schutse' ) );
+		} elseif ( $maand > $huidig ) {
+			$html .= $this->leeg( __( 'Er staat in deze maand nog niets gepland.', 'baptistengemeente-de-schutse' ) );
+		} else {
+			$html .= $this->leeg( __( 'Er staat deze maand niets meer gepland.', 'baptistengemeente-de-schutse' ) );
+		}
 		$eerder = $maand == $huidig ? $this->eerdere_diensten( $huidig, $nu ) : array(); // phpcs:ignore Universal.Operators.StrictComparisons -- datums vergelijken op waarde.
 		if ( $eerder ) {
 			$html .= '<h3 class="bgds-maand__eerder">' . esc_html__( 'Eerdere diensten deze maand', 'baptistengemeente-de-schutse' ) . '</h3>'
-				. '<ul class="bgds-kaarten">' . implode( '', array_map( array( $this, 'rij' ), $eerder ) ) . '</ul>';
+				. $this->kaarten( $eerder );
 		}
 		return '<div ' . get_block_wrapper_attributes(
 			array(
@@ -93,10 +115,29 @@ final class Agendablokken {
 	private function momenten( \DateTimeImmutable $maand, \DateTimeImmutable $nu ): array {
 		$tot      = $maand->modify( '+1 month' );
 		$van      = $tot > $nu ? max( $maand, $nu ) : $maand;
+		return array_filter( $this->tussen( $van, $tot ), static fn( array $m ): bool => $m['start'] >= $maand );
+	}
+
+	/**
+	 * Diensten en activiteiten die (deels) binnen de periode vallen, op volgorde van tijd.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function tussen( \DateTimeImmutable $van, \DateTimeImmutable $tot ): array {
 		$momenten = array_merge( array_map( array( $this, 'dienst_als_moment' ), Diensten::tussen( $van, $tot ) ), Agenda::momenten( $van, $tot ) );
-		$momenten = array_filter( $momenten, static fn( array $m ): bool => $m['start'] >= $maand );
 		usort( $momenten, static fn( array $a, array $b ): int => $a['start'] <=> $b['start'] );
 		return $momenten;
+	}
+
+	/** @param array<int,array<string,mixed>> $momenten */
+	private function kaarten( array $momenten ): string {
+		return '<ul class="bgds-kaarten">' . implode( '', array_map( array( $this, 'rij' ), $momenten ) ) . '</ul>';
+	}
+
+	/** Melding in de vorm van een kaart. Bewust geen <p>: thema's geven alinea's eigen witruimte, waardoor de tekst scheef staat. */
+	private function leeg( string $tekst ): string {
+		return '<div class="bgds-leeg"><span class="bgds-leeg__vak" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" focusable="false"><path d="M7 3v3m10-3v3M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+			. '<span>' . esc_html( $tekst ) . '</span></div>';
 	}
 
 	/**
@@ -124,7 +165,7 @@ final class Agendablokken {
 	/** Eén dienst als losse, compacte kaart; bijvoorbeeld voor de startpagina. @param array<string,mixed> $dienst */
 	public function dienstkaart( array $dienst ): string {
 		wp_enqueue_style( 'bgds-agenda' );
-		return '<ul class="bgds-kaarten">' . $this->rij( $this->dienst_als_moment( $dienst ) ) . '</ul>';
+		return $this->kaarten( array( $this->dienst_als_moment( $dienst ) ) );
 	}
 
 	/** Twee kaarten om de kleuren op de instellingenpagina te laten zien. */

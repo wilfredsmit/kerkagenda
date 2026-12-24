@@ -199,7 +199,7 @@ a.bgds-maand__knop:focus-visible {
 	text-transform: none;
 }
 
-.bgds-maand__leeg,
+.bgds-leeg,
 .bgds-kaart {
 	border: 1px solid var(--bgds-rand);
 	border-radius: 24px;
@@ -208,9 +208,26 @@ a.bgds-maand__knop:focus-visible {
 	color: var(--bgds-titel);
 }
 
-.bgds-maand__leeg {
-	margin: 0;
-	padding: 1.5em;
+/* Melding als er niets is; zelfde maten als een kaart. */
+.bgds-leeg {
+	display: flex;
+	gap: 1.5em;
+	align-items: center;
+	padding: 1.6em 1.9em;
+	font-size: 1rem;
+	line-height: 1.4;
+}
+
+.bgds-leeg__vak {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 4.6em;
+	height: 4.6em;
+	border-radius: 1.3em;
+	background: var(--bgds-vlak);
+	color: var(--bgds-accent);
 }
 
 /* !important: zie .bgds-lijst in algemeen/stijl.css. */
@@ -375,25 +392,34 @@ a.bgds-maand__knop:focus-visible {
 	transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Losse kaart van de eerstvolgende dienst: zo min mogelijk witruimte, ook als het thema die aan alinea's en koppen geeft. */
-.bgds-eerstvolgende {
+/* Losse kaart van de eerstvolgende dienst, en het overzicht: zo min mogelijk witruimte, ook als het thema die aan alinea's en koppen geeft. */
+.bgds-eerstvolgende,
+.bgds-overzicht {
 	container-type: inline-size;
 	margin-block: 0 !important;
 	padding: 0;
 }
 
-.bgds-eerstvolgende .bgds-kaart {
+.bgds-eerstvolgende .bgds-kaart,
+.bgds-overzicht .bgds-kaart,
+.bgds-overzicht .bgds-leeg {
 	gap: 0.6rem 1.25rem;
 	padding: 1rem 1.25rem;
 }
 
-.bgds-eerstvolgende .bgds-kaart__wat > * {
+.bgds-overzicht .bgds-kaarten {
+	gap: 0.8rem;
+}
+
+.bgds-eerstvolgende .bgds-kaart__wat > *,
+.bgds-overzicht .bgds-kaart__wat > * {
 	padding: 0;
 	line-height: 1.5;
 }
 
 @container (min-width: 34.01em) {
-	.bgds-eerstvolgende .bgds-kaart__beeld {
+	.bgds-eerstvolgende .bgds-kaart__beeld,
+	.bgds-overzicht .bgds-kaart__beeld {
 		width: 10.5rem;
 		height: 7.5rem;
 	}
@@ -433,6 +459,16 @@ a.bgds-maand__knop:focus-visible {
 }
 
 @container (max-width: 34em) {
+	.bgds-leeg {
+		gap: 1em;
+		padding: 1.1em;
+	}
+
+	.bgds-leeg__vak {
+		width: 3.7em;
+		height: 3.7em;
+	}
+
 	.bgds-kaart {
 		grid-template-columns: auto 1fr;
 		gap: 0.6em 1em;

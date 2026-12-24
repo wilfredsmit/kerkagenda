@@ -9,7 +9,8 @@ Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`
 | `activiteiten` | Activiteiten: formulier (ook "Nieuwe activiteit"), uitzonderingen, lijst |
 | `vakanties` | Vakanties: formulier en lijst |
 | `sprekers` | De lijst met sprekers |
-| `agenda` | Kaarten per maand, abonneerknoppen, iCal en het berekenen van data |
+| `locaties` | De lijst met locaties en hun adres |
+| `agenda` | Kaarten per maand, het overzicht van diensten en activiteiten samen, abonneerknoppen, iCal en het berekenen van data |
 
 ## Wat staat waar
 

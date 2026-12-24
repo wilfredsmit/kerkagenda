@@ -15,6 +15,7 @@ function gegevens(): array {
 		$wpdb->get_results( "SELECT ID, post_type, post_title, post_name, post_status FROM $wpdb->posts WHERE post_type LIKE 'bgds\\_%' ORDER BY ID", ARRAY_A ),
 		$wpdb->get_results( "SELECT m.post_id, m.meta_key, m.meta_value FROM $wpdb->postmeta m JOIN $wpdb->posts p ON p.ID = m.post_id WHERE p.post_type LIKE 'bgds\\_%' ORDER BY m.meta_id", ARRAY_A ),
 		$wpdb->get_results( "SELECT t.name, r.object_id FROM $wpdb->terms t JOIN $wpdb->term_taxonomy x ON x.term_id = t.term_id JOIN $wpdb->term_relationships r ON r.term_taxonomy_id = x.term_taxonomy_id WHERE x.taxonomy LIKE 'bgds\\_%' ORDER BY r.object_id", ARRAY_A ),
+		$wpdb->get_results( "SELECT term_id, meta_key, meta_value FROM $wpdb->termmeta WHERE meta_key LIKE 'bgds\\_%' ORDER BY meta_id", ARRAY_A ),
 		get_option( 'bgds_livestream_url' ),
 	);
 }
@@ -28,12 +29,12 @@ switch ( $stap ) {
 	case 'vul':
 		$zondag = ( new DateTimeImmutable( 'next sunday' ) )->format( 'Y-m-d' );
 		bewaar( 'bgds_dienst', array( 'datum' => $zondag, 'begintijd' => '10:00', 'spreker' => 'ds. Test', 'thema' => 'Hoop', 'livestream' => '1' ), 'Ochtenddienst' );
-		bewaar( 'bgds_activiteit', array( 'herhaling' => 'week', 'datum' => $zondag, 'begintijd' => '19:30' ), 'Bidstond' );
+		bewaar( 'bgds_activiteit', array( 'herhaling' => 'week', 'datum' => $zondag, 'begintijd' => '19:30', 'locatie' => locatie( 'Grote Kerk', 'Markt 1' ) ), 'Bidstond' );
 		bewaar( 'bgds_vakantie', array( 'begindatum' => '2027-07-10', 'einddatum' => '2027-08-22' ), 'Zomer' );
 		update_option( 'bgds_livestream_url', 'https://voorbeeld.nl/live' );
 		$g = gegevens();
 		klopt( 'drie items', 3, count( $g[0] ) );
-		klopt( 'spreker', 1, count( $g[2] ) );
+		klopt( 'spreker en locatie', 2, count( $g[2] ) );
 		update_option( 'zip_test', $g );
 		update_option( 'zip_test_ical', DeSchutse\Ical::kalender( 'alles' ) );
 		break;

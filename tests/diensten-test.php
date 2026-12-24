@@ -132,7 +132,7 @@ update_option( Algemeentab::LOCATIE, " De <b>Schutse</b>\n\n  Kerkstraat 1 & 2\n
 klopt( 'adres opgeschoond', "De Schutse\nKerkstraat 1 & 2\nHoogeveen", html_entity_decode( Algemeentab::locatie() ) );
 $html = $pagina( $d );
 klopt( 'adres met kaart en route', array( true, true ), array( str_contains( $html, 'maps/search/?api=1&#038;query=De%20Schutse%2C%20Kerkstraat%201%20%26%202%2C%20Hoogeveen"' ), str_contains( $html, 'maps/dir/?api=1&#038;destination=De%20Schutse' ) ) );
-dienst( $basis + array( 'locatie' => "Grote Kerk\nMarkt 1", 'thema' => 'Hoop <b>nu</b>', 'spreker' => 'ds. Jansen', 'bijzonderheden' => "Een & twee\n\nDrie <script>x</script>", 'livestream' => '1' ), 'Kaal', 'redacteur', true, $d );
+dienst( $basis + array( 'locatie' => locatie( 'Grote Kerk', 'Markt 1' ), 'thema' => 'Hoop <b>nu</b>', 'spreker' => 'ds. Jansen', 'bijzonderheden' => "Een & twee\n\nDrie <script>x</script>", 'livestream' => '1' ), 'Kaal', 'redacteur', true, $d );
 $html = $pagina( $d );
 klopt( 'andere locatie gaat voor', array( true, false ), array( str_contains( $html, "Grote Kerk<br />\nMarkt 1" ), str_contains( $html, 'Kerkstraat' ) ) );
 klopt( 'tekst in alinea\'s, zonder scripts', array( true, true, false ), array( (bool) preg_match( '#<p>Een &(amp|\#038); twee</p>\s*<p>Drie#', $html ), str_contains( $html, '<strong>Thema: Hoop nu</strong>' ), str_contains( $html, '<script' ) ) );

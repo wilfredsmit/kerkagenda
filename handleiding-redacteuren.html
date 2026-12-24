@@ -18,7 +18,7 @@ code { font-size: .9em; }
 </head>
 <body>
 <h1>Handleiding diensten en agenda</h1>
-<p>Voor redacteuren van de website van Baptistengemeente de Schutse. Je logt in op WordPress en werkt in het menu links bij <strong>Agenda</strong>. Daar staan diensten, activiteiten, vakanties, sprekers en instellingen bij elkaar.</p>
+<p>Voor redacteuren van de website van Baptistengemeente de Schutse. Je logt in op WordPress en werkt in het menu links bij <strong>Agenda</strong>. Daar staan diensten, activiteiten, vakanties, sprekers, locaties en instellingen bij elkaar.</p>
 
 <h2>Een dienst toevoegen</h2>
 <ol>
@@ -26,7 +26,7 @@ code { font-size: .9em; }
 <li>Vul de naam in, bijvoorbeeld <em>Ochtenddienst</em>, en kies de datum. Het webadres wordt vanzelf gemaakt van de naam en de datum.</li>
 <li>Controleer de begintijd. Er staat al een standaardtijd ingevuld, normaal 10:00 uur.</li>
 <li>Vul in wat je weet: spreker, thema en bijzonderheden. Zonder eindtijd rekent de website met een standaardduur, normaal 75 minuten. Een lege regel in de bijzonderheden begint een nieuwe alinea.</li>
-<li>Is de dienst ergens anders? Vul dan <strong>Andere locatie</strong> in: naam, straat en plaats onder elkaar.</li>
+<li>Is de dienst ergens anders? Kies dan bij <strong>Locatie</strong> een bekende locatie of typ een nieuwe naam. Laat het veld anders leeg; dan geldt het adres van de kerk.</li>
 <li>Kies zo nodig rechts een <strong>Afbeelding</strong>. Een liggende afbeelding van minstens 1300 pixels breed past het mooist. In de agenda staat er een kleine, bijgesneden versie van; zorg dus dat het belangrijkste in het midden staat.</li>
 <li>Laat het vinkje <strong>Bekijk de dienst online</strong> aan als de dienst wordt uitgezonden.</li>
 <li>Klik op <strong>Publiceren</strong>. De dienst staat nu ook in de agenda.</li>
@@ -52,7 +52,7 @@ code { font-size: .9em; }
 <li>Ga naar <strong>Agenda → Nieuwe activiteit</strong> en vul de naam in.</li>
 <li>Kies bij Herhaling <strong>Eenmalig</strong> of <strong>Elke week</strong>.</li>
 <li>Vul datum en begintijd in. Bij een wekelijkse activiteit is dit de eerste keer; de dag van de week volgt hieruit. Zonder eindtijd rekent de website met een standaardduur, normaal 90 minuten.</li>
-<li>Vul zo nodig <strong>Herhalen tot en met</strong>, locatie en omschrijving in. Laat je de locatie leeg, dan toont de pagina het adres van de kerk met knoppen voor kaart en route.</li>
+<li>Vul zo nodig <strong>Herhalen tot en met</strong>, locatie en omschrijving in. Bij de locatie kies je een bekende of typ je een nieuwe naam. Laat je de locatie leeg, dan toont de pagina het adres van de kerk met knoppen voor kaart en route.</li>
 <li>Kies zo nodig rechts een <strong>Afbeelding</strong>. Die staat klein in de agenda; bij een wekelijkse activiteit op elke datum.</li>
 <li>Klik op <strong>Publiceren</strong>.</li>
 </ol>
@@ -64,6 +64,14 @@ code { font-size: .9em; }
 <li><strong>Verplaatst</strong>: vul alleen in wat verandert, dus een nieuwe datum of een nieuwe tijd.</li>
 </ul>
 <p>Klik daarna op <strong>Bijwerken</strong>.</p>
+
+<h2>Locaties</h2>
+<p>Bij <strong>Agenda → Locaties</strong> staan de plekken die je bij een dienst of activiteit kunt kiezen, bijvoorbeeld een zaal of een andere kerk. Een nieuwe naam die je bij een dienst of activiteit typt, komt er vanzelf bij.</p>
+<ul>
+<li>Vul bij een locatie buiten de eigen kerk het <strong>Adres</strong> in, met straat en plaats onder elkaar. Dan staan er knoppen voor kaart en route op de website. Bij een zaal in de eigen kerk laat je het adres leeg.</li>
+<li>Wijzig je een naam of adres, dan verandert dat bij alle diensten en activiteiten op die locatie, ook bij eerdere.</li>
+<li>Verwijderen kan alleen als de locatie nergens meer wordt gebruikt. Dat zie je bij <strong>Gebruikt bij</strong>; concepten en de prullenbak tellen mee.</li>
+</ul>
 
 <h2>Vakanties</h2>
 <p>Voeg bij <strong>Agenda → Vakanties</strong> een vakantie toe met de eerste en de laatste dag. Wekelijkse activiteiten staan in die periode niet in de agenda. Diensten en eenmalige activiteiten blijven gewoon staan.</p>
@@ -88,6 +96,7 @@ code { font-size: .9em; }
 <tr><td>Activiteitenlijst</td><td>De komende activiteiten; je kiest zelf het aantal</td></tr>
 <tr><td>Vakanties</td><td>De lopende en komende vakanties</td></tr>
 <tr><td>Agenda</td><td>Diensten en activiteiten samen, per maand, met pijlen om te bladeren</td></tr>
+<tr><td>Komende diensten en activiteiten</td><td>De eerstvolgende diensten en activiteiten samen in één overzicht; je kiest zelf het aantal</td></tr>
 <tr><td>Abonneer op agenda</td><td>Een kleine knop waarmee bezoekers de agenda in hun eigen agenda zetten; links, in het midden of rechts</td></tr>
 </table>
 
@@ -96,6 +105,8 @@ code { font-size: .9em; }
 <table>
 <tr><th>Code</th><th>Wat het toont</th></tr>
 <tr><td><code>[bgds_agenda]</code></td><td>De agenda per maand</td></tr>
+<tr><td><code>[bgds_overzicht]</code></td><td>De komende 10 diensten en activiteiten samen</td></tr>
+<tr><td><code>[bgds_overzicht aantal="5"]</code></td><td>Hetzelfde overzicht met een eigen aantal, van 1 tot en met 50. Een wekelijkse activiteit telt elke week mee</td></tr>
 <tr><td><code>[bgds_eerstvolgende_dienst]</code></td><td>De eerstvolgende dienst, kort</td></tr>
 <tr><td><code>[bgds_eerstvolgende_dienst weergave="kaart"]</code></td><td>De eerstvolgende dienst als compacte kaart, bijvoorbeeld voor de startpagina</td></tr>
 <tr><td><code>[bgds_details]</code></td><td>De eerstvolgende dienst met afbeelding en alle gegevens</td></tr>

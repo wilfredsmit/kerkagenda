@@ -3,10 +3,20 @@
 
 	const el = wp.element.createElement;
 	const { __ } = wp.i18n;
-	const { SelectControl } = wp.components;
+	const { RangeControl, SelectControl } = wp.components;
 	const domein = 'baptistengemeente-de-schutse';
 
 	blokken.metVoorbeeld( 'bgds/agenda' );
+
+	blokken.metVoorbeeld( 'bgds/overzicht', ( attributes, setAttributes ) => [
+		el( RangeControl, {
+			label: __( 'Aantal', domein ),
+			value: attributes.aantal,
+			min: 1,
+			max: 50,
+			onChange: ( aantal ) => setAttributes( { aantal } ),
+		} ),
+	] );
 
 	blokken.metVoorbeeld( 'bgds/abonneren', ( attributes, setAttributes ) => [
 		el( SelectControl, {

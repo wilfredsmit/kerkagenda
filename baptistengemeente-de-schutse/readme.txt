@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.19.0
+Stable tag: 1.21.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,6 +12,7 @@ Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tone
 
 * Diensten met datum, tijd, spreker, thema en een link om online te kijken.
 * Diensten van een kwartaal in één keer overnemen uit het rooster in Word.
+* Lijst met locaties en adressen, te kiezen bij diensten en activiteiten.
 * Agenda met eenmalige en wekelijkse activiteiten, uitzonderingen en vakanties.
 * Agenda-abonnement (iCal) voor onder meer Apple Agenda, Google Agenda en Outlook.
 
@@ -25,6 +26,7 @@ Alle tijden zijn Nederlandse tijd (Europe/Amsterdam), ook als de website anders 
 * Activiteitenlijst: de komende activiteiten
 * Vakanties: lopende en komende vakanties
 * Agenda: per maand de diensten en activiteiten samen
+* Komende diensten en activiteiten: één overzicht, zonder bladeren
 * Abonneer op agenda
 
 = Korte codes =
@@ -32,6 +34,7 @@ Alle tijden zijn Nederlandse tijd (Europe/Amsterdam), ook als de website anders 
 Voor plekken waar je geen blok kunt gebruiken:
 
 * [bgds_agenda]
+* [bgds_overzicht aantal="10"], de eerstvolgende diensten en activiteiten samen; aantal is 1 tot en met 50
 * [bgds_eerstvolgende_dienst weergave="tekst"], weergave is tekst of kaart
 * [bgds_diensten periode="komend" aantal="10" spreker=""], periode is komend of afgelopen
 * [bgds_activiteiten aantal="10"]
@@ -66,7 +69,7 @@ Bijwerken gaat op dezelfde manier: upload de nieuwe zip en kies voor vervangen.
 
 = Wat gebeurt er met de gegevens als ik de plug-in verwijder? =
 
-Die blijven bewaard. Verwijderen wist geen diensten, activiteiten, vakanties, sprekers of instellingen.
+Die blijven bewaard. Verwijderen wist geen diensten, activiteiten, vakanties, sprekers, locaties of instellingen.
 Ze zijn dan niet zichtbaar, maar komen terug zodra de plug-in weer is geïnstalleerd en geactiveerd.
 Wil je ze echt kwijt, verwijder ze dan eerst in WordPress zelf en leeg de prullenbak.
 
@@ -75,6 +78,15 @@ Wil je ze echt kwijt, verwijder ze dan eerst in WordPress zelf en leeg de prulle
 Ga naar Instellingen > Permalinks en klik op Wijzigingen opslaan.
 
 == Changelog ==
+
+= 1.21.0 =
+* Nieuw onderdeel Locaties, te kiezen bij diensten en activiteiten. Een wijziging van naam of adres geldt overal.
+* Activiteiten op een locatie met een adres krijgen ook knoppen voor kaart en route.
+* Eerder ingevulde locaties komen vanzelf in de lijst. Maak voor het bijwerken wel een reservekopie: een oudere versie van de plug-in toont ze niet meer.
+
+= 1.20.0 =
+* Komende diensten en activiteiten samen in één overzicht, met een zelf gekozen aantal: [bgds_overzicht aantal="10"].
+* Een maand zonder diensten of activiteiten is netter vormgegeven, met een eigen tekst voor voorbije maanden.
 
 = 1.19.0 =
 * Bij het importeren van diensten kun je afbeeldingen kiezen of uploaden, per dienst of voor alle aangevinkte diensten tegelijk.

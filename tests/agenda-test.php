@@ -116,6 +116,8 @@ klopt( 'op tijd gesorteerd', array( 'Ochtenddienst', 'Bidstond', 'Avonddienst' )
 $rij = $rijen( $html )[2];
 klopt( 'dienst met datum, standaardduur, link en spreker', array( true, true, true, true ), array( (bool) preg_match( '#>23</span> <span[^>]*>jun<#', $rij ), str_contains( $rij, '>woensdag 10:00–11:15 uur<' ), str_contains( $rij, 'href="' . esc_url( get_permalink( $d1 ) ) . '"' ), str_contains( $rij, '>ds. Jansen &amp; zn.<' ) ) );
 klopt( 'thema en bijzonderheden op de kaart', true, str_contains( $rij, ">Thema: Hoop nu\nKoffie na afloop</p>" ) );
+$leeg = static fn( string $html ): string => preg_match( '#class="bgds-leeg">.*<span>([^<]*)</span></div>#', $html, $t ) ? $t[1] : '';
+klopt( 'lege maand: tekst per tijdvak', array( 'Er stond in deze maand niets gepland.', 'Er staat in deze maand nog niets gepland.', 'Er staat deze maand niets meer gepland.' ), array( $leeg( $maand( '2026-10', '2026-11-03 12:00' ) ), $leeg( $maand( '2026-12', '2026-11-03 12:00' ) ), $leeg( $maand( '2026-11', '2026-11-03 12:00' ) ) ) );
 klopt( 'pijlen naar vorige en volgende maand', array( true, true ), array( str_contains( $html, 'bgds_maand=2027-05"' ), str_contains( $html, 'bgds_maand=2027-07"' ) ) );
 klopt( 'bladeren naar juli', array( 'Juli 2027', true ), array( $kop( $maand( '2027-07' ) ), str_contains( $maand( '2027-07' ), 'Verre dienst' ) ) );
 klopt( 'vorige maand is compleet', array( 'Juni 2027', 8 ), array( $kop( $maand( '2027-06', '2027-07-10 12:00' ) ), count( $rijen( $maand( '2027-06', '2027-07-10 12:00' ) ) ) ) );

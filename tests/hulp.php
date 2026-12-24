@@ -14,6 +14,12 @@ function klaar(): void {
 		throw new Exception( 'Tests mislukt' );
 	}
 }
+/** Zet een locatie met adres in de lijst en geeft de naam terug. */
+function locatie( string $naam, string $adres ): string {
+	$term = term_exists( $naam, 'bgds_locatie' ) ?: wp_insert_term( $naam, 'bgds_locatie' );
+	update_term_meta( (int) $term['term_id'], 'bgds_adres', $adres );
+	return $naam;
+}
 /** Slaat een item op zoals het formulier dat doet. */
 function bewaar( string $type, array $velden, string $titel, string $gebruiker = 'redacteur', int $id = 0 ): int {
 	wp_set_current_user( get_user_by( 'login', $gebruiker )->ID );

@@ -152,7 +152,7 @@ final class Ical {
 			/* translators: %s: naam van de activiteit. */
 			$vervalt ? sprintf( __( 'Vervalt: %s', 'baptistengemeente-de-schutse' ), $activiteit['titel'] ) : $activiteit['titel'],
 			implode( "\n", $tekst ),
-			$activiteit['locatie'],
+			Detailpagina::regel( $activiteit['locatie'] . "\n" . $activiteit['adres'] ),
 			$activiteit['url'],
 			$vervalt
 		);

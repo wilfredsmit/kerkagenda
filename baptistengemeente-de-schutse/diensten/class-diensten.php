@@ -19,7 +19,6 @@ final class Diensten extends Inhoudstype {
 		'eindtijd'         => '_bgds_eindtijd',
 		'thema'            => '_bgds_thema',
 		'bijzonderheden'   => '_bgds_bijzonderheden',
-		'locatie'          => '_bgds_locatie',
 		'livestream'       => '_bgds_livestream',
 		'video'            => '_bgds_video',
 	);
@@ -89,7 +88,7 @@ final class Diensten extends Inhoudstype {
 				'menu_icon'       => 'dashicons-calendar-alt',
 				'menu_position'   => 20,
 				'supports'        => array( 'title', 'thumbnail' ),
-				'taxonomies'      => array( Sprekers::TAXONOMIE ),
+				'taxonomies'      => array( Sprekers::TAXONOMIE, Locaties::TAXONOMIE ),
 				'capability_type' => 'page',
 				'map_meta_cap'    => true,
 				'rewrite'         => array(
@@ -134,9 +133,10 @@ final class Diensten extends Inhoudstype {
 				'uitleg' => __( 'Bijvoorbeeld avondmaal, doop of koffie na de dienst. Een lege regel begint een nieuwe alinea.', 'baptistengemeente-de-schutse' ),
 			),
 			'locatie'        => array(
-				'label'  => __( 'Andere locatie', 'baptistengemeente-de-schutse' ),
-				'soort'  => 'tekstvak',
-				'uitleg' => __( 'Alleen invullen als de dienst ergens anders is: naam, straat en plaats onder elkaar. Leeg is het adres bij Agenda > Instellingen > Algemeen.', 'baptistengemeente-de-schutse' ),
+				'label'  => __( 'Locatie', 'baptistengemeente-de-schutse' ),
+				'soort'  => 'text',
+				'opties' => is_admin() ? Locaties::namen() : array(),
+				'uitleg' => __( 'Kies een bekende locatie of typ een nieuwe; het adres vul je in bij Agenda > Locaties. Leeg is het adres van de kerk.', 'baptistengemeente-de-schutse' ),
 			),
 			'livestream'     => array(
 				'label'  => __( 'Livestream', 'baptistengemeente-de-schutse' ),
@@ -178,6 +178,7 @@ final class Diensten extends Inhoudstype {
 		}
 		$invoer['thema']   = mb_substr( $invoer['thema'], 0, 200 );
 		$invoer['spreker'] = mb_substr( $invoer['spreker'], 0, 200 );
+		$invoer['locatie'] = mb_substr( $invoer['locatie'], 0, 200 );
 		return array( $invoer, $fouten );
 	}
 
@@ -197,6 +198,7 @@ final class Diensten extends Inhoudstype {
 		update_post_meta( $post_id, self::META_EINDE, $einde->format( Tijd::OPSLAG ) );
 
 		wp_set_object_terms( $post_id, '' === $waarden['spreker'] ? array() : array( $waarden['spreker'] ), Sprekers::TAXONOMIE );
+		Locaties::koppel( $post_id, $waarden['locatie'] );
 	}
 
 	/**
@@ -281,6 +283,9 @@ final class Diensten extends Inhoudstype {
 		if ( 'spreker' === $veld ) {
 			return Sprekers::van( $post_id );
 		}
+		if ( 'locatie' === $veld ) {
+			return Locaties::van( $post_id );
+		}
 		if ( 'auto-draft' === get_post_status( $post_id ) ) {
 			$standaard = array(
 				'begintijd'  => Dienstentab::begintijd(),
@@ -318,7 +323,7 @@ final class Diensten extends Inhoudstype {
 			'spreker'        => Sprekers::van( $post_id ),
 			'thema'          => (string) get_post_meta( $post_id, self::META['thema'], true ),
 			'bijzonderheden' => (string) get_post_meta( $post_id, self::META['bijzonderheden'], true ),
-			'locatie'        => (string) get_post_meta( $post_id, self::META['locatie'], true ),
+			'locatie'        => Locaties::volledig( $post_id ),
 			'livestream'     => '1' === get_post_meta( $post_id, self::META['livestream'], true ),
 			'video'          => (string) get_post_meta( $post_id, self::META['video'], true ),
 		);
@@ -409,14 +414,18 @@ final class Diensten extends Inhoudstype {
 
 	protected function kolomlabels(): array {
 		return array(
-			'bgds_start' => __( 'Datum en tijd', 'baptistengemeente-de-schutse' ),
-			'bgds_thema' => __( 'Thema', 'baptistengemeente-de-schutse' ),
+			'bgds_start'   => __( 'Datum en tijd', 'baptistengemeente-de-schutse' ),
+			'bgds_thema'   => __( 'Thema', 'baptistengemeente-de-schutse' ),
+			'bgds_locatie' => __( 'Locatie', 'baptistengemeente-de-schutse' ),
 		);
 	}
 
 	protected function kolomwaarde( string $kolom, int $post_id ): string {
 		if ( 'bgds_thema' === $kolom ) {
 			return $this->waarde( $post_id, 'thema' );
+		}
+		if ( 'bgds_locatie' === $kolom ) {
+			return Locaties::van( $post_id );
 		}
 		$start = Tijd::lees( (string) get_post_meta( $post_id, self::META_START, true ) );
 		return $start ? Tijd::toon( $start, 'D j M Y, H:i' ) : '';

@@ -16,7 +16,6 @@ final class Activiteiten extends Inhoudstype {
 		'begintijd'      => '_bgds_begintijd',
 		'eindtijd'       => '_bgds_eindtijd',
 		'einddatum'      => '_bgds_einddatum',
-		'locatie'        => '_bgds_locatie',
 		'omschrijving'   => '_bgds_omschrijving',
 		'vakantiestop'   => '_bgds_vakantiestop',
 		'uitzonderingen' => '_bgds_uitzonderingen',
@@ -61,6 +60,7 @@ final class Activiteiten extends Inhoudstype {
 				'has_archive'     => false,
 				'show_in_menu'    => Beheermenu::OUDER,
 				'supports'        => array( 'title', 'thumbnail' ),
+				'taxonomies'      => array( Locaties::TAXONOMIE ),
 				'capability_type' => 'page',
 				'map_meta_cap'    => true,
 				'rewrite'         => array(
@@ -112,8 +112,10 @@ final class Activiteiten extends Inhoudstype {
 				'uitleg' => __( 'Alleen bij een wekelijkse activiteit. Laat leeg als er geen einde is.', 'baptistengemeente-de-schutse' ),
 			),
 			'locatie'        => array(
-				'label' => __( 'Locatie', 'baptistengemeente-de-schutse' ),
-				'soort' => 'text',
+				'label'  => __( 'Locatie', 'baptistengemeente-de-schutse' ),
+				'soort'  => 'text',
+				'opties' => is_admin() ? Locaties::namen() : array(),
+				'uitleg' => __( 'Kies een bekende locatie of typ een nieuwe; het adres vul je in bij Agenda > Locaties. Leeg is het adres van de kerk.', 'baptistengemeente-de-schutse' ),
 			),
 			'omschrijving'   => array(
 				'label' => __( 'Omschrijving', 'baptistengemeente-de-schutse' ),
@@ -283,12 +285,16 @@ final class Activiteiten extends Inhoudstype {
 				update_post_meta( $post_id, $sleutel, wp_slash( $waarden[ $veld ] ) );
 			}
 		}
+		Locaties::koppel( $post_id, $waarden['locatie'] );
 		update_post_meta( $post_id, self::META_START, $waarden['datum'] . ' ' . $waarden['begintijd'] );
 	}
 
 	protected function waarde( int $post_id, string $veld ): string|array {
 		if ( 'vakantiestop' === $veld && 'auto-draft' === get_post_status( $post_id ) ) {
 			return '1';
+		}
+		if ( 'locatie' === $veld ) {
+			return Locaties::van( $post_id );
 		}
 		$waarde = get_post_meta( $post_id, self::META[ $veld ], true );
 		return 'uitzonderingen' === $veld ? ( is_array( $waarde ) ? $waarde : array() ) : (string) $waarde;
@@ -347,7 +353,8 @@ final class Activiteiten extends Inhoudstype {
 			'begintijd'      => $begin,
 			'eindtijd'       => (string) $lees( 'eindtijd' ),
 			'einddatum'      => (string) $lees( 'einddatum' ),
-			'locatie'        => (string) $lees( 'locatie' ),
+			'locatie'        => Locaties::van( $post_id ),
+			'adres'          => Locaties::adres( $post_id ),
 			'omschrijving'   => (string) $lees( 'omschrijving' ),
 			'vakantiestop'   => '1' === $lees( 'vakantiestop' ),
 			'uitzonderingen' => is_array( $uitzonderingen ) ? $uitzonderingen : array(),
@@ -366,6 +373,7 @@ final class Activiteiten extends Inhoudstype {
 			) + ( null === $alleen ? array() : array( 'include' => array( $alleen ) ) )
 		);
 		update_meta_cache( 'post', $ids );
+		update_object_term_cache( $ids, self::TYPE );
 		return array_values( array_filter( array_map( array( self::class, 'gegevens' ), $ids ) ) );
 	}
 }

@@ -15,6 +15,7 @@ foreach ( array( -14, -7, 1, 8, 15 ) as $n ) {
 $zonder_id = static fn( string $html ): string => preg_replace( '/bgds-(agenda|abonneren)-\d+/', 'id', $html );
 foreach ( array(
 	'[bgds_agenda]'                                 => '<!-- wp:bgds/agenda /-->',
+	'[bgds_overzicht aantal="3"]'                   => '<!-- wp:bgds/overzicht {"aantal":3} /-->',
 	'[bgds_eerstvolgende_dienst]'                   => '<!-- wp:bgds/eerstvolgende-dienst /-->',
 	'[bgds_diensten]'                               => '<!-- wp:bgds/dienstenlijst /-->',
 	'[bgds_diensten periode="afgelopen" aantal="1"]' => '<!-- wp:bgds/dienstenlijst {"periode":"afgelopen","aantal":1} /-->',
@@ -34,6 +35,15 @@ klopt( 'onbekende weergave wordt tekst', do_shortcode( '[bgds_eerstvolgende_dien
 $html = apply_filters( 'the_content', "Welkom\n\n[bgds_eerstvolgende_dienst weergave=\"kaart\"]\n\nTot ziens" );
 klopt( 'kaart geeft geen lege alinea\'s', 0, preg_match( '#<p>\s*(<div|</p>)#', $html ) );
 klopt( 'opmaak wordt geladen', true, wp_style_is( 'bgds-stijl', 'enqueued' ) );
+
+// Diensten en activiteiten samen.
+$titels = static fn( string $code ): array => preg_match_all( '#<h3 class="bgds-kaart__titel"><a[^>]*>(.*?)</a>#', do_shortcode( $code ), $t ) ? $t[1] : array();
+$groep  = bewaar( DeSchutse\Activiteiten::TYPE, array( 'herhaling' => 'week', 'datum' => Tijd::nu()->modify( '-12 days' )->format( 'Y-m-d' ), 'begintijd' => '19:00' ), 'Groep' );
+klopt( 'overzicht: samen, op volgorde, niets van eerder', array( 'Dienst 1', 'Groep', 'Dienst 8', 'Groep', 'Dienst 15' ), $titels( '[bgds_overzicht aantal="5"]' ) );
+klopt( 'overzicht: aantal, standaard en grenzen', array( 2, 10, 1, 50 ), array( count( $titels( '[bgds_overzicht aantal="2"]' ) ), count( $titels( '[bgds_overzicht]' ) ), count( $titels( '[bgds_overzicht aantal="x"]' ) ), count( $titels( '[bgds_overzicht aantal="999"]' ) ) ) );
+wp_update_post( array( 'ID' => $groep, 'post_status' => 'draft' ) );
+klopt( 'overzicht: concept niet zichtbaar', array( 'Dienst 1', 'Dienst 8', 'Dienst 15' ), $titels( '[bgds_overzicht]' ) );
+wp_delete_post( $groep, true );
 
 // Tussen gewone tekst op een pagina, zonder kapotte alinea's.
 $html = apply_filters( 'the_content', "Welkom\n\n[bgds_agenda]\n\nTot ziens" );
