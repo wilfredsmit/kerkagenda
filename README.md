@@ -1,0 +1,108 @@
+# Kerkagenda
+
+WordPress-plug-in waarmee een kerk haar diensten, activiteiten en vakanties zelf beheert en op de website toont. Bezoekers kunnen zich op de agenda abonneren.
+
+Gemaakt voor [Baptistengemeente de Schutse](#gemaakt-voor-de-schutse) in Hoogeveen. De plug-in is volledig Nederlandstalig.
+
+![Agenda van januari met kaarten voor diensten en activiteiten](schermafbeeldingen/agenda.png)
+
+## Wat kan het
+
+- **Diensten** met datum, spreker, thema, afbeelding en een link om online te kijken.
+- **Activiteiten**, eenmalig of wekelijks, met uitzonderingen per datum: vervallen of verplaatst.
+- **Vakanties** waarin wekelijkse activiteiten vanzelf niet doorgaan.
+- **Sprekers en locaties** in een eigen lijst, zodat namen en adressen overal gelijk zijn.
+- **Importeren uit Word**: de diensten van een kwartaal in één keer overnemen uit een rooster.
+- **Agenda-abonnement** (iCal) voor onder meer Apple Agenda, Google Agenda en Outlook.
+- **Kleuren** van de kaarten en knoppen zijn zelf in te stellen.
+- **Privacy**: geen openbare formulieren en geen ledengegevens. Een YouTube-video laadt pas na een klik.
+
+## Schermafbeeldingen
+
+De gegevens en namen op deze afbeeldingen zijn verzonnen.
+
+### Op de website
+
+**Overzicht van wat er komt**, met een zelf gekozen aantal
+
+![Overzicht met vier komende diensten en activiteiten](schermafbeeldingen/overzicht.png)
+
+**Pagina van een dienst**, met knoppen voor kaart en route
+
+![Pagina van een nieuwjaarsdienst met afbeelding, spreker en locatie](schermafbeeldingen/dienst.png)
+
+### In het beheer
+
+**Een dienst invullen**
+
+![Formulier om een dienst te bewerken](schermafbeeldingen/formulier.png)
+
+**Locaties**
+
+![Lijst met locaties, hun adres en waar ze worden gebruikt](schermafbeeldingen/locaties.png)
+
+**Kleuren instellen**, met een voorbeeld dat meteen meeverandert
+
+![Tabblad Agenda van de instellingen met kleurkiezers](schermafbeeldingen/instellingen.png)
+
+## Wat is ervoor nodig
+
+- WordPress 7.1 of nieuwer
+- PHP 8.3 of nieuwer
+
+De plug-in werkt met blokthema's en met klassieke thema's.
+
+## Installeren
+
+De knop **Code → Download ZIP** op GitHub geeft het hele project en kun je niet rechtstreeks in WordPress installeren. Maak eerst de zip van de plug-in:
+
+```bash
+./maak-zip.sh
+```
+
+1. Ga in WordPress naar **Plugins → Nieuwe plugin → Plugin uploaden**.
+2. Kies `kerkagenda.zip`, installeer en activeer.
+3. Vul bij **Kerkagenda → Instellingen** het adres van de kerk, de link naar de online diensten en de standaardtijden in.
+4. Zet de blokken of codes op de gewenste pagina's.
+
+Verwijder je de plug-in, dan blijven alle gegevens bewaard.
+
+## Op een pagina zetten
+
+Voor elk onderdeel is er een blok in de editor. Op plekken waar dat niet kan, gebruik je een code:
+
+| Code | Wat het toont |
+|---|---|
+| `[bgds_agenda]` | De agenda per maand |
+| `[bgds_overzicht aantal="5"]` | De eerstvolgende diensten en activiteiten samen |
+| `[bgds_eerstvolgende_dienst weergave="kaart"]` | De eerstvolgende dienst als compacte kaart |
+| `[bgds_diensten]` | De komende diensten |
+| `[bgds_activiteiten]` | De komende activiteiten |
+| `[bgds_vakanties]` | De lopende en komende vakanties |
+| `[bgds_abonneren]` | Knop om op de agenda te abonneren |
+
+Alle codes met hun mogelijkheden staan in het beheer bij **Kerkagenda → Instellingen**.
+
+## Meer lezen
+
+- [Handleiding voor redacteuren](handleiding-redacteuren.html) (download het bestand en open het in een browser)
+- [Wijzigingen per versie](baptistengemeente-de-schutse/readme.txt)
+- [Indeling van de code](INDELING.md)
+
+## Testen
+
+De tests draaien in [WordPress Playground](https://wordpress.org/playground/). Daarvoor is alleen Node.js nodig.
+
+```bash
+tests/test.sh 7.2
+```
+
+## Gemaakt voor De Schutse
+
+Een paar dingen zijn eigen aan deze gemeente en staan vast in de code: de namen en webadressen van de agenda-abonnementen, en de standaardlink naar de online diensten (die is wel aan te passen bij de instellingen). Wil je de plug-in voor een andere kerk gebruiken, pas dan `agenda/class-ical.php` aan. Het importeren uit Word verwacht de opzet van het rooster van De Schutse.
+
+De map heet nog `baptistengemeente-de-schutse`, omdat WordPress een plug-in daaraan herkent.
+
+## Licentie
+
+[GPL-2.0-or-later](https://www.gnu.org/licenses/gpl-2.0.html)
