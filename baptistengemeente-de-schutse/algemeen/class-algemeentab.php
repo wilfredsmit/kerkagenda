@@ -1,0 +1,53 @@
+<?php
+namespace DeSchutse;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Tabblad Algemeen: wat meer dan één onderdeel gebruikt.
+ */
+final class Algemeentab extends Instellingentab {
+
+	public const LOCATIE = 'bgds_locatie';
+
+	public function sleutel(): string {
+		return 'algemeen';
+	}
+
+	public function naam(): string {
+		return __( 'Algemeen', 'baptistengemeente-de-schutse' );
+	}
+
+	/** Adres van het kerkgebouw, met regeleinden; leeg als het niet is ingevuld. */
+	public static function locatie(): string {
+		return (string) get_option( self::LOCATIE, '' );
+	}
+
+	public function opties(): array {
+		return array( self::LOCATIE => array( self::class, 'controleer_locatie' ) );
+	}
+
+	/** Adres zonder opmaak en lege regels. */
+	public static function controleer_locatie( mixed $invoer ): string {
+		return is_string( $invoer ) ? trim( (string) preg_replace( '/\s*\R\s*/u', "\n", sanitize_textarea_field( $invoer ) ) ) : '';
+	}
+
+	public function velden(): void {
+		self::rij(
+			'bgds-locatie',
+			__( 'Adres van de kerk', 'baptistengemeente-de-schutse' ),
+			sprintf( '<textarea class="large-text" rows="3" id="bgds-locatie" name="%1$s" aria-describedby="bgds-locatie-uitleg">%2$s</textarea>', esc_attr( self::LOCATIE ), esc_textarea( self::locatie() ) ),
+			__( 'Naam, straat en plaats onder elkaar. Staat op de pagina van elke dienst of activiteit zonder eigen locatie, met knoppen voor kaart en route. Leeg laten kan ook.', 'baptistengemeente-de-schutse' )
+		);
+	}
+
+	public function kleuren(): array {
+		$knop = '.bgds-abonneren .wp-element-button,.bgds-video .wp-element-button';
+		return array(
+			__( 'Knoppen bij abonneren en video (leeg is de kleur van het thema)', 'baptistengemeente-de-schutse' ) => array(
+				'knop'      => array( __( 'Achtergrond van de knop', 'baptistengemeente-de-schutse' ), '', $knop . '{background:%s}' ),
+				'knoptekst' => array( __( 'Tekst op de knop', 'baptistengemeente-de-schutse' ), '', $knop . '{color:%s}' ),
+			),
+		);
+	}
+}

@@ -136,7 +136,7 @@ $html = do_blocks( '<!-- wp:bgds/activiteit-details /-->' );
 klopt( 'detailpagina: alleen de eerstvolgende keer', array( 1, true ), array( substr_count( $html, 'bgds-pagina__moment' ), str_contains( $html, '<dt>Eerstvolgende keer</dt>' ) ) );
 klopt( 'detailpagina: titel veilig', true, str_contains( $html, 'Bidstond &#038; meer</h1>' ) );
 klopt( 'detailpagina: zaal zonder kaart', array( true, false ), array( str_contains( $html, '<dt>Locatie</dt><dd>Zaal 1</dd>' ), str_contains( $html, 'google.com/maps' ) ) );
-update_option( DeSchutse\Instellingen::LOCATIE, "De Schutse\nHoogeveen" );
+update_option( DeSchutse\Algemeentab::LOCATIE, "De Schutse\nHoogeveen" );
 $een = bewaar( Activiteiten::TYPE, array( 'datum' => '2027-01-15', 'begintijd' => '18:00', 'omschrijving' => "Neem & deel\n\nTot dan" ), 'Maaltijd' );
 $GLOBALS['post'] = get_post( $een );
 setup_postdata( $GLOBALS['post'] );

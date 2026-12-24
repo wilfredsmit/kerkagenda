@@ -24,8 +24,8 @@ code { font-size: .9em; }
 <ol>
 <li>Ga naar <strong>Agenda → Nieuwe dienst</strong>.</li>
 <li>Vul de naam in, bijvoorbeeld <em>Ochtenddienst</em>, en kies de datum. Het webadres wordt vanzelf gemaakt van de naam en de datum.</li>
-<li>Controleer de begintijd. Die staat standaard op 10:00 uur.</li>
-<li>Vul in wat je weet: spreker, thema en bijzonderheden. Zonder eindtijd rekent de website met 75 minuten. Een lege regel in de bijzonderheden begint een nieuwe alinea.</li>
+<li>Controleer de begintijd. Er staat al een standaardtijd ingevuld, normaal 10:00 uur.</li>
+<li>Vul in wat je weet: spreker, thema en bijzonderheden. Zonder eindtijd rekent de website met een standaardduur, normaal 75 minuten. Een lege regel in de bijzonderheden begint een nieuwe alinea.</li>
 <li>Is de dienst ergens anders? Vul dan <strong>Andere locatie</strong> in: naam, straat en plaats onder elkaar.</li>
 <li>Kies zo nodig rechts een <strong>Afbeelding</strong>. Een liggende afbeelding van minstens 1300 pixels breed past het mooist. In de agenda staat er een kleine, bijgesneden versie van; zorg dus dat het belangrijkste in het midden staat.</li>
 <li>Laat het vinkje <strong>Bekijk de dienst online</strong> aan als de dienst wordt uitgezonden.</li>
@@ -39,7 +39,7 @@ code { font-size: .9em; }
 <ol>
 <li>Ga naar <strong>Agenda → Nieuwe activiteit</strong> en vul de naam in.</li>
 <li>Kies bij Herhaling <strong>Eenmalig</strong> of <strong>Elke week</strong>.</li>
-<li>Vul datum en begintijd in. Bij een wekelijkse activiteit is dit de eerste keer; de dag van de week volgt hieruit. Zonder eindtijd rekent de website met 90 minuten.</li>
+<li>Vul datum en begintijd in. Bij een wekelijkse activiteit is dit de eerste keer; de dag van de week volgt hieruit. Zonder eindtijd rekent de website met een standaardduur, normaal 90 minuten.</li>
 <li>Vul zo nodig <strong>Herhalen tot en met</strong>, locatie en omschrijving in. Laat je de locatie leeg, dan toont de pagina het adres van de kerk met knoppen voor kaart en route.</li>
 <li>Kies zo nodig rechts een <strong>Afbeelding</strong>. Die staat klein in de agenda; bij een wekelijkse activiteit op elke datum.</li>
 <li>Klik op <strong>Publiceren</strong>.</li>
@@ -58,11 +58,13 @@ code { font-size: .9em; }
 <p>Gaat een wekelijkse activiteit wel door in vakanties? Haal dan bij die activiteit het vinkje <strong>Gaat niet door in vakanties</strong> weg.</p>
 
 <h2>Instellingen</h2>
-<p>Bij <strong>Agenda → Instellingen</strong> regel je wat voor de hele website geldt:</p>
+<p>Bij <strong>Agenda → Instellingen</strong> regel je wat voor de hele website geldt. Elk onderdeel heeft een eigen tabblad. Sla een tabblad op voordat je naar een ander gaat.</p>
 <ul>
-<li><strong>Link naar de online diensten</strong>: waar "Bekijk de dienst online" naartoe gaat. Een wijziging geldt meteen voor alle diensten met het vinkje aan.</li>
-<li><strong>Adres van de kerk</strong>: staat op de pagina van elke dienst, behalve als daar een andere locatie is ingevuld.</li>
-<li><strong>Kleuren</strong>: de kleuren van de agenda en de knoppen. Van achtergronden kies je met de schuif ook de transparantie. Het voorbeeld verandert mee; de website pas na opslaan.</li>
+<li><strong>Algemeen</strong>: het adres van de kerk. Dat staat op de pagina van elke dienst of activiteit, behalve als daar een eigen locatie is ingevuld. Hier staan ook de kleuren van de knoppen bij abonneren en video.</li>
+<li><strong>Agenda</strong>: de kleuren van de kaarten en de maandtitel. Van achtergronden kies je met de schuif ook de transparantie. Het voorbeeld verandert mee; de website pas na opslaan.</li>
+<li><strong>Diensten</strong>: de begintijd die bij een nieuwe dienst al is ingevuld, en de duur zonder eindtijd. Ook de link naar de online diensten: waar "Bekijk de dienst online" naartoe gaat. Een wijziging geldt meteen voor alle diensten met het vinkje aan.</li>
+<li><strong>Activiteiten</strong>: de duur zonder eindtijd.</li>
+<li><strong>Vakanties</strong>: alleen uitleg over de code, er is niets in te stellen.</li>
 </ul>
 
 <h2>Blokken op een pagina zetten</h2>
@@ -70,13 +72,15 @@ code { font-size: .9em; }
 <table>
 <tr><th>Blok</th><th>Wat het toont</th></tr>
 <tr><td>Eerstvolgende dienst</td><td>De eerste dienst die nog komt of nu bezig is</td></tr>
-<tr><td>Dienstenlijst</td><td>Komende of afgelopen diensten; je kiest zelf het aantal</td></tr>
+<tr><td>Dienstenlijst</td><td>Komende of afgelopen diensten, eventueel van één spreker; je kiest zelf het aantal</td></tr>
+<tr><td>Activiteitenlijst</td><td>De komende activiteiten; je kiest zelf het aantal</td></tr>
+<tr><td>Vakanties</td><td>De lopende en komende vakanties</td></tr>
 <tr><td>Agenda</td><td>Diensten en activiteiten samen, per maand, met pijlen om te bladeren</td></tr>
 <tr><td>Abonneer op agenda</td><td>Een kleine knop waarmee bezoekers de agenda in hun eigen agenda zetten; links, in het midden of rechts</td></tr>
 </table>
 
 <h2>Codes op een pagina zetten</h2>
-<p>In plaats van een blok kun je ook een code in de tekst plakken. De hele lijst staat onderaan bij <strong>Agenda → Instellingen</strong>.</p>
+<p>In plaats van een blok kun je ook een code in de tekst plakken. Bij <strong>Agenda → Instellingen</strong> staan op elk tabblad de codes van dat onderdeel.</p>
 <table>
 <tr><th>Code</th><th>Wat het toont</th></tr>
 <tr><td><code>[bgds_agenda]</code></td><td>De agenda per maand</td></tr>
@@ -84,6 +88,9 @@ code { font-size: .9em; }
 <tr><td><code>[bgds_details]</code></td><td>De eerstvolgende dienst met afbeelding en alle gegevens</td></tr>
 <tr><td><code>[bgds_details id="123"]</code></td><td>Eén vaste dienst of activiteit; de juiste code staat bij het bewerken in het vak Publiceren</td></tr>
 <tr><td><code>[bgds_diensten]</code></td><td>De komende 10 diensten</td></tr>
+<tr><td><code>[bgds_diensten spreker="ds. Jansen"]</code></td><td>Alleen diensten van deze spreker; schrijf de naam precies als bij Sprekers</td></tr>
+<tr><td><code>[bgds_activiteiten]</code></td><td>De komende 10 activiteiten</td></tr>
+<tr><td><code>[bgds_vakanties]</code></td><td>De lopende en komende vakanties. De naam van de vakantie is dan voor iedereen zichtbaar</td></tr>
 <tr><td><code>[bgds_abonneren]</code></td><td>De knop om te abonneren op de hele agenda</td></tr>
 <tr><td><code>[bgds_abonneren feed="diensten"]</code></td><td>Dezelfde knop voor alleen diensten; direct onder de vorige staan de knoppen naast elkaar</td></tr>
 </table>

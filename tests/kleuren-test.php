@@ -36,7 +36,7 @@ update_option( Kleuren::OPTIE, array( 'accent' => '#fff}</style><script>', 'vlak
 klopt( 'foute waarde in database komt niet in CSS', ':root{--bgds-titel:#000000;}', Kleuren::css() );
 
 // Standaardkleuren in PHP en CSS gelijk, en elke variabele heeft een instelling.
-$css = file_get_contents( WP_PLUGIN_DIR . '/baptistengemeente-de-schutse/assets/stijl.css' );
+$css = implode( "\n", array_map( 'file_get_contents', glob( WP_PLUGIN_DIR . '/baptistengemeente-de-schutse/*/stijl.css' ) ) );
 preg_match_all( '/^\t--bgds-([a-z-]+): (#[0-9a-f]{6});$/m', $css, $t );
 $velden = array_filter( array_map( static fn( array $v ): string => $v[1], ( new ReflectionMethod( Kleuren::class, 'velden' ) )->invoke( null ) ) );
 klopt( 'standaardkleuren gelijk aan stijl.css', array_combine( $t[1], $t[2] ), $velden );
@@ -44,7 +44,9 @@ klopt( 'geen vaste kleuren buiten de variabelen', 0, preg_match( '/#[0-9a-f]{3,8
 
 ob_start();
 wp_set_current_user( get_user_by( 'login', 'redacteur' )->ID );
-Instellingen::pagina();
+foreach ( array( 'agenda', 'algemeen' ) as $_GET['tab'] ) {
+	Instellingen::pagina();
+}
 $html = ob_get_clean();
 klopt( 'redacteur ziet 12 kleurvelden en 4 schuiven', array( 12, 4 ), array( substr_count( $html, 'class="bgds-kleur"' ), substr_count( $html, 'type="range"' ) ) );
 ob_start();

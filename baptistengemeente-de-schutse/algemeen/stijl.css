@@ -1,0 +1,187 @@
+/* Standaardkleuren; gelijk aan class-kleuren.php. Aanpassen kan bij Agenda > Instellingen. */
+:root {
+	--bgds-accent: #8a5d22;
+	--bgds-vlak: #f4e9da;
+	--bgds-titel: #1a1a1a;
+	--bgds-moment: #50504c;
+	--bgds-kaart: #ffffff;
+	--bgds-rand: #e9e7e1;
+	--bgds-schaduw: #3c3214;
+	--bgds-vervallen-accent: #5f6368;
+	--bgds-vervallen-vlak: #ececec;
+}
+
+/* Ruimte om de detailpagina in een klassiek thema; een blokthema regelt dit zelf. */
+.bgds-klassiek {
+	box-sizing: border-box;
+	width: min(100% - 3rem, var(--wp--style--global--wide-size, 1200px));
+	margin-inline: auto;
+	padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+/* Detailpagina van een dienst of activiteit. */
+.bgds-pagina {
+	container-type: inline-size;
+}
+
+.bgds-pagina__kop {
+	padding-block-end: 2.25rem;
+	border-bottom: 1px solid color-mix(in srgb, currentcolor 12%, transparent);
+}
+
+.bgds-pagina__titel {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.bgds-pagina__datum {
+	margin: 0.5rem 0 0;
+	font-size: 1.125rem;
+}
+
+.bgds-pagina__beeld {
+	margin-block-start: 1.75rem;
+}
+
+/* Een staande afbeelding wordt kleiner in plaats van bijgesneden. */
+.bgds-pagina__beeld img {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: 48rem;
+	margin-inline: auto;
+	border-radius: 14px;
+}
+
+.bgds-pagina__inhoud {
+	display: grid;
+	gap: 2.5rem 3rem;
+	padding-block-start: 2.25rem;
+}
+
+.bgds-pagina__tekst {
+	max-width: 46rem;
+	overflow-wrap: anywhere;
+}
+
+.bgds-pagina__tekst :is(h2, h3) {
+	margin: 0 0 0.75rem;
+	font-size: 1.35rem;
+}
+
+.bgds-pagina__tekst p {
+	margin-block: 0 1.25rem;
+}
+
+.bgds-pagina__zij {
+	display: grid;
+	gap: 2rem;
+	align-content: start;
+	margin: 0;
+	font-size: 1rem;
+	overflow-wrap: anywhere;
+}
+
+.bgds-pagina__zij dt {
+	margin-block-end: 0.5rem;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+.bgds-pagina__zij dd {
+	margin: 0;
+	line-height: 1.6;
+}
+
+.bgds-pagina__moment.is-vervallen {
+	text-decoration: line-through;
+}
+
+.bgds-pagina__knoppen {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	margin-block-start: 0.75rem;
+}
+
+.bgds-pagina__knop {
+	display: inline-block;
+	padding: 0.4rem 1.1rem;
+	border: 1px solid currentcolor;
+	border-radius: 14px;
+	color: inherit;
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+.bgds-pagina__knop:hover {
+	background: color-mix(in srgb, currentcolor 10%, transparent);
+}
+
+.bgds-pagina__knop:focus-visible {
+	outline: 3px solid var(--bgds-accent);
+	outline-offset: 2px;
+}
+
+@container (min-width: 36rem) {
+	.bgds-pagina__inhoud:has(.bgds-pagina__tekst):has(.bgds-pagina__zij) {
+		grid-template-columns: 2fr 1fr;
+	}
+
+	/* Zonder tekst staan de gegevens naast elkaar. */
+	.bgds-pagina__inhoud:not(:has(.bgds-pagina__tekst)) .bgds-pagina__zij {
+		grid-template-columns: repeat(3, 1fr);
+		column-gap: 3rem;
+	}
+}
+
+.bgds-video {
+	margin-block: 1.5em;
+}
+
+.bgds-video__knop {
+	display: inline-block;
+}
+
+.bgds-video__uitleg {
+	margin-block: 0.5em 0;
+	font-size: 0.875em;
+}
+
+.bgds-video__speler {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border: 0;
+}
+
+/* Klassieke thema's laten lijsten inspringen met een zwaardere regel, zoals "#left-area ul"; vandaar !important. */
+.bgds-lijst {
+	margin-inline: 0 !important;
+	padding: 0 !important;
+	list-style: none !important;
+}
+
+.bgds-lijst__item {
+	padding-block: 0.75em;
+	border-bottom: 1px solid color-mix(in srgb, currentcolor 20%, transparent);
+}
+
+.bgds-lijst__moment,
+.bgds-lijst__extra {
+	display: block;
+	font-size: 0.875em;
+}
+
+.bgds-lijst__item.is-vervallen .bgds-lijst__moment,
+.bgds-lijst__item.is-vervallen a {
+	text-decoration: line-through;
+}
+
+.bgds-lijst__status {
+	font-size: 0.875em;
+}

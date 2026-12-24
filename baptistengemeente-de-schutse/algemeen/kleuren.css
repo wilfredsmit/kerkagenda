@@ -1,0 +1,35 @@
+/* Kleuren, met het voorbeeld ernaast in beeld. */
+.bgds-kleuren {
+	display: flex;
+	flex-direction: column-reverse;
+	gap: 1.5rem;
+}
+
+@media (min-width: 961px) {
+	.bgds-kleuren {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(18rem, 32vw, 24rem);
+		align-items: start;
+	}
+
+	.bgds-kleuren .bgds-maand {
+		position: sticky;
+		top: 4rem;
+	}
+}
+
+.bgds-kleuren .form-table th {
+	width: 160px;
+}
+
+.bgds-schuif {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.5rem;
+	align-items: center;
+	margin-top: 0.5rem;
+}
+
+.bgds-schuif output {
+	min-width: 3em;
+}

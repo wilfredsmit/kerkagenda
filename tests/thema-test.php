@@ -13,7 +13,7 @@ $items    = array(
 	bewaar( Activiteiten::TYPE, array( 'datum' => $dag, 'begintijd' => '12:00', 'omschrijving' => 'Proeftekst' ), 'Proefactiviteit' ),
 );
 $sjabloon = 'baptistengemeente-de-schutse//single-bgds_dienst';
-$eigen    = WP_PLUGIN_DIR . '/baptistengemeente-de-schutse/templates/detailpagina.php';
+$eigen    = WP_PLUGIN_DIR . '/baptistengemeente-de-schutse/algemeen/detailpagina.php';
 $open     = static function ( int $id ): void {
 	query_posts( array( 'p' => $id, 'post_type' => get_post_type( $id ) ) );
 };

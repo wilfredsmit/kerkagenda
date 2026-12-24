@@ -80,6 +80,7 @@ DeSchutse\Codes::code_bij_item( get_post( $dienst ) );
 DeSchutse\Codes::code_bij_item( get_post( $pagina ) );
 klopt( 'code staat bij de dienst, niet bij een pagina', 1, substr_count( ob_get_clean(), '[bgds_details id="' ) );
 ob_start();
+$_GET['tab'] = 'agenda';
 Instellingen::pagina();
 klopt( 'uitleg bij instellingen', true, str_contains( ob_get_clean(), '<code>[bgds_agenda]</code>' ) );
 klaar();

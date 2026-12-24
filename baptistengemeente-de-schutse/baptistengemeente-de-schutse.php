@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Baptistengemeente de Schutse
  * Description:       Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
- * Version:           1.14.1
+ * Version:           1.15.0
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Baptistengemeente de Schutse
@@ -17,38 +17,41 @@ namespace DeSchutse;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '1.14.1';
+const VERSIE = '1.15.0';
 const BESTAND = __FILE__;
 
-require_once __DIR__ . '/includes/class-tijd.php';
-require_once __DIR__ . '/includes/class-video.php';
-require_once __DIR__ . '/includes/class-beheermenu.php';
-require_once __DIR__ . '/includes/class-instellingen.php';
-require_once __DIR__ . '/includes/class-kleuren.php';
-require_once __DIR__ . '/includes/class-inhoudstype.php';
-require_once __DIR__ . '/includes/class-sprekers.php';
-require_once __DIR__ . '/includes/class-diensten.php';
-require_once __DIR__ . '/includes/class-vakanties.php';
-require_once __DIR__ . '/includes/class-activiteiten.php';
-require_once __DIR__ . '/includes/class-agenda.php';
-require_once __DIR__ . '/includes/class-detailpagina.php';
-require_once __DIR__ . '/includes/class-blokken.php';
-require_once __DIR__ . '/includes/class-agendablokken.php';
-require_once __DIR__ . '/includes/class-ical.php';
-require_once __DIR__ . '/includes/class-codes.php';
+// Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
+foreach ( array(
+	'algemeen'     => array( 'tijd', 'video', 'instellingentab', 'algemeentab', 'instellingen', 'kleuren', 'inhoudstype', 'detailpagina', 'blokken', 'codes', 'beheermenu' ),
+	'sprekers'     => array( 'sprekers' ),
+	'diensten'     => array( 'dienstentab', 'diensten', 'dienstblokken' ),
+	'vakanties'    => array( 'vakantietab', 'vakanties', 'vakantieblokken' ),
+	'activiteiten' => array( 'activiteitentab', 'activiteiten', 'activiteitblokken' ),
+	'agenda'       => array( 'agendatab', 'agenda', 'agendablokken', 'ical' ),
+) as $bgds_map => $bgds_klassen ) {
+	foreach ( $bgds_klassen as $bgds_klasse ) {
+		require_once __DIR__ . "/$bgds_map/class-$bgds_klasse.php";
+	}
+}
+unset( $bgds_map, $bgds_klassen, $bgds_klasse );
 
-( new Diensten() )->start();
-( new Activiteiten() )->start();
-( new Vakanties() )->start();
-Sprekers::start();
-Beheermenu::start();
-Instellingen::start();
+// De tabbladen staan op deze volgorde bij Agenda > Instellingen.
+Instellingen::start( new Algemeentab(), new Agendatab(), new Dienstentab(), new Activiteitentab(), new Vakantietab() );
 Kleuren::start();
-( new Blokken() )->start();
-( new Agendablokken() )->start();
-( new Ical() )->start();
+Blokken::start();
 Codes::start();
 Detailpagina::start();
+Beheermenu::start();
+
+Sprekers::start();
+( new Diensten() )->start();
+( new Dienstblokken() )->start();
+( new Activiteiten() )->start();
+( new Activiteitblokken() )->start();
+( new Vakanties() )->start();
+( new Vakantieblokken() )->start();
+( new Agendablokken() )->start();
+( new Ical() )->start();
 
 // Na installatie of update één keer de webadressen verversen.
 add_action(

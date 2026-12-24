@@ -1,0 +1,35 @@
+# Indeling van de plug-in
+
+Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`.
+
+| Map | Wat je er aanpast |
+|---|---|
+| `algemeen` | Menu, basis van formulieren, instellingen, codes en blokken, detailpagina, video, datum en tijd |
+| `diensten` | Diensten: formulier (ook "Nieuwe dienst"), lijst, eerstvolgende dienst |
+| `activiteiten` | Activiteiten: formulier (ook "Nieuwe activiteit"), uitzonderingen, lijst |
+| `vakanties` | Vakanties: formulier en lijst |
+| `sprekers` | De lijst met sprekers |
+| `agenda` | Kaarten per maand, abonneerknoppen, iCal en het berekenen van data |
+
+## Wat staat waar
+
+| Je wilt | Bestand in de map van het onderdeel |
+|---|---|
+| Een veld in het formulier wijzigen | `class-diensten.php`, `class-activiteiten.php`, `class-vakanties.php` |
+| Een instelling, kleur, code of de uitleg daarbij | `class-...tab.php` |
+| De HTML op de website | `class-...blokken.php` |
+| De opmaak op de website | `stijl.css`; gedeeld en standaardkleuren: `algemeen/stijl.css` |
+| Een blok in de editor | `blokken.js` en `blokken/<naam>/block.json` |
+| De opmaak van de pagina van een dienst of activiteit | `algemeen/class-detailpagina.php` en `algemeen/stijl.css` |
+
+Nieuwe klassen en tabbladen meld je aan in `baptistengemeente-de-schutse.php`.
+
+## Niet wijzigen
+
+Namen die met `bgds_` beginnen, zoals inhoudstypen, velden, opties en codes, en de adressen van de agenda-abonnementen. Daar hangen bestaande gegevens, pagina's en abonnees aan.
+
+## Na een wijziging
+
+1. Versie ophogen: twee keer in het hoofdbestand, en in `readme.txt`.
+2. `tests/test.sh 7.2` en `tests/test.sh 7.1`
+3. `./maak-zip.sh`, daarna `tests/zip-test.sh 7.2` en `tests/zip-test.sh 7.1`

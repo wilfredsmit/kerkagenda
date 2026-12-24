@@ -1,0 +1,34 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bgds/activiteitenlijst",
+	"title": "Activiteitenlijst",
+	"category": "widgets",
+	"icon": "calendar-alt",
+	"description": "Toont de komende activiteiten.",
+	"textdomain": "baptistengemeente-de-schutse",
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "bgds-activiteiten-blokken",
+	"style": "bgds-stijl",
+	"attributes": {
+		"aantal": {
+			"type": "integer",
+			"default": 10
+		}
+	}
+}

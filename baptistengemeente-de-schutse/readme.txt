@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.14.1
+Stable tag: 1.15.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,9 @@ Alle tijden zijn Nederlandse tijd (Europe/Amsterdam), ook als de website anders 
 = Blokken =
 
 * Eerstvolgende dienst
-* Dienstenlijst: komende of afgelopen diensten
+* Dienstenlijst: komende of afgelopen diensten, eventueel van één spreker
+* Activiteitenlijst: de komende activiteiten
+* Vakanties: lopende en komende vakanties
 * Agenda: per maand de diensten en activiteiten samen
 * Abonneer op agenda
 
@@ -30,7 +32,9 @@ Voor plekken waar je geen blok kunt gebruiken:
 
 * [bgds_agenda]
 * [bgds_eerstvolgende_dienst]
-* [bgds_diensten periode="komend" aantal="10"], periode is komend of afgelopen
+* [bgds_diensten periode="komend" aantal="10" spreker=""], periode is komend of afgelopen
+* [bgds_activiteiten aantal="10"]
+* [bgds_vakanties aantal="10"]
 * [bgds_details id="123" breedte="normaal"], zonder id de eerstvolgende dienst; breedte is normaal of breed
 * [bgds_abonneren feed="alles" uitlijning="links"], feed is alles, diensten of agenda; uitlijning is links, midden of rechts
 
@@ -51,7 +55,7 @@ Een video op de website laadt pas nadat de bezoeker erop klikt, via youtube-noco
 
 1. Ga als beheerder naar Plugins > Nieuwe plugin > Plugin uploaden.
 2. Kies baptistengemeente-de-schutse.zip, installeer en activeer.
-3. Controleer bij Agenda > Instellingen de link naar de online diensten.
+3. Loop de tabbladen bij Agenda > Instellingen na: adres, kleuren, link naar de online diensten en standaardtijden.
 4. Zet de blokken op de gewenste pagina's.
 
 Bijwerken gaat op dezelfde manier: upload de nieuwe zip en kies voor vervangen.
@@ -69,6 +73,12 @@ Wil je ze echt kwijt, verwijder ze dan eerst in WordPress zelf en leeg de prulle
 Ga naar Instellingen > Permalinks en klik op Wijzigingen opslaan.
 
 == Changelog ==
+
+= 1.15.0 =
+* Instellingen verdeeld over tabbladen: Algemeen, Agenda, Diensten, Activiteiten en Vakanties, elk met de codes die erbij horen.
+* Nieuw in te stellen: begintijd en duur van diensten, en duur van activiteiten.
+* Nieuwe codes en blokken: [bgds_activiteiten], [bgds_vakanties] en [bgds_diensten spreker="..."].
+* Bestanden per onderdeel in een eigen map. Gegevens, bestaande codes en webadressen zijn gelijk gebleven.
 
 = 1.14.1 =
 * Kleine afbeelding op de agendakaart nu ook bij activiteiten.

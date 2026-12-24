@@ -1,0 +1,364 @@
+<?php
+namespace DeSchutse;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Gedeelde afhandeling van een inhoudstype: formulier, nonce, rechten, controle en meldingen.
+ */
+abstract class Inhoudstype {
+
+	public const TYPE = '';
+
+	/** Begin van het item in lokale tijd; hierop wordt gesorteerd. */
+	protected const META_START = '_bgds_start';
+
+	private const NONCE = 'bgds_nonce';
+
+	/** @var array<string,mixed> Afgekeurde invoer die opnieuw in het formulier komt. */
+	private array $afgekeurd = array();
+
+	/** Registreert het contenttype. */
+	abstract public function registreer(): void;
+
+	/**
+	 * Velden van het formulier: naam => [ label, soort, uitleg?, verplicht?, opties?, tekst?, link?, keuzes? ].
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	abstract protected function velden(): array;
+
+	/**
+	 * Controleert ruwe invoer.
+	 *
+	 * @param array<string,mixed> $invoer
+	 * @return array{0:array<string,mixed>,1:string[]} Goedgekeurde waarden en foutmeldingen.
+	 */
+	abstract public function controleer( array $invoer ): array;
+
+	/** @param array<string,mixed> $waarden Goedgekeurde waarden. */
+	abstract protected function bewaar( int $post_id, array $waarden ): void;
+
+	abstract protected function waarde( int $post_id, string $veld ): string|array;
+
+	abstract protected function standaardtitel(): string;
+
+	abstract protected function titelhint(): string;
+
+	/**
+	 * Eigen webadres voor een nieuw item; leeg laat WordPress het bepalen.
+	 *
+	 * @param array<string,mixed>|null $invoer
+	 */
+	protected function slug( string $titel, int $post_id, ?array $invoer ): string {
+		return '';
+	}
+
+	/** @return array<string,string> Kolommen in de beheerlijst; 'bgds_start' is sorteerbaar. */
+	abstract protected function kolomlabels(): array;
+
+	abstract protected function kolomwaarde( string $kolom, int $post_id ): string;
+
+	/** Heeft dit item al geldige gegevens, zodat het gepubliceerd mag blijven? */
+	protected function is_compleet( int $post_id ): bool {
+		return null !== Tijd::lees( (string) get_post_meta( $post_id, self::META_START, true ) );
+	}
+
+	public function start(): void {
+		add_action( 'init', array( $this, 'registreer' ) );
+		add_action( 'add_meta_boxes_' . static::TYPE, array( $this, 'formulier_toevoegen' ) );
+		add_action( 'save_post_' . static::TYPE, array( $this, 'opslaan' ) );
+		add_filter( 'wp_insert_post_data', array( $this, 'voor_opslaan' ), 10, 2 );
+		add_filter( 'post_updated_messages', array( $this, 'opslagmeldingen' ) );
+		add_action( 'admin_notices', array( $this, 'meldingen' ) );
+		add_filter( 'manage_' . static::TYPE . '_posts_columns', array( $this, 'kolommen' ) );
+		add_action( 'manage_' . static::TYPE . '_posts_custom_column', array( $this, 'kolom' ), 10, 2 );
+		add_filter( 'manage_edit-' . static::TYPE . '_sortable_columns', array( $this, 'sorteerbaar' ) );
+		add_action( 'pre_get_posts', array( $this, 'sorteer_beheerlijst' ) );
+		add_filter( 'enter_title_here', array( $this, 'filter_titelhint' ), 10, 2 );
+	}
+
+	/** @param array<string,string> $kolommen */
+	public function kolommen( array $kolommen ): array {
+		$nieuw = array();
+		foreach ( $kolommen as $sleutel => $label ) {
+			if ( 'date' === $sleutel ) {
+				continue; // De publicatiedatum verwart naast de datum van het item zelf.
+			}
+			$nieuw[ $sleutel ] = $label;
+			if ( 'title' === $sleutel ) {
+				$nieuw += $this->kolomlabels();
+			}
+		}
+		return $nieuw;
+	}
+
+	public function kolom( string $kolom, int $post_id ): void {
+		if ( isset( $this->kolomlabels()[ $kolom ] ) ) {
+			$waarde = $this->kolomwaarde( $kolom, $post_id );
+			echo '' === $waarde ? '&mdash;' : esc_html( $waarde );
+		}
+	}
+
+	/** @param array<string,mixed> $kolommen */
+	public function sorteerbaar( array $kolommen ): array {
+		$kolommen['bgds_start'] = array( 'bgds_start', true );
+		return $kolommen;
+	}
+
+	public function sorteer_beheerlijst( \WP_Query $query ): void {
+		if ( ! is_admin() || ! $query->is_main_query() || static::TYPE !== $query->get( 'post_type' ) || ! in_array( $query->get( 'orderby' ), array( '', 'bgds_start' ), true ) ) {
+			return;
+		}
+		$richting = 'asc' === strtolower( (string) $query->get( 'order' ) ) ? 'ASC' : 'DESC';
+		// Ook concepten zonder datum blijven in de lijst staan.
+		$query->set(
+			'meta_query',
+			array(
+				'relation' => 'OR',
+				'zonder'   => array(
+					'key'     => self::META_START,
+					'compare' => 'NOT EXISTS',
+				),
+				'start'    => array(
+					'key'     => self::META_START,
+					'compare' => 'EXISTS',
+				),
+			)
+		);
+		$query->set( 'orderby', array( 'start' => $richting ) );
+	}
+
+	public function filter_titelhint( string $hint, \WP_Post $post ): string {
+		return static::TYPE === $post->post_type ? $this->titelhint() : $hint;
+	}
+
+	public function formulier_toevoegen(): void {
+		add_meta_box(
+			static::TYPE . '_gegevens',
+			__( 'Gegevens', 'baptistengemeente-de-schutse' ),
+			array( $this, 'formulier' ),
+			static::TYPE,
+			'normal',
+			'high'
+		);
+	}
+
+	public function formulier( \WP_Post $post ): void {
+		wp_nonce_field( $this->nonce_actie( $post->ID ), self::NONCE, false );
+		echo '<table class="form-table" role="presentation"><tbody>';
+		foreach ( $this->velden() as $naam => $veld ) {
+			$id        = 'bgds-' . str_replace( '_', '-', $naam );
+			$waarde    = $this->afgekeurd[ $naam ] ?? $this->waarde( $post->ID, $naam );
+			$verplicht = ! empty( $veld['verplicht'] );
+			$extra     = ( $verplicht ? ' required' : '' ) . ( empty( $veld['uitleg'] ) ? '' : ' aria-describedby="' . esc_attr( $id ) . '-uitleg"' );
+
+			printf(
+				in_array( $veld['soort'], array( 'vinkje', 'rijen' ), true ) ? '<tr><th scope="row">%2$s%3$s</th><td>' : '<tr><th scope="row"><label for="%1$s">%2$s%3$s</label></th><td>',
+				esc_attr( $id ),
+				esc_html( $veld['label'] ),
+				$verplicht ? ' ' . esc_html__( '(verplicht)', 'baptistengemeente-de-schutse' ) : ''
+			);
+			if ( 'tekstvak' === $veld['soort'] ) {
+				printf(
+					'<textarea class="large-text" rows="4" id="%1$s" name="bgds[%2$s]"%3$s>%4$s</textarea>',
+					esc_attr( $id ),
+					esc_attr( $naam ),
+					$extra, // phpcs:ignore WordPress.Security.EscapeOutput -- hierboven opgebouwd en ge-escaped.
+					esc_textarea( $waarde )
+				);
+			} elseif ( 'vinkje' === $veld['soort'] ) {
+				printf(
+					'<label><input type="checkbox" name="bgds[%1$s]" value="1"%2$s%3$s> %4$s</label>',
+					esc_attr( $naam ),
+					checked( $waarde, '1', false ),
+					$extra, // phpcs:ignore WordPress.Security.EscapeOutput -- hierboven opgebouwd en ge-escaped.
+					esc_html( $veld['tekst'] )
+				);
+			} elseif ( 'keuze' === $veld['soort'] ) {
+				printf( '<select id="%1$s" name="bgds[%2$s]"%3$s>', esc_attr( $id ), esc_attr( $naam ), $extra ); // phpcs:ignore WordPress.Security.EscapeOutput -- hierboven opgebouwd en ge-escaped.
+				foreach ( $veld['keuzes'] as $sleutel => $label ) {
+					printf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( $sleutel ), selected( $waarde, (string) $sleutel, false ), esc_html( $label ) );
+				}
+				echo '</select>';
+			} elseif ( 'rijen' === $veld['soort'] ) {
+				$this->rijen( $naam, is_array( $waarde ) ? $waarde : array() );
+			} else {
+				$opties = $veld['opties'] ?? array();
+				printf(
+					'<input class="%1$s" type="%2$s" id="%3$s" name="bgds[%4$s]" value="%5$s"%6$s%7$s>',
+					in_array( $veld['soort'], array( 'date', 'time' ), true ) ? '' : 'regular-text',
+					esc_attr( $veld['soort'] ),
+					esc_attr( $id ),
+					esc_attr( $naam ),
+					esc_attr( $waarde ),
+					$opties ? ' list="' . esc_attr( $id ) . '-opties" autocomplete="off"' : '',
+					$extra // phpcs:ignore WordPress.Security.EscapeOutput -- hierboven opgebouwd en ge-escaped.
+				);
+				if ( $opties ) {
+					echo '<datalist id="' . esc_attr( $id ) . '-opties">';
+					foreach ( $opties as $optie ) {
+						echo '<option value="' . esc_attr( $optie ) . '"></option>';
+					}
+					echo '</datalist>';
+				}
+			}
+			if ( ! empty( $veld['uitleg'] ) ) {
+				printf( '<p class="description" id="%1$s-uitleg">%2$s</p>', esc_attr( $id ), esc_html( $veld['uitleg'] ) );
+			}
+			if ( ! empty( $veld['link'] ) ) {
+				printf(
+					'<p class="description" style="overflow-wrap:anywhere"><a href="%1$s" target="_blank" rel="noopener">%2$s</a><br><a href="%3$s">%4$s</a></p>',
+					esc_url( $veld['link'] ),
+					esc_html( $veld['link'] ),
+					esc_url( Instellingen::pagina_url( 'diensten' ) ),
+					esc_html__( 'Deze link aanpassen', 'baptistengemeente-de-schutse' )
+				);
+			}
+			echo '</td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+
+	/**
+	 * Herhaalbare rijen (soort 'rijen'); alleen nodig bij typen die dat gebruiken.
+	 *
+	 * @param array<int,array<string,string>> $rijen
+	 */
+	protected function rijen( string $naam, array $rijen ): void {}
+
+	/**
+	 * Voorkomt publiceren zonder geldige gegevens en vult een lege titel aan.
+	 *
+	 * @param array<string,mixed> $data
+	 * @param array<string,mixed> $postarr
+	 * @return array<string,mixed>
+	 */
+	public function voor_opslaan( array $data, array $postarr ): array {
+		if ( static::TYPE !== $data['post_type'] || in_array( $data['post_status'], array( 'auto-draft', 'trash' ), true ) ) {
+			return $data;
+		}
+		if ( '' === trim( (string) $data['post_title'] ) ) {
+			$data['post_title'] = wp_slash( $this->standaardtitel() );
+		}
+		$post_id = (int) ( $postarr['ID'] ?? 0 );
+		$invoer  = $this->invoer( $post_id );
+		// Snel bewerken en bulkacties hebben dit formulier niet, maar mogen ook niets onvolledigs publiceren.
+		$snel = isset( $_REQUEST['bulk_edit'] ) || 'inline-save' === ( $_REQUEST['action'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification -- WordPress controleerde de nonce al.
+		if ( in_array( $data['post_status'], array( 'publish', 'future', 'private' ), true )
+			&& ( null === $invoer ? $snel : $this->controleer( $invoer )[1] )
+			&& ! $this->is_compleet( $post_id )
+		) {
+			$data['post_status'] = 'draft';
+		}
+		// Alleen zonder eigen webadres; een bestaand of zelfgekozen adres blijft staan.
+		if ( '' === (string) ( $postarr['post_name'] ?? '' ) ) {
+			$slug = $this->slug( wp_unslash( $data['post_title'] ), $post_id, $invoer );
+			if ( '' !== $slug ) {
+				$data['post_name'] = wp_unique_post_slug( $slug, $post_id, $data['post_status'], static::TYPE, 0 );
+			}
+		}
+		return $data;
+	}
+
+	public function opslaan( int $post_id ): void {
+		$invoer = $this->invoer( $post_id );
+		if ( null === $invoer ) {
+			return;
+		}
+		list( $waarden, $fouten ) = $this->controleer( $invoer );
+		if ( $fouten ) {
+			set_transient( $this->meldingsleutel( $post_id ), array( 'fouten' => $fouten, 'invoer' => $invoer ), 5 * MINUTE_IN_SECONDS );
+			return;
+		}
+		$this->bewaar( $post_id, $waarden );
+	}
+
+	/**
+	 * Neutrale meldingen in plaats van "Bericht gepubliceerd".
+	 *
+	 * @param array<string,array<int,string|false>> $meldingen
+	 * @return array<string,array<int,string|false>>
+	 */
+	public function opslagmeldingen( array $meldingen ): array {
+		$bijgewerkt = __( 'Bijgewerkt.', 'baptistengemeente-de-schutse' );
+		$concept    = __( 'Opgeslagen als concept; nog niet zichtbaar op de website.', 'baptistengemeente-de-schutse' );
+
+		$meldingen[ static::TYPE ] = array(
+			0  => '',
+			1  => $bijgewerkt,
+			4  => $bijgewerkt,
+			6  => __( 'Gepubliceerd.', 'baptistengemeente-de-schutse' ),
+			7  => __( 'Opgeslagen.', 'baptistengemeente-de-schutse' ),
+			8  => __( 'Ingediend ter beoordeling.', 'baptistengemeente-de-schutse' ),
+			9  => __( 'Ingepland voor publicatie.', 'baptistengemeente-de-schutse' ),
+			10 => $concept,
+		);
+		return $meldingen;
+	}
+
+	public function meldingen(): void {
+		$scherm = get_current_screen();
+		$post   = get_post();
+		if ( ! $scherm || 'post' !== $scherm->base || static::TYPE !== $scherm->post_type || ! $post ) {
+			return;
+		}
+		$melding = get_transient( $this->meldingsleutel( $post->ID ) );
+		if ( ! is_array( $melding ) ) {
+			return;
+		}
+		$this->afgekeurd = $melding['invoer'];
+		delete_transient( $this->meldingsleutel( $post->ID ) );
+		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'De gegevens zijn nog niet opgeslagen. Pas dit aan en sla opnieuw op:', 'baptistengemeente-de-schutse' ) . '</strong></p><ul class="ul-disc">';
+		foreach ( $melding['fouten'] as $fout ) {
+			echo '<li>' . esc_html( $fout ) . '</li>';
+		}
+		echo '</ul></div>';
+	}
+
+	/**
+	 * Geeft de ingestuurde velden, of null als er geen geldig formulier is.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function invoer( int $post_id ): ?array {
+		if ( $post_id <= 0
+			|| ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE )
+			|| ! isset( $_POST[ self::NONCE ], $_POST['bgds'] )
+			|| ! is_string( $_POST[ self::NONCE ] )
+			|| ! is_array( $_POST['bgds'] )
+			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::NONCE ] ) ), $this->nonce_actie( $post_id ) )
+			|| ! current_user_can( 'edit_post', $post_id )
+		) {
+			return null;
+		}
+		$ruw    = wp_unslash( $_POST['bgds'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- per veld gecontroleerd in controleer().
+		$invoer = array();
+		foreach ( $this->velden() as $naam => $veld ) {
+			if ( 'rijen' === $veld['soort'] ) {
+				$invoer[ $naam ] = array();
+				foreach ( array_slice( is_array( $ruw[ $naam ] ?? null ) ? $ruw[ $naam ] : array(), 0, 200 ) as $rij ) {
+					if ( is_array( $rij ) ) {
+						$invoer[ $naam ][] = array_map( static fn( $cel ): string => is_string( $cel ) ? trim( sanitize_text_field( $cel ) ) : '', $rij );
+					}
+				}
+				continue;
+			}
+			$waarde = is_string( $ruw[ $naam ] ?? null ) ? $ruw[ $naam ] : '';
+			if ( 'vinkje' === $veld['soort'] ) {
+				$invoer[ $naam ] = '1' === $waarde ? '1' : '';
+				continue;
+			}
+			$invoer[ $naam ] = 'tekstvak' === $veld['soort'] ? sanitize_textarea_field( $waarde ) : trim( 'url' === $veld['soort'] ? $waarde : sanitize_text_field( $waarde ) );
+		}
+		return $invoer;
+	}
+
+	private function nonce_actie( int $post_id ): string {
+		return static::TYPE . '_opslaan_' . $post_id;
+	}
+
+	private function meldingsleutel( int $post_id ): string {
+		return 'bgds_fout_' . get_current_user_id() . '_' . $post_id;
+	}
+}

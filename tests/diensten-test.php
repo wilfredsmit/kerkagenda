@@ -5,7 +5,7 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Diensten, Sprekers, Tijd, Video, Instellingen};
+use DeSchutse\{Algemeentab, Diensten, Dienstentab, Instellingen, Sprekers, Tijd, Video};
 
 require '/tests/hulp.php';
 function dienst( array $velden, string $titel = 'Ochtenddienst', string $gebruiker = 'redacteur', bool $nonce = true, int $id = 0 ): int {
@@ -102,19 +102,19 @@ klopt( 'alleen thema', array_fill( 0, 2, 'Thema: Hoop' ), $regel( array( 'thema'
 klopt( 'geen van beide', array( '', '' ), $regel( array() ) );
 
 // Livestream.
-delete_option( Instellingen::LIVESTREAM );
+delete_option( Dienstentab::LIVESTREAM );
 $link  = '<a href="https://www.youtube.com/@deschutsebaptistengemeente870/streams" rel="noopener">Bekijk de dienst online</a>';
 $basis = array( 'datum' => '2027-03-28', 'begintijd' => '10:00' );
 klopt( 'zonder vinkje geen link', false, str_contains( $html, $link ) );
 dienst( $basis + array( 'livestream' => '1' ), 'Ochtenddienst', 'redacteur', true, $a );
 klopt( 'met vinkje wel een link', true, str_contains( do_blocks( '<!-- wp:bgds/eerstvolgende-dienst /-->' ), $link ) );
 Instellingen::registreer();
-update_option( Instellingen::LIVESTREAM, 'vimeo.com/schutse?a=1&b=2' );
-klopt( 'andere aanbieder, https aangevuld', 'https://vimeo.com/schutse?a=1&b=2', Instellingen::livestream() );
+update_option( Dienstentab::LIVESTREAM, 'vimeo.com/schutse?a=1&b=2' );
+klopt( 'andere aanbieder, https aangevuld', 'https://vimeo.com/schutse?a=1&b=2', Dienstentab::livestream() );
 klopt( 'website gebruikt nieuwe link', true, str_contains( do_blocks( '<!-- wp:bgds/eerstvolgende-dienst /-->' ), 'href="https://vimeo.com/schutse?a=1&#038;b=2"' ) );
 foreach ( array( '', 'javascript:alert(1)', 'gewone tekst', 'ftp://voorbeeld.nl' ) as $onjuist ) {
-	update_option( Instellingen::LIVESTREAM, $onjuist );
-	klopt( "link geweigerd: '$onjuist'", 'https://vimeo.com/schutse?a=1&b=2', Instellingen::livestream() );
+	update_option( Dienstentab::LIVESTREAM, $onjuist );
+	klopt( "link geweigerd: '$onjuist'", 'https://vimeo.com/schutse?a=1&b=2', Dienstentab::livestream() );
 }
 dienst( $basis + array( 'livestream' => 'onzin' ), 'Ochtenddienst', 'redacteur', true, $a );
 klopt( 'vinkje weer uit', false, Diensten::gegevens( $a )['livestream'] );
@@ -128,8 +128,8 @@ $pagina = static function ( int $id ): string {
 $d = dienst( $basis, 'Kaal & <i>goed</i>' );
 klopt( 'kale pagina: titel veilig, geen lege onderdelen', array( true, false, false, false, false ), array( str_contains( $pagina( $d ), '<h1 class="bgds-pagina__titel">Kaal &#038; goed</h1>' ), str_contains( $pagina( $d ), '<h2>' ), str_contains( $pagina( $d ), 'Locatie' ), str_contains( $pagina( $d ), 'Spreker' ), str_contains( $pagina( $d ), 'pagina__beeld' ) ) );
 klopt( 'datum en tijd onder de titel, verder niets leegs', array( true, false ), array( str_contains( $pagina( $d ), '</h1><p class="bgds-pagina__datum">zondag 28 maart 2027, 10:00–11:15 uur</p>' ), str_contains( $pagina( $d ), 'pagina__inhoud' ) ) );
-update_option( Instellingen::LOCATIE, " De <b>Schutse</b>\n\n  Kerkstraat 1 & 2\nHoogeveen " );
-klopt( 'adres opgeschoond', "De Schutse\nKerkstraat 1 & 2\nHoogeveen", html_entity_decode( Instellingen::locatie() ) );
+update_option( Algemeentab::LOCATIE, " De <b>Schutse</b>\n\n  Kerkstraat 1 & 2\nHoogeveen " );
+klopt( 'adres opgeschoond', "De Schutse\nKerkstraat 1 & 2\nHoogeveen", html_entity_decode( Algemeentab::locatie() ) );
 $html = $pagina( $d );
 klopt( 'adres met kaart en route', array( true, true ), array( str_contains( $html, 'maps/search/?api=1&#038;query=De%20Schutse%2C%20Kerkstraat%201%20%26%202%2C%20Hoogeveen"' ), str_contains( $html, 'maps/dir/?api=1&#038;destination=De%20Schutse' ) ) );
 dienst( $basis + array( 'locatie' => "Grote Kerk\nMarkt 1", 'thema' => 'Hoop <b>nu</b>', 'spreker' => 'ds. Jansen', 'bijzonderheden' => "Een & twee\n\nDrie <script>x</script>", 'livestream' => '1' ), 'Kaal', 'redacteur', true, $d );

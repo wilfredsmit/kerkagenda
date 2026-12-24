@@ -1,0 +1,26 @@
+/* Uitzonderingen in het formulier van een activiteit. */
+.bgds-rij {
+	margin-bottom: 12px;
+	padding: 12px;
+	border: 1px solid #c3c4c7;
+}
+
+.bgds-rij > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: end;
+}
+
+.bgds-rij label > :is(input, select) {
+	display: block;
+	margin-top: 4px;
+}
+
+.bgds-rij__nieuw {
+	margin-top: 12px;
+}
+
+.bgds-rij__nieuw[hidden] {
+	display: none;
+}

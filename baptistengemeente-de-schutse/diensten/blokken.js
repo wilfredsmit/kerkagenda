@@ -1,0 +1,37 @@
+( function ( wp, blokken ) {
+	'use strict';
+
+	const el = wp.element.createElement;
+	const { __ } = wp.i18n;
+	const { SelectControl, RangeControl, TextControl } = wp.components;
+	const domein = 'baptistengemeente-de-schutse';
+
+	blokken.metVoorbeeld( 'bgds/eerstvolgende-dienst' );
+
+	blokken.metVoorbeeld( 'bgds/dienstenlijst', ( attributes, setAttributes ) => [
+		el( SelectControl, {
+			label: __( 'Periode', domein ),
+			value: attributes.periode,
+			options: [
+				{ value: 'komend', label: __( 'Komende diensten', domein ) },
+				{ value: 'afgelopen', label: __( 'Afgelopen diensten', domein ) },
+			],
+			onChange: ( periode ) => setAttributes( { periode } ),
+		} ),
+		el( RangeControl, {
+			label: __( 'Aantal', domein ),
+			value: attributes.aantal,
+			min: 1,
+			max: 50,
+			onChange: ( aantal ) => setAttributes( { aantal } ),
+		} ),
+		el( TextControl, {
+			label: __( 'Spreker', domein ),
+			help: __( 'Leeg toont alle sprekers. Schrijf de naam precies als bij Agenda > Sprekers.', domein ),
+			value: attributes.spreker,
+			onChange: ( spreker ) => setAttributes( { spreker } ),
+		} ),
+	] );
+
+	blokken.metUitleg( 'bgds/dienst-details', __( 'Dienstgegevens', domein ), __( 'Hier staan op de website datum, afbeelding, spreker, thema, bijzonderheden, locatie en video.', domein ) );
+} )( window.wp, window.bgdsBlokken );

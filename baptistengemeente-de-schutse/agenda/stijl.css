@@ -1,0 +1,442 @@
+/* Agendakaarten, bladerknoppen en abonneerknoppen. De kleuren (--bgds-...) staan in algemeen/stijl.css. */
+.bgds-abonneren {
+	display: flex;
+	gap: 0.75rem;
+	container-type: inline-size;
+}
+
+.bgds-abonneren:has(.is-midden) {
+	justify-content: center;
+}
+
+.bgds-abonneren:has(.is-rechts) {
+	justify-content: flex-end;
+}
+
+.bgds-mini {
+	display: inline-flex;
+	flex: 0 1 13rem;
+	gap: 0.7rem;
+	align-items: center;
+	box-sizing: border-box;
+	min-width: 0;
+	margin: 0;
+	padding: 0.55rem 0.8rem 0.55rem 0.6rem;
+	border: 1px solid var(--bgds-rand);
+	border-radius: 14px;
+	background: var(--bgds-kaart);
+	box-shadow: 0 4px 10px color-mix(in srgb, var(--bgds-schaduw) 9%, transparent);
+	color: var(--bgds-titel);
+	font: inherit;
+	line-height: 1.25;
+	text-align: start;
+	cursor: pointer;
+}
+
+.bgds-mini:focus-visible {
+	outline: 3px solid var(--bgds-accent);
+	outline-offset: 2px;
+}
+
+.bgds-mini__vak {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 10px;
+	background: var(--bgds-vlak);
+	color: var(--bgds-accent);
+}
+
+.bgds-mini__tekst {
+	flex: 1;
+	min-width: 0;
+}
+
+.bgds-mini__titel,
+.bgds-mini__sub {
+	display: block;
+}
+
+.bgds-mini__titel {
+	font-size: 0.875rem;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.bgds-mini__sub {
+	color: var(--bgds-moment);
+	font-size: 0.8125rem;
+}
+
+.bgds-mini__pijl {
+	flex: none;
+	color: var(--bgds-accent);
+}
+
+@container (max-width: 22em) {
+	.bgds-mini__pijl {
+		display: none;
+	}
+}
+
+.bgds-venster {
+	box-sizing: border-box;
+	width: min(26rem, calc(100vw - 2rem));
+	margin: auto;
+	padding: 1.5rem;
+	border: 1px solid var(--bgds-rand);
+	border-radius: 24px;
+	/* Een doorzichtige kaartkleur blijft hier leesbaar. */
+	background: linear-gradient(var(--bgds-kaart), var(--bgds-kaart)), Canvas;
+	box-shadow: 0 14px 30px color-mix(in srgb, var(--bgds-schaduw) 16%, transparent);
+	color: var(--bgds-titel);
+	font-size: 1rem;
+}
+
+.bgds-venster::backdrop {
+	background: color-mix(in srgb, black 40%, transparent);
+}
+
+.bgds-venster p {
+	margin: 0 0 1rem;
+}
+
+.bgds-venster .bgds-venster__titel {
+	margin-bottom: 0.25rem;
+	font-size: 1.15rem;
+	font-weight: 700;
+}
+
+.bgds-venster__knoppen {
+	display: grid;
+	gap: 0.6rem;
+}
+
+.bgds-venster__knoppen a {
+	box-sizing: border-box;
+	border-radius: 14px;
+	text-align: center;
+}
+
+.bgds-venster__adres {
+	font-size: 0.875rem;
+	overflow-wrap: anywhere;
+}
+
+.bgds-venster__adres a {
+	color: var(--bgds-accent);
+}
+
+.bgds-venster__sluit {
+	padding: 0.25rem 0;
+	border: 0;
+	background: none;
+	color: var(--bgds-accent);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.bgds-maand {
+	container-type: inline-size;
+	scroll-margin-top: 3em;
+}
+
+.bgds-maand__kop {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em 0.75em;
+	align-items: center;
+	margin-block-end: 0.75em;
+}
+
+.bgds-maand__titel {
+	color: inherit;
+	margin: 0;
+	font-size: clamp(1.6rem, 7cqi, 2.5rem);
+	font-weight: 400;
+	line-height: 1.1;
+	text-transform: none;
+}
+
+.bgds-maand__knoppen {
+	display: flex;
+	gap: 0.5rem;
+	margin-inline-start: auto;
+}
+
+.bgds-maand__knop {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 3.25rem;
+	height: 2.75rem;
+	border: 1px solid var(--bgds-rand);
+	border-radius: 14px;
+	background: var(--bgds-kaart);
+	box-shadow: 0 4px 10px color-mix(in srgb, var(--bgds-schaduw) 9%, transparent);
+	color: var(--bgds-accent);
+}
+
+a.bgds-maand__knop:focus-visible {
+	outline: 3px solid var(--bgds-accent);
+	outline-offset: 2px;
+}
+
+.bgds-maand__knop.is-uit {
+	opacity: 0.4;
+}
+
+.bgds-maand__eerder {
+	margin-block: 2rem 0.9rem;
+	font-size: 1.35rem;
+	font-weight: 400;
+	line-height: 1.2;
+	text-transform: none;
+}
+
+.bgds-maand__leeg,
+.bgds-kaart {
+	border: 1px solid var(--bgds-rand);
+	border-radius: 24px;
+	background: var(--bgds-kaart);
+	box-shadow: 0 8px 20px color-mix(in srgb, var(--bgds-schaduw) 9%, transparent);
+	color: var(--bgds-titel);
+}
+
+.bgds-maand__leeg {
+	margin: 0;
+	padding: 1.5em;
+}
+
+/* !important: zie .bgds-lijst in algemeen/stijl.css. */
+.bgds-kaarten {
+	display: grid;
+	gap: 1.1rem;
+	margin-block: 0;
+	margin-inline: 0 !important;
+	padding: 0 !important;
+	list-style: none !important;
+}
+
+.bgds-kaart {
+	position: relative;
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	gap: 0.75em 1.5em;
+	align-items: center;
+	padding: 1.6em 1.9em;
+	font-size: 1rem;
+}
+
+.bgds-kaart__datum {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 4.6em;
+	height: 4.6em;
+	border-radius: 1.3em;
+	background: var(--bgds-vlak);
+	color: var(--bgds-accent);
+	font-weight: 800;
+	line-height: 1.15;
+}
+
+.bgds-kaart__dag {
+	font-size: 1.75em;
+}
+
+.bgds-kaart__maand {
+	font-size: 0.75em;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.bgds-kaart__wat {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.bgds-kaart__wat > * {
+	margin-block: 0;
+}
+
+.bgds-kaart__titel {
+	font-size: 1.15rem;
+	font-weight: 700;
+	line-height: 1.3;
+	text-transform: uppercase;
+}
+
+.bgds-kaart__titel a {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* De link beslaat de hele kaart. */
+.bgds-kaart__titel a::after {
+	position: absolute;
+	inset: 0;
+	border-radius: 24px;
+	content: "";
+}
+
+.bgds-kaart__titel a:focus-visible {
+	outline: none;
+}
+
+.bgds-kaart__titel a:focus-visible::after {
+	outline: 3px solid var(--bgds-accent);
+	outline-offset: 2px;
+}
+
+.bgds-kaart__moment {
+	margin-block-start: 0.2em;
+	color: var(--bgds-moment);
+	font-size: 0.9375em;
+}
+
+.bgds-kaart__moment svg {
+	margin-inline-end: 0.4em;
+	color: var(--bgds-accent);
+	vertical-align: -0.2em;
+}
+
+.bgds-kaart__tekst {
+	display: -webkit-box;
+	overflow: hidden;
+	margin-block-start: 0.4em;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	white-space: pre-line;
+}
+
+/* Vast vak; de afbeelding wordt passend bijgesneden. */
+.bgds-kaart__beeld {
+	overflow: hidden;
+	width: 13.5rem;
+	height: 11rem;
+	border-radius: 14px;
+}
+
+.bgds-kaart .bgds-kaart__beeld img {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	margin: 0;
+	object-fit: cover;
+}
+
+@container (min-width: 34.01em) {
+	.bgds-kaart.met-beeld {
+		grid-template-columns: auto 1fr auto auto;
+	}
+}
+
+@container (max-width: 52em) {
+	.bgds-kaart__beeld {
+		width: 9rem;
+		height: 7.5rem;
+	}
+}
+
+.bgds-kaart__details {
+	display: inline-flex;
+	gap: 0.7em;
+	align-items: center;
+	color: var(--bgds-accent);
+	font-size: 0.875em;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.bgds-kaart.is-vervallen {
+	--bgds-accent: var(--bgds-vervallen-accent);
+	--bgds-vlak: var(--bgds-vervallen-vlak);
+}
+
+.bgds-kaart.is-vervallen .bgds-kaart__titel,
+.bgds-kaart.is-vervallen .bgds-kaart__tijd {
+	text-decoration: line-through;
+}
+
+.bgds-kaart,
+.bgds-mini,
+.bgds-maand__knop,
+.bgds-kaart__details svg {
+	transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+@media (hover: hover) {
+	.bgds-kaart:hover {
+		transform: translateY(-4px) scale(1.02);
+		box-shadow: 0 14px 30px color-mix(in srgb, var(--bgds-schaduw) 16%, transparent);
+	}
+
+	.bgds-kaart:hover .bgds-kaart__details svg {
+		transform: translateX(4px);
+	}
+
+	.bgds-mini:hover,
+	a.bgds-maand__knop:hover {
+		transform: translateY(-2px) scale(1.02);
+		box-shadow: 0 7px 16px color-mix(in srgb, var(--bgds-schaduw) 16%, transparent);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bgds-kaart,
+	.bgds-mini,
+	.bgds-maand__knop,
+	.bgds-kaart__details svg {
+		transition: none;
+	}
+
+	.bgds-kaart:hover,
+	.bgds-mini:hover,
+	a.bgds-maand__knop:hover,
+	.bgds-kaart:hover .bgds-kaart__details svg {
+		transform: none;
+	}
+}
+
+@container (max-width: 34em) {
+	.bgds-kaart {
+		grid-template-columns: auto 1fr;
+		gap: 0.6em 1em;
+		align-items: start;
+		padding: 1.1em;
+	}
+
+	.bgds-kaart__datum {
+		width: 3.7em;
+		height: 3.7em;
+	}
+
+	.bgds-kaart__dag {
+		font-size: 1.4em;
+	}
+
+	.bgds-kaart__titel {
+		font-size: 1.05rem;
+	}
+
+	.bgds-kaart__beeld {
+		grid-column: 2;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+	}
+
+	.bgds-kaart__details {
+		grid-column: 2;
+	}
+}
