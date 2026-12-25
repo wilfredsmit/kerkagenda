@@ -83,12 +83,13 @@ final class Instellingen {
 			)
 		);
 		printf(
-			'<p class="description"><strong>%1$s</strong> %2$s &middot; <a href="%3$s" target="_blank" rel="noopener">%4$s</a></p>',
+			'<p class="description"><strong>%1$s</strong> %2$s &middot; <a href="%3$s" target="_blank" rel="noopener">%4$s</a>%5$s</p>',
 			esc_html( $kop['naam'] ),
 			/* translators: %s: versienummer. */
 			esc_html( sprintf( __( 'versie %s', 'baptistengemeente-de-schutse' ), VERSIE ) ),
 			esc_url( $kop['adres'] ),
-			esc_html( (string) preg_replace( '#^https?://#', '', $kop['adres'] ) )
+			esc_html( (string) preg_replace( '#^https?://#', '', $kop['adres'] ) ),
+			Bijwerken::regel() // phpcs:ignore WordPress.Security.EscapeOutput -- ge-escaped in regel().
 		);
 	}
 

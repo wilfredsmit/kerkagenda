@@ -20,6 +20,7 @@ Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`
 | Een instelling, kleur, code of de uitleg daarbij | `class-...tab.php` |
 | De HTML op de website | `class-...blokken.php` |
 | Het importeren uit Word | `diensten/class-rooster.php` leest het bestand, `diensten/class-dienstimport.php` is het scherm |
+| Bijwerken via GitHub | `algemeen/class-bijwerken.php` |
 | Wanneer de paginacache wordt geleegd | `agenda/class-cache.php` |
 | De opmaak op de website | `stijl.css`; gedeeld en standaardkleuren: `algemeen/stijl.css` |
 | Een blok in de editor | `blokken.js` en `blokken/<naam>/block.json` |
@@ -38,3 +39,4 @@ Namen die met `bgds_` beginnen, zoals inhoudstypen, velden, opties en codes, en 
 1. Versie ophogen: twee keer in het hoofdbestand, en in `readme.txt`.
 2. `tests/test.sh 7.2` en `tests/test.sh 7.1`
 3. `./maak-zip.sh`, daarna `tests/zip-test.sh 7.2` en `tests/zip-test.sh 7.1`
+4. Vastleggen en uploaden, en daarna op GitHub een release maken met de tag `v1.2.3` (gelijk aan de versie) en `kerkagenda.zip` als bijlage. Pas dan bieden websites de nieuwe versie aan. Een conceptrelease of pre-release telt niet mee.

@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Leegt de paginacache zodra een dienst, activiteit, vakantie of maand voorbij is.
+ * Leegt de paginacache zodra een dienst, activiteit, vakantie of maand voorbij is, en na een update van de plug-in.
  *
  * Een bewaarde pagina weet niet hoe laat het is en zou de afgelopen dienst blijven tonen.
  * Er staat steeds één geplande taak klaar: voor het eerstvolgende moment waarop de website verandert.
@@ -89,7 +89,7 @@ final class Cache {
 		return min( array_filter( $momenten, static fn( \DateTimeImmutable $m ): bool => $m > $na ) );
 	}
 
-	private static function leeg(): void {
+	public static function leeg(): void {
 		if ( function_exists( 'WP_Optimize' ) && is_callable( array( WP_Optimize(), 'get_page_cache' ) ) ) {
 			WP_Optimize()->get_page_cache()->purge();
 		}

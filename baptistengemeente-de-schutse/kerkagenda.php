@@ -3,17 +3,17 @@
  * Plugin Name:       Kerkagenda
  * Plugin URI:        https://github.com/wilfredsmit/kerkagenda
  * Description:       Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
- * Version:           1.24.0
+ * Version:           1.25.0
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Baptistengemeente de Schutse
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       baptistengemeente-de-schutse
- * Update URI:        false
+ * Update URI:        https://github.com/wilfredsmit/kerkagenda
  *
  * De map en de text domain houden de oude naam: met een andere map ziet WordPress dit als een nieuwe plug-in.
- * Update URI staat uit, zodat een andere plug-in met de naam Kerkagenda deze nooit kan vervangen.
+ * Door de Update URI komen nieuwe versies van GitHub (zie Bijwerken) en kan een andere plug-in met de naam Kerkagenda deze nooit vervangen.
  * Verwijderen van de plug-in wist bewust geen gegevens: er is geen uninstall.php.
  */
 
@@ -21,12 +21,12 @@ namespace DeSchutse;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '1.24.0';
+const VERSIE = '1.25.0';
 const BESTAND = __FILE__;
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
 foreach ( array(
-	'algemeen'     => array( 'tijd', 'video', 'instellingentab', 'algemeentab', 'instellingen', 'kleuren', 'inhoudstype', 'detailpagina', 'blokken', 'codes', 'beheermenu' ),
+	'algemeen'     => array( 'tijd', 'video', 'instellingentab', 'algemeentab', 'instellingen', 'kleuren', 'inhoudstype', 'detailpagina', 'blokken', 'codes', 'beheermenu', 'bijwerken' ),
 	'sprekers'     => array( 'sprekers' ),
 	'locaties'     => array( 'locaties' ),
 	'diensten'     => array( 'dienstentab', 'diensten', 'dienstblokken', 'rooster', 'dienstimport' ),
@@ -47,6 +47,7 @@ Blokken::start();
 Codes::start();
 Detailpagina::start();
 Beheermenu::start();
+Bijwerken::start();
 
 Sprekers::start();
 Locaties::start();
@@ -61,7 +62,7 @@ Locaties::start();
 ( new Ical() )->start();
 Cache::start();
 
-// Na installatie of update één keer de webadressen verversen en oude locaties overnemen.
+// Na installatie of update één keer de webadressen verversen, oude locaties overnemen en de paginacache legen.
 add_action(
 	'init',
 	static function (): void {
@@ -69,6 +70,7 @@ add_action(
 			flush_rewrite_rules();
 			Locaties::neem_over();
 			update_option( 'bgds_versie', VERSIE );
+			Cache::leeg();
 		}
 	},
 	99

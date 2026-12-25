@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.24.0
+Stable tag: 1.25.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,7 @@ De website moet via https bereikbaar zijn; anders werkt de abonneerknop niet in 
 
 De plug-in heeft geen openbare formulieren en bewaart geen gegevens van bezoekers of leden.
 Bij het importeren van een rooster worden namen van vrijwilligers niet overgenomen en wordt het bestand niet bewaard.
+Voor de controle op nieuwe versies maakt de website verbinding met github.com. Het adres van de website of andere gegevens worden daarbij niet meegestuurd.
 Een video op de website laadt pas nadat de bezoeker erop klikt, via youtube-nocookie.com.
 
 == Installation ==
@@ -63,7 +64,9 @@ Een video op de website laadt pas nadat de bezoeker erop klikt, via youtube-noco
 3. Loop de tabbladen bij Kerkagenda > Instellingen na: adres, kleuren, link naar de online diensten en standaardtijden.
 4. Zet de blokken op de gewenste pagina's.
 
-Bijwerken gaat op dezelfde manier: upload de nieuwe zip en kies voor vervangen.
+Vanaf versie 1.25.0 meldt WordPress nieuwe versies zelf. Een beheerder klikt op Bijwerken bij Plugins, of op de knop bij Kerkagenda > Instellingen.
+WordPress controleert dit twee keer per dag; met Zoeken naar updates kan het meteen. Na het bijwerken wordt de paginacache van WP-Optimize geleegd.
+Bijwerken met een zip kan ook: upload de nieuwe zip en kies voor vervangen.
 Kom je van versie 1.22.0 of ouder, klik daarna op Plugin activeren. Tot dan is de agenda niet zichtbaar op de website.
 
 == Frequently Asked Questions ==
@@ -84,6 +87,10 @@ Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan le
 Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.25.0 =
+* Nieuwe versies verschijnen vanzelf bij de updates van WordPress en zijn met één klik te installeren. Ze komen van de GitHub-pagina van Kerkagenda.
+* Na een update wordt de paginacache van WP-Optimize één keer geleegd.
 
 = 1.24.0 =
 * De dienstenlijst kan ook als kaarten: [bgds_diensten weergave="kaart"], of kies het bij het blok.

@@ -62,7 +62,7 @@ Download **[kerkagenda.zip](https://github.com/wilfredsmit/kerkagenda/releases/l
 3. Vul bij **Kerkagenda → Instellingen** het adres van de kerk, de link naar de online diensten en de standaardtijden in.
 4. Zet de blokken of codes op de gewenste pagina's.
 
-Bijwerken gaat op dezelfde manier: upload de nieuwe zip en kies voor vervangen. Verwijder je de plug-in, dan blijven alle gegevens bewaard.
+Bijwerken gaat vanaf versie 1.25.0 met de gewone updateknop van WordPress, bij **Plugins** of bij **Kerkagenda → Instellingen**. Bij een oudere versie upload je de nieuwe zip en kies je voor vervangen. Verwijder je de plug-in, dan blijven alle gegevens bewaard.
 
 Zelf de zip maken uit de code kan met `./maak-zip.sh`.
 
