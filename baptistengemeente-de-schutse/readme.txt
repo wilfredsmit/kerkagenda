@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.22.2
+Stable tag: 1.24.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,7 +36,7 @@ Voor plekken waar je geen blok kunt gebruiken:
 * [bgds_agenda]
 * [bgds_overzicht aantal="10"], de eerstvolgende diensten en activiteiten samen; aantal is 1 tot en met 50
 * [bgds_eerstvolgende_dienst weergave="tekst"], weergave is tekst of kaart
-* [bgds_diensten periode="komend" aantal="10" spreker=""], periode is komend of afgelopen
+* [bgds_diensten periode="komend" aantal="10" spreker="" weergave="lijst"], periode is komend of afgelopen; weergave is lijst of kaart
 * [bgds_activiteiten aantal="10"]
 * [bgds_vakanties aantal="10"]
 * [bgds_details id="123" breedte="normaal"], zonder id de eerstvolgende dienst; breedte is normaal of breed
@@ -78,7 +78,18 @@ Wil je ze echt kwijt, verwijder ze dan eerst in WordPress zelf en leeg de prulle
 
 Ga naar Instellingen > Permalinks en klik op Wijzigingen opslaan.
 
+= De website toont nog een dienst die al voorbij is =
+
+Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan leegt Kerkagenda de paginacache zelf, een minuut nadat een dienst, activiteit of vakantie voorbij is en bij een nieuwe maand. De eerste bezoeker daarna kan nog één keer de oude pagina zien.
+Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
+
 == Changelog ==
+
+= 1.24.0 =
+* De dienstenlijst kan ook als kaarten: [bgds_diensten weergave="kaart"], of kies het bij het blok.
+
+= 1.23.0 =
+* De paginacache van WP-Optimize wordt geleegd zodra een dienst, activiteit of vakantie voorbij is, zodat de website steeds de eerstvolgende dienst toont.
 
 = 1.22.2 =
 * Het menu Agenda in het beheer heet nu Kerkagenda.

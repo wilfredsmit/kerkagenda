@@ -33,11 +33,18 @@ klopt( 'kaart: één kaart van de eerste dienst, zonder extra kop, met opmaak', 
 klopt( 'kaart gelijk aan blok', do_blocks( '<!-- wp:bgds/eerstvolgende-dienst {"weergave":"kaart"} /-->' ), $kaart );
 klopt( 'onbekende weergave wordt tekst', do_shortcode( '[bgds_eerstvolgende_dienst]' ), do_shortcode( '[bgds_eerstvolgende_dienst weergave="x"]' ) );
 $html = apply_filters( 'the_content', "Welkom\n\n[bgds_eerstvolgende_dienst weergave=\"kaart\"]\n\nTot ziens" );
+$titels = static fn( string $code ): array => preg_match_all( '#<h3 class="bgds-kaart__titel"><a[^>]*>(.*?)</a>#', do_shortcode( $code ), $t ) ? $t[1] : array();
+klopt( 'diensten als kaart: komend, op volgorde', array( 'Dienst 1', 'Dienst 8', 'Dienst 15' ), $titels( '[bgds_diensten weergave="kaart"]' ) );
+klopt( 'diensten als kaart: aantal', array( 'Dienst 1', 'Dienst 8' ), $titels( '[bgds_diensten weergave="kaart" aantal="2"]' ) );
+klopt( 'diensten als kaart: afgelopen, laatste bovenaan', array( 'Dienst -7', 'Dienst -14' ), $titels( '[bgds_diensten weergave="kaart" periode="afgelopen"]' ) );
+klopt( 'diensten als kaart gelijk aan blok', do_blocks( '<!-- wp:bgds/dienstenlijst {"weergave":"kaart"} /-->' ), do_shortcode( '[bgds_diensten weergave="kaart"]' ) );
+klopt( 'diensten: onbekende weergave wordt lijst', do_shortcode( '[bgds_diensten]' ), do_shortcode( '[bgds_diensten weergave="x"]' ) );
+$leeg = do_shortcode( '[bgds_diensten weergave="kaart" spreker="&lt;b&gt;X"]' );
+klopt( 'diensten als kaart: onbekende spreker, veilige melding', array( true, true, false ), array( str_contains( $leeg, 'bgds-leeg' ), str_contains( $leeg, 'van &lt;b&gt;X bekend' ), str_contains( $leeg, '<b>' ) ) );
 klopt( 'kaart geeft geen lege alinea\'s', 0, preg_match( '#<p>\s*(<div|</p>)#', $html ) );
 klopt( 'opmaak wordt geladen', true, wp_style_is( 'bgds-stijl', 'enqueued' ) );
 
 // Diensten en activiteiten samen.
-$titels = static fn( string $code ): array => preg_match_all( '#<h3 class="bgds-kaart__titel"><a[^>]*>(.*?)</a>#', do_shortcode( $code ), $t ) ? $t[1] : array();
 $groep  = bewaar( DeSchutse\Activiteiten::TYPE, array( 'herhaling' => 'week', 'datum' => Tijd::nu()->modify( '-12 days' )->format( 'Y-m-d' ), 'begintijd' => '19:00' ), 'Groep' );
 klopt( 'overzicht: samen, op volgorde, niets van eerder', array( 'Dienst 1', 'Groep', 'Dienst 8', 'Groep', 'Dienst 15' ), $titels( '[bgds_overzicht aantal="5"]' ) );
 klopt( 'overzicht: aantal, standaard en grenzen', array( 2, 10, 1, 50 ), array( count( $titels( '[bgds_overzicht aantal="2"]' ) ), count( $titels( '[bgds_overzicht]' ) ), count( $titels( '[bgds_overzicht aantal="x"]' ) ), count( $titels( '[bgds_overzicht aantal="999"]' ) ) ) );

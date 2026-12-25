@@ -162,10 +162,10 @@ final class Agendablokken {
 		return '<a class="bgds-maand__knop" rel="nofollow" href="' . esc_url( $adres ) . '" aria-label="' . esc_attr( sprintf( $label, Tijd::toon( $maand, 'F Y' ) ) ) . '">' . $teken . '</a>';
 	}
 
-	/** Eén dienst als losse, compacte kaart; bijvoorbeeld voor de startpagina. @param array<string,mixed> $dienst */
-	public function dienstkaart( array $dienst ): string {
+	/** Diensten als compacte kaarten, of de melding als er geen zijn. @param array<int,array<string,mixed>> $diensten */
+	public function dienstkaarten( array $diensten, string $leeg = '' ): string {
 		wp_enqueue_style( 'bgds-agenda' );
-		return $this->kaarten( array( $this->dienst_als_moment( $dienst ) ) );
+		return $diensten ? $this->kaarten( array_map( array( $this, 'dienst_als_moment' ), $diensten ) ) : $this->leeg( $leeg );
 	}
 
 	/** Twee kaarten om de kleuren op de instellingenpagina te laten zien. */

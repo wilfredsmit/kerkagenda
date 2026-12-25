@@ -20,6 +20,15 @@
 
 	blokken.metVoorbeeld( 'bgds/dienstenlijst', ( attributes, setAttributes ) => [
 		el( SelectControl, {
+			label: __( 'Weergave', domein ),
+			value: attributes.weergave,
+			options: [
+				{ value: 'lijst', label: __( 'Lijst', domein ) },
+				{ value: 'kaart', label: __( 'Kaarten, zoals in de agenda', domein ) },
+			],
+			onChange: ( weergave ) => setAttributes( { weergave } ),
+		} ),
+		el( SelectControl, {
 			label: __( 'Periode', domein ),
 			value: attributes.periode,
 			options: [

@@ -20,6 +20,7 @@ Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`
 | Een instelling, kleur, code of de uitleg daarbij | `class-...tab.php` |
 | De HTML op de website | `class-...blokken.php` |
 | Het importeren uit Word | `diensten/class-rooster.php` leest het bestand, `diensten/class-dienstimport.php` is het scherm |
+| Wanneer de paginacache wordt geleegd | `agenda/class-cache.php` |
 | De opmaak op de website | `stijl.css`; gedeeld en standaardkleuren: `algemeen/stijl.css` |
 | Een blok in de editor | `blokken.js` en `blokken/<naam>/block.json` |
 | De opmaak van de pagina van een dienst of activiteit | `algemeen/class-detailpagina.php` en `algemeen/stijl.css` |

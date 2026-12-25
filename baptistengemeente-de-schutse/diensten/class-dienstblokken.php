@@ -28,7 +28,7 @@ final class Dienstblokken {
 	public function eerstvolgende_dienst( array $attributen = array() ): string {
 		$diensten = Diensten::zoek( true, 1 );
 		if ( $diensten && 'kaart' === ( $attributen['weergave'] ?? '' ) ) {
-			return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bgds-eerstvolgende' ) ) . '>' . ( new Agendablokken() )->dienstkaart( $diensten[0] ) . '</div>';
+			return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bgds-eerstvolgende' ) ) . '>' . ( new Agendablokken() )->dienstkaarten( $diensten ) . '</div>';
 		}
 		$inhoud   = '<h2 class="bgds-dienst__kop">' . esc_html__( 'Eerstvolgende dienst', 'baptistengemeente-de-schutse' ) . '</h2>';
 		if ( ! $diensten ) {
@@ -48,13 +48,21 @@ final class Dienstblokken {
 		// De editor kan "&" in een code als "&amp;" bewaren.
 		$spreker  = is_string( $attributen['spreker'] ?? '' ) ? trim( html_entity_decode( $attributen['spreker'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) : '';
 		$diensten = Diensten::zoek( $komend, $aantal, null, $spreker );
+		$kaart    = 'kaart' === ( $attributen['weergave'] ?? '' );
+		$leeg     = '';
 		if ( ! $diensten ) {
 			$leeg = $komend ? __( 'Er zijn nog geen komende diensten bekend.', 'baptistengemeente-de-schutse' ) : __( 'Er zijn nog geen afgelopen diensten.', 'baptistengemeente-de-schutse' );
 			if ( '' !== $spreker ) {
 				/* translators: %s: naam van de spreker. */
 				$leeg = sprintf( $komend ? __( 'Er zijn nog geen komende diensten van %s bekend.', 'baptistengemeente-de-schutse' ) : __( 'Er zijn nog geen afgelopen diensten van %s.', 'baptistengemeente-de-schutse' ), $spreker );
 			}
-			return '<p ' . get_block_wrapper_attributes() . '>' . esc_html( $leeg ) . '</p>';
+			if ( ! $kaart ) {
+				return '<p ' . get_block_wrapper_attributes() . '>' . esc_html( $leeg ) . '</p>';
+			}
+		}
+		if ( $kaart ) {
+			// Dezelfde opmaak als het overzicht van diensten en activiteiten.
+			return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bgds-overzicht' ) ) . '>' . ( new Agendablokken() )->dienstkaarten( $diensten, $leeg ) . '</div>';
 		}
 		$items = '';
 		foreach ( $diensten as $dienst ) {

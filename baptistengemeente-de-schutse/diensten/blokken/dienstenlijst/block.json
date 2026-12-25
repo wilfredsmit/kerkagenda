@@ -7,7 +7,7 @@
 	"icon": "calendar-alt",
 	"description": "Toont komende of afgelopen diensten.",
 	"textdomain": "baptistengemeente-de-schutse",
-	"attributes": { "periode": { "type": "string", "enum": [ "komend", "afgelopen" ], "default": "komend" }, "aantal": { "type": "integer", "default": 10 }, "spreker": { "type": "string", "default": "" } },
+	"attributes": { "periode": { "type": "string", "enum": [ "komend", "afgelopen" ], "default": "komend" }, "aantal": { "type": "integer", "default": 10 }, "spreker": { "type": "string", "default": "" }, "weergave": { "type": "string", "enum": [ "lijst", "kaart" ], "default": "lijst" } },
 	"supports": { "html": false, "align": [ "wide", "full" ], "color": { "background": true, "text": true, "link": true }, "spacing": { "margin": true, "padding": true } },
 	"editorScript": "bgds-diensten-blokken",
 	"style": "bgds-stijl"

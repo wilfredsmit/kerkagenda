@@ -97,9 +97,10 @@ final class Dienstentab extends Instellingentab {
 			'bgds_diensten'             => array(
 				'bgds/dienstenlijst',
 				array(
-					'periode' => 'komend',
-					'aantal'  => 10,
-					'spreker' => '',
+					'periode'  => 'komend',
+					'aantal'   => 10,
+					'spreker'  => '',
+					'weergave' => 'lijst',
 				),
 			),
 			'bgds_eerstvolgende_dienst' => array( 'bgds/eerstvolgende-dienst', array( 'weergave' => 'tekst' ) ),
@@ -111,6 +112,7 @@ final class Dienstentab extends Instellingentab {
 			'[bgds_eerstvolgende_dienst]'                    => __( 'Eerstvolgende dienst', 'baptistengemeente-de-schutse' ),
 			'[bgds_eerstvolgende_dienst weergave="kaart"]'   => __( 'Eerstvolgende dienst als kaart, zoals in de agenda. Compact, bijvoorbeeld voor de startpagina.', 'baptistengemeente-de-schutse' ),
 			'[bgds_diensten]'                                => __( 'De komende 10 diensten', 'baptistengemeente-de-schutse' ),
+			'[bgds_diensten weergave="kaart"]'               => __( 'De komende 10 diensten als kaarten, zoals in de agenda. Kan ook samen met een periode, aantal of spreker.', 'baptistengemeente-de-schutse' ),
 			'[bgds_diensten periode="afgelopen" aantal="5"]' => __( 'De laatste 5 diensten', 'baptistengemeente-de-schutse' ),
 			'[bgds_diensten spreker="ds. Jansen"]'           => __( 'Alleen diensten van deze spreker. Schrijf de naam precies als bij Kerkagenda > Sprekers.', 'baptistengemeente-de-schutse' ),
 			'[bgds_details]'                                 => __( 'Alle gegevens van de eerstvolgende dienst, met afbeelding, spreker en locatie. Gaat na afloop vanzelf over op de volgende dienst.', 'baptistengemeente-de-schutse' ),

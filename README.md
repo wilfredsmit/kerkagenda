@@ -14,6 +14,7 @@ Gemaakt voor [Baptistengemeente de Schutse](#gemaakt-voor-de-schutse) in Hoogeve
 - **Sprekers en locaties** in een eigen lijst, zodat namen en adressen overal gelijk zijn.
 - **Importeren uit Word**: de diensten van een kwartaal in één keer overnemen uit een rooster.
 - **Agenda-abonnement** (iCal) voor onder meer Apple Agenda, Google Agenda en Outlook.
+- **Altijd actueel**: is een dienst voorbij, dan wordt de paginacache van WP-Optimize vanzelf geleegd.
 - **Kleuren** van de kaarten en knoppen zijn zelf in te stellen.
 - **Privacy**: geen openbare formulieren en geen ledengegevens. Een YouTube-video laadt pas na een klik.
 
@@ -74,7 +75,8 @@ Voor elk onderdeel is er een blok in de editor. Op plekken waar dat niet kan, ge
 | `[bgds_agenda]` | De agenda per maand |
 | `[bgds_overzicht aantal="5"]` | De eerstvolgende diensten en activiteiten samen |
 | `[bgds_eerstvolgende_dienst weergave="kaart"]` | De eerstvolgende dienst als compacte kaart |
-| `[bgds_diensten]` | De komende diensten |
+| `[bgds_diensten]` | De komende diensten als lijst |
+| `[bgds_diensten weergave="kaart"]` | De komende diensten als kaarten |
 | `[bgds_activiteiten]` | De komende activiteiten |
 | `[bgds_vakanties]` | De lopende en komende vakanties |
 | `[bgds_abonneren]` | Knop om op de agenda te abonneren |
