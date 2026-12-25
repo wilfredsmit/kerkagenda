@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.25.0
+Stable tag: 1.25.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,6 +87,9 @@ Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan le
 Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.25.1 =
+* Meer ruimte tussen het adres en de knoppen Toon kaart en Route op de pagina van een dienst of activiteit.
 
 = 1.25.0 =
 * Nieuwe versies verschijnen vanzelf bij de updates van WordPress en zijn met één klik te installeren. Ze komen van de GitHub-pagina van Kerkagenda.

@@ -162,7 +162,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.6rem;
-	margin-block-start: 0.75rem;
+	margin-block-start: calc(0.75rem + 15px);
 }
 
 .bgds-pagina__knop {
