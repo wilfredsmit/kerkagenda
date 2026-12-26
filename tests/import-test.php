@@ -124,7 +124,7 @@ klopt( 'spreker niet dubbel', 1, count( array_filter( Sprekers::namen(), static 
 $rijen[1] = array( 'mee' => '1', 'datum' => $dag( 21, 'Y-m-d' ), 'titel' => '', 'spreker' => '' ) + $rijen[1];
 klopt( 'concept', 1, ( new Dienstimport() )->importeer( array( $rijen[1] ), false )['gemaakt'] );
 $d = Diensten::op_datum( $dag( 21, 'Y-m-d' ) )[0];
-klopt( 'concept: medewerking, lege naam, niet zichtbaar', array( 'draft', 'Dienst', 'Medewerking: Combo', false ), array( get_post_status( $d['id'] ), $d['titel'], $d['bijzonderheden'], in_array( $d['id'], array_column( Diensten::zoek( true, 50 ), 'id' ), true ) ) );
+klopt( 'concept: medewerking, lege naam, niet zichtbaar', array( 'draft', 'Dienst', 'Combo', '', false ), array( get_post_status( $d['id'] ), $d['titel'], $d['medewerking'], $d['bijzonderheden'], in_array( $d['id'], array_column( Diensten::zoek( true, 50 ), 'id' ), true ) ) );
 
 wp_set_current_user( get_user_by( 'login', 'auteur' )->ID );
 klopt( 'auteur ziet niets', '', $scherm( new Dienstimport() ) );

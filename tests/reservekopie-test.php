@@ -5,7 +5,7 @@ require_once '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 require_once __DIR__ . '/hulp.php';
 
-use DeSchutse\{Algemeentab, Dienstentab, Kleuren, Locaties, Reservekopie, Reservekopiescherm, Sprekers};
+use DeSchutse\{Algemeentab, Dienstentab, Kleuren, Locaties, Medewerking, Reservekopie, Reservekopiescherm, Sprekers};
 
 do_action( 'admin_init' );
 wp_set_current_user( 1 );
@@ -19,13 +19,13 @@ function alles(): array {
 		$meta = array_map( static fn( array $w ) => maybe_unserialize( $w[0] ), array_filter( get_post_meta( $p->ID ), static fn( string $s ): bool => str_starts_with( $s, '_bgds' ), ARRAY_FILTER_USE_KEY ) );
 		ksort( $meta );
 		$beeld   = get_post_thumbnail_id( $p->ID );
-		$items[] = array( (array) $p, $meta, Sprekers::van( $p->ID ), Locaties::volledig( $p->ID ), $beeld ? sha1_file( get_attached_file( $beeld ) ) . get_post_meta( $beeld, '_wp_attachment_image_alt', true ) : '' );
+		$items[] = array( (array) $p, $meta, Sprekers::van( $p->ID ), Medewerking::van( $p->ID ), Locaties::volledig( $p->ID ), $beeld ? sha1_file( get_attached_file( $beeld ) ) . get_post_meta( $beeld, '_wp_attachment_image_alt', true ) : '' );
 	}
 	$opties = array();
 	foreach ( array( 'bgds_locatie', 'bgds_kleuren', 'bgds_livestream_url', 'bgds_dienst_begintijd', 'bgds_dienst_duur', 'bgds_activiteit_duur' ) as $o ) {
 		$opties[ $o ] = get_option( $o, 'leeg' );
 	}
-	return array( 'items' => $items, 'sprekers' => Sprekers::namen(), 'locaties' => Locaties::namen(), 'opties' => $opties );
+	return array( 'items' => $items, 'sprekers' => Sprekers::namen(), 'medewerking' => Medewerking::namen(), 'locaties' => Locaties::namen(), 'opties' => $opties );
 }
 $melding = static function ( callable $f ): string {
 	try {
@@ -65,7 +65,8 @@ update_option( 'bgds_dienst_duur', 80 );
 update_option( 'bgds_kleuren', array( 'accent' => '#123456', 'kaart-transparant' => 20 ) );
 locatie( 'Grote Kerk & zaal', "Markt 1\nVoorbeeldstad" );
 wp_insert_term( 'ds. Nooit Gebruikt', Sprekers::TAXONOMIE );
-$d1 = bewaar( 'bgds_dienst', array( 'datum' => '2027-03-28', 'begintijd' => '10:00', 'spreker' => "ds. O'Neill & zn.", 'thema' => 'Hoop \\ "troost" é', 'bijzonderheden' => "Avondmaal\nKoffie", 'locatie' => 'Grote Kerk & zaal', 'livestream' => '1', 'video' => 'https://youtu.be/dQw4w9WgXcQ' ), "Doop & 'feest' \"é\"" );
+wp_insert_term( 'Orgel & fluit', Medewerking::TAXONOMIE );
+$d1 = bewaar( 'bgds_dienst', array( 'datum' => '2027-03-28', 'begintijd' => '10:00', 'spreker' => "ds. O'Neill & zn.", 'thema' => 'Hoop \\ "troost" é', 'medewerking' => "Combo 'Hoop' & zn.", 'bijzonderheden' => "<b>Avondmaal</b>\n<i>Koffie</i>", 'locatie' => 'Grote Kerk & zaal', 'livestream' => '1', 'video' => 'https://youtu.be/dQw4w9WgXcQ' ), "Doop & 'feest' \"é\"" );
 set_post_thumbnail( $d1, $foto );
 $d2 = bewaar( 'bgds_dienst', array( 'datum' => '2026-01-04', 'begintijd' => '10:00', 'eindtijd' => '11:30' ), 'Voorbij' );
 wp_update_post( array( 'ID' => $d2, 'post_name' => 'eigen-adres', 'post_password' => 'geheim' ) );
@@ -96,22 +97,22 @@ Reservekopie::exporteer( $zonder, false );
 klopt( 'export zonder afbeeldingen', array( 'kerkagenda.json' ), $json( $zonder )[1] );
 
 // Importeren naast wat er al staat verandert niets.
-$leeg = array( 'toegevoegd' => 0, 'bestond' => 8, 'mislukt' => array(), 'locaties' => array(), 'afbeeldingen' => 0 );
+$leeg = array( 'versie' => DeSchutse\VERSIE, 'toegevoegd' => 0, 'bestond' => 8, 'mislukt' => array(), 'locaties' => array(), 'afbeeldingen' => 0 );
 klopt( 'opnieuw importeren: alles stond er al', $leeg, Reservekopie::importeer( $pad, true ) );
 klopt( 'opnieuw importeren: niets veranderd', $voor, alles() );
 
 // Wissen.
-klopt( 'aantallen voor de waarschuwing', array( 1, 6, 2, 2, 2 ), array_values( Reservekopie::aantallen() ) );
+klopt( 'aantallen voor de waarschuwing', array( 1, 6, 2, 2, 2, 2 ), array_values( Reservekopie::aantallen() ) );
 Reservekopie::wis();
 $na = alles();
-klopt( 'gewist: items en lijsten', array( array(), array(), array() ), array( $na['items'], $na['sprekers'], $na['locaties'] ) );
+klopt( 'gewist: items en lijsten', array( array(), array(), array(), array() ), array( $na['items'], $na['sprekers'], $na['medewerking'], $na['locaties'] ) );
 klopt( 'gewist: instellingen', array( 'leeg' ), array_values( array_unique( $na['opties'] ) ) );
 klopt( 'gewist: ook prullenbak en velden', array( '0', '0' ), array( $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->posts WHERE post_type LIKE 'bgds\\_%'" ), $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->postmeta m LEFT JOIN $wpdb->posts p ON p.ID=m.post_id WHERE m.meta_key LIKE '\\_bgds%' AND p.ID IS NULL" ) ) );
 klopt( 'pagina en afbeelding blijven', array( 'publish', true ), array( get_post_status( $pagina ), is_file( get_attached_file( $foto ) ) ) );
 klopt( 'standaardwaarden terug', array( '', 75 ), array( Algemeentab::locatie(), Dienstentab::duur() ) );
 
 // Terugzetten: alles precies gelijk, ook nummers en webadressen.
-klopt( 'terugzetten', array( 'toegevoegd' => 8, 'bestond' => 0 ) + $leeg, Reservekopie::importeer( $pad, true ) );
+klopt( 'terugzetten', array( 'versie' => DeSchutse\VERSIE, 'toegevoegd' => 8, 'bestond' => 0 ) + $leeg, Reservekopie::importeer( $pad, true ) );
 klopt( 'terug zoals het was', $voor, alles() );
 klopt( 'agenda-abonnement gelijk', preg_replace( '/^(DTSTAMP|LAST-MODIFIED|SEQUENCE).*$/m', '', $ical ), preg_replace( '/^(DTSTAMP|LAST-MODIFIED|SEQUENCE).*$/m', '', DeSchutse\Ical::kalender( 'alles' ) ) );
 klopt( 'afbeelding hergebruikt', $foto, get_post_thumbnail_id( $d1 ) );
@@ -124,7 +125,7 @@ $zonder_beeld = Reservekopie::importeer( $zonder, false );
 klopt( 'zonder afbeeldingen: gemeld', array( 8, 1 ), array( $zonder_beeld['toegevoegd'], $zonder_beeld['afbeeldingen'] ) );
 klopt( 'zonder instellingen', '', Algemeentab::locatie() );
 Reservekopie::wis();
-klopt( 'met afbeeldingen', array( 'toegevoegd' => 8, 'bestond' => 0 ) + $leeg, Reservekopie::importeer( $pad, true ) );
+klopt( 'met afbeeldingen', array( 'versie' => DeSchutse\VERSIE, 'toegevoegd' => 8, 'bestond' => 0 ) + $leeg, Reservekopie::importeer( $pad, true ) );
 $nieuw = alles();
 klopt( 'bezet nummer niet overschreven', 'Bezet', get_the_title( $d1 ) );
 $zonder_id = static function ( array $a ): array {
@@ -158,8 +159,29 @@ file_put_contents( $tekst, 'geen zip' );
 klopt( 'geen zip', true, str_contains( $mis( $tekst ), 'geen zip-bestand' ) );
 klopt( 'andere zip', true, str_contains( $mis( $maak( array( 'iets.txt' => 'x' ) ) ), 'geen reservekopie' ) );
 klopt( 'kapotte gegevens', true, str_contains( $mis( $maak( array( 'kerkagenda.json' => '{"formaat":' ) ) ), 'geen reservekopie' ) );
-klopt( 'nieuwer bestand', true, str_contains( $mis( $maak( array( 'kerkagenda.json' => array( 'formaat' => 'kerkagenda', 'versie' => 99, 'items' => array() ) ) ) ), 'nieuwere versie' ) );
+$met = static fn( mixed $versie, mixed $opzet = 2 ): string => $mis( $maak( array( 'kerkagenda.json' => array( 'formaat' => 'kerkagenda', 'versie' => $opzet, 'kerkagenda' => $versie, 'items' => array( array( 'type' => 'bgds_dienst', 'titel' => 'Nieuw', 'velden' => array() ) ) ) ) ) );
+klopt( 'export noemt de versie', array( 2, DeSchutse\VERSIE ), array( $inhoud['versie'], $inhoud['kerkagenda'] ) );
+foreach ( array( '99.0.0', preg_replace( '/\d+$/', '99', DeSchutse\VERSIE ) ) as $nieuwer ) {
+	$tekst = $met( $nieuwer );
+	klopt( "nieuwere versie $nieuwer geweigerd, met beide nummers", array( true, true ), array( str_contains( $tekst, "Kerkagenda $nieuwer," ), str_contains( $tekst, 'oudere versie ' . DeSchutse\VERSIE ) ) );
+}
+klopt( 'nieuwere opzet geweigerd', true, str_contains( $met( DeSchutse\VERSIE, 3 ), 'nieuwere' ) );
+foreach ( array( null, '', 'x', '1', 1.28, array( '1.28.0' ), "1.28.0\n", '1.28.0<b>' ) as $onjuist ) {
+	klopt( 'geen geldig versienummer', true, str_contains( $met( $onjuist ), 'geen geldig versienummer' ) );
+}
 klopt( 'na fouten niets veranderd', $voor, alles() );
+
+// Een bestand uit een oudere versie wordt omgezet.
+$oud = static fn( int $opzet, string $versie ): array => Reservekopie::importeer( $maak( array( 'kerkagenda.json' => array( 'formaat' => 'kerkagenda', 'versie' => $opzet, 'kerkagenda' => $versie, 'items' => array( array( 'type' => 'bgds_dienst', 'titel' => "Opzet $opzet", 'status' => 'publish', 'velden' => array( 'datum' => '2028-03-05', 'begintijd' => '10:00', 'bijzonderheden' => "Medewerking: Combo\n\nWelkom" ) ) ) ) ) ), false );
+$r   = $oud( 1, '1.28.0' );
+klopt( 'oudere versie toegestaan', array( '1.28.0', 1 ), array( $r['versie'], $r['toegevoegd'] ) );
+$oud( 2, DeSchutse\VERSIE );
+$velden = static function ( string $titel ): array {
+	$g = DeSchutse\Diensten::gegevens( get_posts( array( 'post_type' => 'bgds_dienst', 'title' => $titel ) )[0]->ID );
+	return array( $g['medewerking'], $g['bijzonderheden'] );
+};
+klopt( 'oude opzet: medewerking naar het eigen veld', array( 'Combo', 'Welkom' ), $velden( 'Opzet 1' ) );
+klopt( 'nieuwe opzet: tekst blijft zoals die is', array( '', "Medewerking: Combo\n\nWelkom" ), $velden( 'Opzet 2' ) );
 
 // Kwaadaardige of kapotte inhoud.
 $php = '<?php echo 1;';
@@ -171,6 +193,7 @@ $r = Reservekopie::importeer(
 			'kerkagenda.json'            => array(
 				'formaat'      => 'kerkagenda',
 				'versie'       => 1,
+				'kerkagenda'   => '1.28.0',
 				'instellingen' => array( 'bgds_dienst_duur' => 'x', 'bgds_kleuren' => array( 'accent' => 'red;}body{' ), 'bgds_livestream_url' => 'javascript:alert(1)', 'siteurl' => 'https://ander.test', 'users_can_register' => 1 ),
 				'sprekers'     => array( '<script>alert(1)</script>ds. Q', array( 1 ), '' ),
 				'locaties'     => array( 'x', array( 'naam' => array() ), array( 'naam' => 'Plek <b>1</b>', 'adres' => '<script>x</script>Straat' ) ),

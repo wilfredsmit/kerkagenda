@@ -123,8 +123,8 @@ final class Dienstimport {
 				'begintijd'      => $zondag ? Dienstentab::begintijd() : '',
 				'titel'          => '' !== $dienst['soort'] ? $dienst['soort'] : __( 'Dienst', 'baptistengemeente-de-schutse' ),
 				'spreker'        => $dienst['spreker'],
-				/* translators: %s: wie er meewerkt, bijvoorbeeld Combo. */
-				'bijzonderheden' => '' !== $dienst['medewerking'] ? sprintf( __( 'Medewerking: %s', 'baptistengemeente-de-schutse' ), $dienst['medewerking'] ) : '',
+				'medewerking'    => $dienst['medewerking'],
+				'bijzonderheden' => '',
 				'livestream'     => $dienst['uitzending'],
 				'afbeelding'     => '',
 			);
@@ -142,8 +142,8 @@ final class Dienstimport {
 		$this->rijen = array();
 		foreach ( array_slice( is_array( $invoer ) ? array_values( $invoer ) : array(), 0, self::MAX_RIJEN ) as $ruw ) {
 			$rij = array();
-			foreach ( array( 'mee', 'datum', 'begintijd', 'titel', 'spreker', 'bijzonderheden', 'livestream', 'afbeelding' ) as $veld ) {
-				$rij[ $veld ] = is_array( $ruw ) && is_string( $ruw[ $veld ] ?? null ) ? trim( sanitize_text_field( $ruw[ $veld ] ) ) : '';
+			foreach ( array( 'mee', 'datum', 'begintijd', 'titel', 'spreker', 'medewerking', 'bijzonderheden', 'livestream', 'afbeelding' ) as $veld ) {
+				$rij[ $veld ] = is_array( $ruw ) && is_string( $ruw[ $veld ] ?? null ) ? trim( 'bijzonderheden' === $veld ? Opmaak::schoon( $ruw[ $veld ] ) : sanitize_text_field( $ruw[ $veld ] ) ) : '';
 			}
 			$rij['mee']        = '1' === $rij['mee'] ? '1' : '';
 			$rij['livestream'] = '1' === $rij['livestream'] ? '1' : '';
@@ -255,11 +255,14 @@ final class Dienstimport {
 		echo '<p>' . esc_html__( 'Controleer de diensten en pas aan wat niet klopt. In het rooster staan geen tijden: vul die in bij diensten door de week. Alleen aangevinkte diensten worden toegevoegd.', 'baptistengemeente-de-schutse' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( self::pagina_url() ) . '">';
 		wp_nonce_field( self::PAGINA );
-		echo '<datalist id="bgds-import-sprekers">';
-		foreach ( Sprekers::namen() as $naam ) {
-			echo '<option value="' . esc_attr( $naam ) . '"></option>';
+		foreach ( array( 'sprekers' => Sprekers::namen(), 'medewerking' => Medewerking::namen() ) as $lijst => $namen ) {
+			echo '<datalist id="bgds-import-' . esc_attr( $lijst ) . '">';
+			foreach ( $namen as $naam ) {
+				echo '<option value="' . esc_attr( $naam ) . '"></option>';
+			}
+			echo '</datalist>';
 		}
-		echo '</datalist><p><button type="button" class="button" id="bgds-import-allemaal">' . esc_html__( 'Eén afbeelding voor alle aangevinkte diensten', 'baptistengemeente-de-schutse' ) . '</button></p>';
+		echo '<p><button type="button" class="button" id="bgds-import-allemaal">' . esc_html__( 'Eén afbeelding voor alle aangevinkte diensten', 'baptistengemeente-de-schutse' ) . '</button></p>';
 		echo '<div class="bgds-import"><table class="widefat striped"><thead><tr>'
 			. '<td class="check-column"><input type="checkbox" aria-label="' . esc_attr__( 'Alles aanvinken', 'baptistengemeente-de-schutse' ) . '"></td>';
 		foreach ( array(
@@ -267,6 +270,7 @@ final class Dienstimport {
 			__( 'Begintijd', 'baptistengemeente-de-schutse' ),
 			__( 'Naam', 'baptistengemeente-de-schutse' ),
 			__( 'Spreker', 'baptistengemeente-de-schutse' ),
+			__( 'Medewerking', 'baptistengemeente-de-schutse' ),
 			__( 'Bijzonderheden', 'baptistengemeente-de-schutse' ),
 			__( 'Afbeelding', 'baptistengemeente-de-schutse' ),
 			__( 'Online te bekijken', 'baptistengemeente-de-schutse' ),
@@ -318,6 +322,7 @@ final class Dienstimport {
 		echo $veld( 'begintijd', 'time', __( 'Begintijd', 'baptistengemeente-de-schutse' ) );
 		echo $veld( 'titel', 'text', __( 'Naam', 'baptistengemeente-de-schutse' ) );
 		echo $veld( 'spreker', 'text', __( 'Spreker', 'baptistengemeente-de-schutse' ), ' list="bgds-import-sprekers" autocomplete="off"' );
+		echo $veld( 'medewerking', 'text', __( 'Medewerking', 'baptistengemeente-de-schutse' ), ' list="bgds-import-medewerking" autocomplete="off"' );
 		echo $veld( 'bijzonderheden', 'text', __( 'Bijzonderheden', 'baptistengemeente-de-schutse' ) );
 		$beeld = (string) wp_get_attachment_image_url( (int) $rij['afbeelding'], 'thumbnail' );
 		printf(

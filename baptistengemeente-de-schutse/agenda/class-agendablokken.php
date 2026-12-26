@@ -195,6 +195,7 @@ final class Agendablokken {
 	private function rij( array $moment ): string {
 		$activiteit = $moment['activiteit'];
 		$extra      = $activiteit['extra'] ?? $activiteit['locatie'];
+		$tekst      = $activiteit['html'] ?? esc_html( $activiteit['omschrijving'] ); // 'html' is al veilig, zie dienst_als_moment().
 		$start      = $moment['start'];
 		$klok       = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 		$pijl       = '<svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -208,7 +209,7 @@ final class Agendablokken {
 				sprintf( __( '%1$s %2$s uur', 'baptistengemeente-de-schutse' ), Tijd::toon( $start, 'l' ), Tijd::tijden( $start, $moment['heeft_eindtijd'] ? $moment['einde'] : null ) )
 			) . '</span>' . ( '' !== $extra ? ' <span aria-hidden="true">·</span> <span>' . esc_html( $extra ) . '</span>' : '' ) . '</p>'
 			. self::status( $moment )
-			. ( '' !== $activiteit['omschrijving'] ? '<p class="bgds-kaart__tekst">' . esc_html( $activiteit['omschrijving'] ) . '</p>' : '' )
+			. ( '' !== $tekst ? '<p class="bgds-kaart__tekst">' . $tekst . '</p>' : '' )
 			. '</div>' . ( '' !== $beeld ? '<div class="bgds-kaart__beeld">' . $beeld . '</div>' : '' )
 			. '<span class="bgds-kaart__details" aria-hidden="true">' . esc_html__( 'Details', 'baptistengemeente-de-schutse' ) . $pijl . '</span></li>';
 	}
@@ -240,7 +241,18 @@ final class Agendablokken {
 				'url'          => $dienst['url'],
 				'id'           => $dienst['id'],
 				'extra'        => $dienst['spreker'],
-				'omschrijving' => implode( "\n", array_filter( array( Diensten::elders( $dienst ), /* translators: %s: thema van de dienst. */ '' !== $dienst['thema'] ? sprintf( __( 'Thema: %s', 'baptistengemeente-de-schutse' ), $dienst['thema'] ) : '', $dienst['bijzonderheden'] ) ) ),
+				'html'         => implode(
+					"\n",
+					array_filter(
+						array(
+							esc_html( Diensten::elders( $dienst ) ),
+							/* translators: %s: thema van de dienst. */
+							'' !== $dienst['thema'] ? esc_html( sprintf( __( 'Thema: %s', 'baptistengemeente-de-schutse' ), $dienst['thema'] ) ) : '',
+							esc_html( Diensten::met( $dienst ) ),
+							Opmaak::html( $dienst['bijzonderheden'] ),
+						)
+					)
+				),
 			),
 			'gepland'        => $dienst['start'],
 			'start'          => $dienst['start'],

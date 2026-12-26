@@ -8,11 +8,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * In de zip zit kerkagenda.json met de gegevens, en een map met afbeeldingen. Terugzetten voegt alleen toe:
  * wat er al staat, blijft zoals het is. Daardoor kan het zonder gevaar opnieuw als het halverwege stopt.
+ *
+ * In het bestand staat met welke versie van Kerkagenda het is gemaakt. Uit een nieuwere versie wordt niets teruggezet;
+ * een bestand uit een oudere versie wordt eerst omgezet, zie zet_om().
  */
 final class Reservekopie {
 
 	private const FORMAAT  = 'kerkagenda';
-	private const VERSIE   = 1; // Van het bestand, los van die van de plug-in.
+	private const VERSIE   = 2; // Opzet van het bestand. Ophogen als die verandert, met een stap in zet_om().
 	private const GEGEVENS = 'kerkagenda.json';
 	private const MAP      = 'afbeeldingen/';
 
@@ -55,7 +58,7 @@ final class Reservekopie {
 		foreach ( array_keys( self::typen() ) as $type ) {
 			$aantallen[ $type ] = array_sum( array_diff_key( (array) wp_count_posts( $type ), array( 'auto-draft' => 0 ) ) );
 		}
-		foreach ( array( Sprekers::TAXONOMIE, Locaties::TAXONOMIE ) as $taxonomie ) {
+		foreach ( array( Sprekers::TAXONOMIE, Medewerking::TAXONOMIE, Locaties::TAXONOMIE ) as $taxonomie ) {
 			$aantallen[ 'lijst_' . $taxonomie ] = (int) wp_count_terms( array( 'taxonomy' => $taxonomie, 'hide_empty' => false ) );
 		}
 		return $aantallen;
@@ -119,6 +122,7 @@ final class Reservekopie {
 				'gemaakt'      => Tijd::nu()->format( 'c' ),
 				'instellingen' => (object) $instellingen,
 				'sprekers'     => array_map( array( self::class, 'gewoon' ), Sprekers::namen() ),
+				'medewerking'  => array_map( array( self::class, 'gewoon' ), Medewerking::namen() ),
 				'locaties'     => array_map(
 					static fn( \WP_Term $term ): array => array(
 						'naam'  => self::gewoon( $term->name ),
@@ -145,7 +149,7 @@ final class Reservekopie {
 	/**
 	 * Zet een reservekopie terug, naast wat er al staat.
 	 *
-	 * @return array{toegevoegd:int,bestond:int,mislukt:string[],locaties:string[],afbeeldingen:int} 'afbeeldingen' is het aantal dat ontbreekt.
+	 * @return array{versie:string,toegevoegd:int,bestond:int,mislukt:string[],locaties:string[],afbeeldingen:int} 'afbeeldingen' is het aantal dat ontbreekt.
 	 * @throws \RuntimeException Met een melding; er is dan nog niets veranderd.
 	 */
 	public static function importeer( string $pad, bool $met_instellingen ): array {
@@ -164,6 +168,7 @@ final class Reservekopie {
 				self::zet_instellingen( $gegevens['instellingen'] );
 			}
 			$resultaat             = array(
+				'versie'       => $gegevens['kerkagenda'],
 				'toegevoegd'   => 0,
 				'bestond'      => 0,
 				'mislukt'      => array(),
@@ -214,8 +219,35 @@ final class Reservekopie {
 		if ( ! is_array( $gegevens ) || self::FORMAAT !== ( $gegevens['formaat'] ?? '' ) || ! is_int( $gegevens['versie'] ?? null ) || ! is_array( $gegevens['items'] ?? null ) ) {
 			throw new \RuntimeException( __( 'Dit is geen reservekopie van Kerkagenda. Kies het zip-bestand dat je bij Exporteren hebt gedownload.', 'baptistengemeente-de-schutse' ) );
 		}
+		$versie = $gegevens['kerkagenda'] ?? null;
+		if ( ! is_string( $versie ) || ! preg_match( '/^\d{1,4}(\.\d{1,4}){1,3}$/D', $versie ) || $gegevens['versie'] < 1 ) {
+			throw new \RuntimeException( __( 'Er is niets geïmporteerd: in deze reservekopie staat geen geldig versienummer van Kerkagenda.', 'baptistengemeente-de-schutse' ) );
+		}
+		if ( version_compare( $versie, \DeSchutse\VERSIE, '>' ) ) {
+			/* translators: 1: versie waarmee het bestand is gemaakt, 2: versie op deze website. */
+			throw new \RuntimeException( sprintf( __( 'Er is niets geïmporteerd: deze reservekopie is gemaakt met Kerkagenda %1$s, en op deze website staat de oudere versie %2$s. Werk Kerkagenda hier eerst bij en probeer het dan opnieuw.', 'baptistengemeente-de-schutse' ), $versie, \DeSchutse\VERSIE ) );
+		}
 		if ( $gegevens['versie'] > self::VERSIE ) {
-			throw new \RuntimeException( __( 'Deze reservekopie komt uit een nieuwere versie van Kerkagenda. Werk Kerkagenda op deze website eerst bij.', 'baptistengemeente-de-schutse' ) );
+			throw new \RuntimeException( __( 'Er is niets geïmporteerd: deze reservekopie heeft een nieuwere opzet dan Kerkagenda op deze website kent. Werk Kerkagenda hier eerst bij.', 'baptistengemeente-de-schutse' ) );
+		}
+		return self::zet_om( $gegevens );
+	}
+
+	/**
+	 * Zet een bestand uit een oudere versie stap voor stap om naar de huidige opzet.
+	 *
+	 * @param array<string,mixed> $gegevens
+	 * @return array<string,mixed>
+	 */
+	private static function zet_om( array $gegevens ): array {
+		if ( $gegevens['versie'] < 2 ) {
+			// Tot 1.29.0 stond medewerking als regel bij de bijzonderheden.
+			foreach ( $gegevens['items'] as &$item ) {
+				if ( is_array( $item ) && Diensten::TYPE === ( $item['type'] ?? '' ) && is_array( $item['velden'] ?? null ) && is_string( $item['velden']['bijzonderheden'] ?? null ) ) {
+					list( $item['velden']['medewerking'], $item['velden']['bijzonderheden'] ) = Medewerking::uit_tekst( $item['velden']['bijzonderheden'] );
+				}
+			}
+			unset( $item );
 		}
 		return $gegevens;
 	}
@@ -250,17 +282,19 @@ final class Reservekopie {
 	}
 
 	/**
-	 * Vult de lijsten met sprekers en locaties aan.
+	 * Vult de lijsten met sprekers, medewerking en locaties aan.
 	 *
 	 * @param array<string,mixed> $gegevens
 	 * @return string[] Locaties die hier al een ander adres hebben; dat blijft staan.
 	 */
 	private static function zet_lijsten( array $gegevens ): array {
 		$schoon = static fn( mixed $naam ): string => is_string( $naam ) ? mb_substr( trim( sanitize_text_field( $naam ) ), 0, 200 ) : '';
-		foreach ( is_array( $gegevens['sprekers'] ?? null ) ? $gegevens['sprekers'] : array() as $naam ) {
-			$naam = $schoon( $naam );
-			if ( '' !== $naam && ! term_exists( wp_slash( $naam ), Sprekers::TAXONOMIE ) ) {
-				wp_insert_term( wp_slash( $naam ), Sprekers::TAXONOMIE );
+		foreach ( array( 'sprekers' => Sprekers::TAXONOMIE, 'medewerking' => Medewerking::TAXONOMIE ) as $lijst => $taxonomie ) {
+			foreach ( is_array( $gegevens[ $lijst ] ?? null ) ? $gegevens[ $lijst ] : array() as $naam ) {
+				$naam = $schoon( $naam );
+				if ( '' !== $naam && ! term_exists( wp_slash( $naam ), $taxonomie ) ) {
+					wp_insert_term( wp_slash( $naam ), $taxonomie );
+				}
 			}
 		}
 		$anders = array();
@@ -371,7 +405,7 @@ final class Reservekopie {
 		foreach ( $ids as $id ) {
 			wp_delete_post( $id, true );
 		}
-		foreach ( array( Sprekers::TAXONOMIE, Locaties::TAXONOMIE ) as $taxonomie ) {
+		foreach ( array( Sprekers::TAXONOMIE, Medewerking::TAXONOMIE, Locaties::TAXONOMIE ) as $taxonomie ) {
 			$termen = get_terms( array( 'taxonomy' => $taxonomie, 'hide_empty' => false, 'fields' => 'ids' ) );
 			foreach ( is_array( $termen ) ? $termen : array() as $term ) {
 				wp_delete_term( $term, $taxonomie );

@@ -94,8 +94,7 @@ final class Dienstblokken {
 			/* translators: %s: thema van de dienst. */
 			$tekst .= '<p><strong>' . esc_html( sprintf( __( 'Thema: %s', 'baptistengemeente-de-schutse' ), $dienst['thema'] ) ) . '</strong></p>';
 		}
-		list( $medewerking, $bijzonderheden ) = Diensten::medewerking( $dienst['bijzonderheden'] );
-		$tekst .= wpautop( esc_html( $bijzonderheden ) );
+		$tekst .= wpautop( Opmaak::html( $dienst['bijzonderheden'] ) );
 		if ( $dienst['livestream'] ) {
 			$tekst .= '<p>' . Detailpagina::knop( Dienstentab::livestream(), __( 'Bekijk de dienst online', 'baptistengemeente-de-schutse' ) ) . '</p>';
 		}
@@ -110,8 +109,8 @@ final class Dienstblokken {
 		if ( '' !== $dienst['spreker'] ) {
 			$zij .= Detailpagina::gegeven( __( 'Spreker', 'baptistengemeente-de-schutse' ), esc_html( $dienst['spreker'] ) );
 		}
-		if ( '' !== $medewerking ) {
-			$zij .= Detailpagina::gegeven( __( 'Medewerking', 'baptistengemeente-de-schutse' ), nl2br( esc_html( $medewerking ) ) );
+		if ( '' !== $dienst['medewerking'] ) {
+			$zij .= Detailpagina::gegeven( __( 'Medewerking', 'baptistengemeente-de-schutse' ), esc_html( $dienst['medewerking'] ) );
 		}
 		$zij .= Detailpagina::adres( '' !== $dienst['locatie'] ? $dienst['locatie'] : Algemeentab::locatie() );
 		return Detailpagina::html( $post_id, $moment, $tekst, $zij );
@@ -125,11 +124,14 @@ final class Dienstblokken {
 		if ( '' !== $regel ) {
 			$html .= '<p class="bgds-dienst__gegevensregel">' . esc_html( $regel ) . '</p>';
 		}
+		if ( '' !== $dienst['medewerking'] ) {
+			$html .= '<p class="bgds-dienst__medewerking">' . esc_html( Diensten::met( $dienst ) ) . '</p>';
+		}
 		if ( '' !== $dienst['locatie'] ) {
 			$html .= '<p class="bgds-dienst__locatie">' . esc_html( Diensten::elders( $dienst ) ) . '</p>';
 		}
 		if ( '' !== $dienst['bijzonderheden'] ) {
-			$html .= '<p class="bgds-dienst__bijzonderheden">' . nl2br( esc_html( $dienst['bijzonderheden'] ) ) . '</p>';
+			$html .= '<p class="bgds-dienst__bijzonderheden">' . nl2br( Opmaak::html( $dienst['bijzonderheden'] ) ) . '</p>';
 		}
 		if ( $dienst['livestream'] ) {
 			$html .= sprintf(

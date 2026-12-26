@@ -5,7 +5,7 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Algemeentab, Diensten, Dienstentab, Instellingen, Sprekers, Tijd, Video};
+use DeSchutse\{Algemeentab, Diensten, Dienstentab, Ical, Instellingen, Medewerking, Opmaak, Sprekers, Tijd, Video};
 
 require '/tests/hulp.php';
 function dienst( array $velden, string $titel = 'Ochtenddienst', string $gebruiker = 'redacteur', bool $nonce = true, int $id = 0 ): int {
@@ -49,7 +49,7 @@ klopt( 'spreker met aanhalingsteken', "ds. O'Neill & zn.", html_entity_decode( $
 dienst( array( 'datum' => '2027-03-28', 'begintijd' => '10:00', 'spreker' => "ds. O'Neill & zn.", 'thema' => '<script>alert(1)</script>Hoop & "troost"', 'bijzonderheden' => "Avondmaal\nKoffie <b>na</b>", 'video' => "https://youtu.be/$id" ), 'Ochtenddienst', 'redacteur', true, $a );
 klopt( 'opnieuw opslaan geeft geen dubbele spreker', 1, count( Sprekers::namen() ) );
 klopt( 'script verwijderd uit thema', 'Hoop & "troost"', $g['thema'] );
-klopt( 'regeleinde bewaard', "Avondmaal\nKoffie na", $g['bijzonderheden'] );
+klopt( 'regeleinde bewaard', "Avondmaal\nKoffie <strong>na</strong>", $g['bijzonderheden'] );
 klopt( 'standaardduur 75 minuten', '2027-03-28 11:15', $g['einde']->format( Tijd::OPSLAG ) );
 klopt( 'lege titel aangevuld', 'Dienst', get_post( dienst( array( 'datum' => '2027-06-06', 'begintijd' => '10:00' ), '' ) )->post_title );
 
@@ -138,13 +138,44 @@ klopt( 'andere locatie gaat voor', array( true, false ), array( str_contains( $h
 klopt( 'tekst in alinea\'s, zonder scripts', array( true, true, false ), array( (bool) preg_match( '#<p>Een &(amp|\#038); twee</p>\s*<p>Drie#', $html ), str_contains( $html, '<strong>Thema: Hoop nu</strong>' ), str_contains( $html, '<script' ) ) );
 klopt( 'spreker en online kijken', array( true, true ), array( str_contains( $html, '<dt>Spreker</dt><dd>ds. Jansen</dd>' ), str_contains( $html, '>Bekijk de dienst online</a>' ) ) );
 klopt( 'zonder medewerking geen kopje', false, str_contains( $html, 'Medewerking' ) );
-dienst( $basis + array( 'locatie' => locatie( 'Grote Kerk', 'Markt 1' ), 'spreker' => 'ds. Jansen', 'bijzonderheden' => "Medewerking: Combo & <b>koor</b>\n\nWelkom allemaal\nmedewerking : Orgel\nTot dan" ), 'Kaal', 'redacteur', true, $d );
+$tekst = "<b>Welkom</b> <i class=\"x\" onclick=\"y\">allen</i> & <u>meer</u>\n\n<strong>Tot\n\ndan";
+dienst( $basis + array( 'locatie' => locatie( 'Grote Kerk', 'Markt 1' ), 'spreker' => 'ds. Jansen', 'medewerking' => 'Combo & <b>koor</b>', 'bijzonderheden' => $tekst ), 'Kaal', 'redacteur', true, $d );
 $html = $pagina( $d );
-klopt( 'medewerking tussen spreker en locatie', 1, preg_match( '#<dd>ds\. Jansen</dd></div><div><dt>Medewerking</dt><dd>Combo &(amp|\#038); koor<br />\nOrgel</dd></div><div><dt>Locatie</dt>#', $html ) );
-klopt( 'overige tekst blijft links', 1, preg_match( '#<h2>Details</h2><p>Welkom allemaal<br />\s*Tot dan</p>\s*</div>#', $html ) );
-klopt( 'alleen medewerking: links niets', array( 'Combo', '' ), Diensten::medewerking( 'Medewerking: Combo' ) );
-foreach ( array( '', 'Medewerking:', 'Met medewerking: Combo', "Medewerking:\nWelkom" ) as $gewoon ) {
-	klopt( 'geen medewerking herkend', array( '', $gewoon ), Diensten::medewerking( $gewoon ) );
+klopt( 'medewerking tussen spreker en locatie', 1, preg_match( '#<dd>ds\. Jansen</dd></div><div><dt>Medewerking</dt><dd>Combo &(amp|\#038); koor</dd></div><div><dt>Locatie</dt>#', $html ) );
+klopt( 'medewerking in de lijst', array( 'Combo & koor' ), array_map( 'html_entity_decode', Medewerking::namen() ) );
+klopt( 'vet en cursief per alinea', 1, preg_match( '#<p><strong>Welkom</strong> <em>allen</em> &(amp|\#038); meer</p>\s*<p><strong>Tot</strong></p>\s*<p><strong>dan</strong></p>#', $html ) );
+$ical = str_replace( "\r\n ", '', Ical::kalender( 'diensten' ) );
+klopt( 'agenda-app zonder tags', array( true, false ), array( str_contains( $ical, 'koor\nWelkom allen & meer' ), str_contains( $ical, '<strong>' ) ) );
+klopt( 'agenda-app met medewerking', 1, preg_match( '/^DESCRIPTION.*Medewerking: Combo & koor/m', $ical ) );
+klopt( 'kaart met medewerking en opmaak', 1, preg_match( '#Medewerking: Combo &(amp|\#038); koor\n<strong>Welkom</strong> <em>allen</em>#', do_shortcode( '[bgds_diensten weergave="kaart"]' ) ) );
+ob_start();
+( new Diensten() )->formulier( get_post( $d ) );
+$formulier = ob_get_clean();
+klopt( 'formulier: eigen veld en opmaak terug te lezen', array( true, true ), array( str_contains( $formulier, 'name="bgds[medewerking]" value="Combo &amp; koor"' ), str_contains( $formulier, '&lt;strong&gt;Welkom&lt;/strong&gt; &lt;em&gt;allen&lt;/em&gt; &amp; meer' ) ) );
+foreach ( array(
+	'<strong>a<em>b</strong>c</em>'                            => '<strong>a<em>b</em></strong><em>c</em>',
+	'</em>a</strong><B>b'                                      => 'a<strong>b</strong>',
+	'<b>a<b>b</b>c</b>'                                        => '<strong>ab</strong>c',
+	'<a href="x">a</a><img src=x onerror=y><script>z</script>' => 'a',
+	'5 < 6 & <bold>x</bold>'                                   => '5 &lt; 6 &amp; x',
+	' <b> </b> '                                               => '',
+) as $in => $uit ) {
+	klopt( "opmaak: $in", $uit, Opmaak::html( Opmaak::schoon( $in ) ) );
+}
+klopt( 'opmaak: nog een keer opslaan verandert niets', Opmaak::schoon( $tekst ), Opmaak::schoon( Opmaak::schoon( $tekst ) ) );
+
+// Na de update: medewerking uit de bijzonderheden naar het eigen veld, één keer.
+$over = static function ( string $tekst, string $al = '' ) use ( $basis, $d ): array {
+	dienst( $basis + array( 'bijzonderheden' => $tekst, 'medewerking' => $al ), 'Kaal', 'redacteur', true, $d );
+	Diensten::neem_medewerking_over();
+	$g = Diensten::gegevens( $d );
+	return array( html_entity_decode( $g['medewerking'] ), $g['bijzonderheden'] );
+};
+klopt( 'overnemen: alleen medewerking', array( 'Combo', '' ), $over( 'Medewerking: Combo' ) );
+klopt( 'overnemen: rest blijft', array( 'Combo & zn., Orgel', "Welkom \\ allen\nTot dan" ), $over( "Medewerking: Combo & zn.\n\nWelkom \\ allen\nmedewerking : Orgel\nTot dan" ) );
+klopt( 'overnemen: ingevuld veld blijft', array( 'Koor', 'Medewerking: Combo' ), $over( 'Medewerking: Combo', 'Koor' ) );
+foreach ( array( 'Medewerking:', 'Met medewerking: Combo', "Medewerking:\nWelkom", 'Medewerking: ' . str_repeat( 'x', 201 ) ) as $gewoon ) {
+	klopt( 'overnemen: geen medewerking herkend', array( '', $gewoon ), $over( $gewoon ) );
 }
 $bestand = wp_upload_bits( 'proef.png', null, base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' ) )['file'];
 $beeld   = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'Proef' ), $bestand );

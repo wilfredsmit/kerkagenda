@@ -18,14 +18,15 @@ code { font-size: .9em; }
 </head>
 <body>
 <h1>Handleiding diensten en agenda</h1>
-<p>Voor redacteuren van de website van Baptistengemeente de Schutse, die werkt met de plug-in Kerkagenda. Je logt in op WordPress en werkt in het menu links bij <strong>Kerkagenda</strong>. Daar staan diensten, activiteiten, vakanties, sprekers, locaties en instellingen bij elkaar.</p>
+<p>Voor redacteuren van de website van Baptistengemeente de Schutse, die werkt met de plug-in Kerkagenda. Je logt in op WordPress en werkt in het menu links bij <strong>Kerkagenda</strong>. Daar staan diensten, activiteiten, vakanties, sprekers, medewerking, locaties en instellingen bij elkaar.</p>
 
 <h2>Een dienst toevoegen</h2>
 <ol>
 <li>Ga naar <strong>Kerkagenda → Nieuwe dienst</strong>.</li>
 <li>Vul de naam in, bijvoorbeeld <em>Ochtenddienst</em>, en kies de datum. Het webadres wordt vanzelf gemaakt van de naam en de datum. Wijzig je later de datum, dan verandert het adres mee en stuurt het oude adres bezoekers door. Een adres dat je zelf hebt gekozen, blijft staan.</li>
 <li>Controleer de begintijd. Er staat al een standaardtijd ingevuld, normaal 10:00 uur.</li>
-<li>Vul in wat je weet: spreker, thema en bijzonderheden. Zonder eindtijd rekent de website met een standaardduur, normaal 75 minuten. Een lege regel in de bijzonderheden begint een nieuwe alinea. Zet medewerking op een eigen regel, bijvoorbeeld <em>Medewerking: Combo</em>; op de pagina van de dienst komt die rechts, tussen spreker en locatie.</li>
+<li>Vul in wat je weet: spreker, medewerking, thema en bijzonderheden. Bij <strong>Medewerking</strong> kies je een bekende naam, bijvoorbeeld een koor of combo, of typ je een nieuwe. Laat je het leeg, dan staat het niet op de website. Zonder eindtijd rekent de website met een standaardduur, normaal 75 minuten. Een lege regel in de bijzonderheden begint een nieuwe alinea.</li>
+<li>Wil je in de bijzonderheden iets <strong>vet</strong> of <em>cursief</em>? Selecteer de tekst en klik op de knop <strong>b</strong> (vet) of <em>i</em> (cursief) boven het vak. Je ziet dan codes om de tekst, zoals <code>&lt;strong&gt;tekst&lt;/strong&gt;</code>; op de website zie je alleen de opmaak. Andere HTML wordt weggehaald.</li>
 <li>Is de dienst ergens anders? Kies dan bij <strong>Locatie</strong> een bekende locatie of typ een nieuwe naam. Laat het veld anders leeg; dan geldt het adres van de kerk.</li>
 <li>Kies zo nodig rechts een <strong>Afbeelding</strong>. Een liggende afbeelding van minstens 1300 pixels breed past het mooist. In de agenda staat er een kleine, bijgesneden versie van; zorg dus dat het belangrijkste in het midden staat.</li>
 <li>Laat het vinkje <strong>Bekijk de dienst online</strong> aan als de dienst wordt uitgezonden.</li>
@@ -38,7 +39,7 @@ code { font-size: .9em; }
 <h2>Diensten van een kwartaal importeren</h2>
 <ol>
 <li>Ga naar <strong>Kerkagenda → Diensten importeren</strong>, kies het rooster in Word (.docx) en klik op <strong>Rooster lezen</strong>. Er wordt dan nog niets opgeslagen.</li>
-<li>Controleer de lijst. De regel onder de datum, bijvoorbeeld <em>Avondmaal</em>, wordt de naam van de dienst. Medewerking, bijvoorbeeld van het combo, komt als regel bij de bijzonderheden. Alles is aan te passen.</li>
+<li>Controleer de lijst. De regel onder de datum, bijvoorbeeld <em>Avondmaal</em>, wordt de naam van de dienst. Medewerking, bijvoorbeeld van het combo, komt in het veld Medewerking. Alles is aan te passen.</li>
 <li>Vul de begintijd in van diensten door de week. In het rooster staan geen tijden; op zondag is de standaardtijd ingevuld.</li>
 <li>Kies zo nodig een afbeelding: met <strong>Kiezen</strong> voor één dienst, of met <strong>Eén afbeelding voor alle aangevinkte diensten</strong>. Je kunt er een uit de mediabibliotheek nemen of een nieuwe uploaden.</li>
 <li>Kijk of <strong>Online te bekijken</strong> klopt. Staat er in het rooster een x bij Video, dan is dat vinkje uit.</li>
@@ -73,6 +74,9 @@ code { font-size: .9em; }
 </ul>
 <p>Zoeken gaat altijd door allebei. Er wordt niets verwijderd en op de website verandert er niets door.</p>
 
+<h2>Sprekers en medewerking</h2>
+<p>Bij <strong>Kerkagenda → Sprekers</strong> en <strong>Kerkagenda → Medewerking</strong> staan de namen die je bij een dienst kunt kiezen. Een nieuwe naam die je bij een dienst typt, komt er vanzelf bij. Wijzig je hier een naam, dan verandert die bij alle diensten.</p>
+
 <h2>Locaties</h2>
 <p>Bij <strong>Kerkagenda → Locaties</strong> staan de plekken die je bij een dienst of activiteit kunt kiezen, bijvoorbeeld een zaal of een andere kerk. Een nieuwe naam die je bij een dienst of activiteit typt, komt er vanzelf bij.</p>
 <ul>
@@ -98,8 +102,8 @@ code { font-size: .9em; }
 <h2>Export en import (alleen beheerders)</h2>
 <p>Bij <strong>Kerkagenda → Export en import</strong> maak je een reservekopie of verhuis je alles naar een andere website.</p>
 <ul>
-<li><strong>Exporteren</strong>: je downloadt een zip met alle diensten, activiteiten, vakanties, sprekers, locaties, instellingen en afbeeldingen. Ook concepten zitten erin, dus bewaar het bestand op een veilige plek. De prullenbak en gewone pagina's gaan niet mee.</li>
-<li><strong>Importeren</strong>: kies een eerder gedownloade zip. Wat er al staat, blijft zoals het is; alleen wat ontbreekt komt erbij. De instellingen worden wel vervangen, tenzij je dat vinkje weghaalt.</li>
+<li><strong>Exporteren</strong>: je downloadt een zip met alle diensten, activiteiten, vakanties, sprekers, medewerking, locaties, instellingen en afbeeldingen. Ook concepten zitten erin, dus bewaar het bestand op een veilige plek. De prullenbak en gewone pagina's gaan niet mee.</li>
+<li><strong>Importeren</strong>: kies een eerder gedownloade zip. Wat er al staat, blijft zoals het is; alleen wat ontbreekt komt erbij. De instellingen worden wel vervangen, tenzij je dat vinkje weghaalt. Kerkagenda controleert het versienummer in het bestand: een reservekopie uit een oudere versie wordt omgezet, een uit een nieuwere versie geweigerd. Werk Kerkagenda dan eerst bij.</li>
 <li><strong>Alles verwijderen</strong>: wist alles van Kerkagenda voorgoed, ook de instellingen. Je ziet eerst een waarschuwing en moet een woord typen. Maak altijd eerst een reservekopie.</li>
 </ul>
 <p>Wil je precies terug naar een reservekopie? Maak dan eerst een nieuwe reservekopie voor de zekerheid, verwijder alles en importeer daarna de oude.</p>

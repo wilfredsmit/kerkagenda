@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.28.1
+Stable tag: 1.29.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -10,7 +10,7 @@ Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tone
 
 == Description ==
 
-* Diensten met datum, tijd, spreker, thema en een link om online te kijken.
+* Diensten met datum, tijd, spreker, medewerking, thema en een link om online te kijken.
 * Diensten van een kwartaal in één keer overnemen uit het rooster in Word.
 * Lijst met locaties en adressen, te kiezen bij diensten en activiteiten.
 * Agenda met eenmalige en wekelijkse activiteiten, uitzonderingen en vakanties.
@@ -74,7 +74,7 @@ Kom je van versie 1.22.0 of ouder, klik daarna op Plugin activeren. Tot dan is d
 
 = Wat gebeurt er met de gegevens als ik de plug-in verwijder? =
 
-Die blijven bewaard. Verwijderen wist geen diensten, activiteiten, vakanties, sprekers, locaties of instellingen.
+Die blijven bewaard. Verwijderen wist geen diensten, activiteiten, vakanties, sprekers, medewerking, locaties of instellingen.
 Ze zijn dan niet zichtbaar, maar komen terug zodra de plug-in weer is geïnstalleerd en geactiveerd.
 Wil je ze echt kwijt, kies dan eerst Kerkagenda > Export en import > Alles verwijderen.
 
@@ -88,6 +88,12 @@ Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan le
 Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.29.0 =
+* Medewerking is een eigen veld bij een dienst, met een eigen lijst bij Kerkagenda > Medewerking. Op de pagina van de dienst staat het tussen spreker en locatie; leeg blijft het weg. Dit vervangt de oplossing uit 1.28.1.
+* Regels als "Medewerking: Combo" in de bijzonderheden gaan bij de update één keer vanzelf naar het nieuwe veld. Ook het importeren uit Word vult dit veld.
+* In de bijzonderheden van een dienst kun je tekst vet en cursief maken.
+* Importeren controleert het versienummer: een reservekopie uit een nieuwere versie van Kerkagenda wordt geweigerd, een oudere wordt omgezet.
 
 = 1.28.1 =
 * Op de pagina van een dienst staat de medewerking nu rechts, tussen spreker en locatie.

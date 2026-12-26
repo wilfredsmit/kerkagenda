@@ -111,8 +111,11 @@ final class Ical {
 			/* translators: %s: naam van de spreker. */
 			$tekst[] = sprintf( __( 'Spreker: %s', 'baptistengemeente-de-schutse' ), $dienst['spreker'] );
 		}
+		if ( '' !== $dienst['medewerking'] ) {
+			$tekst[] = Diensten::met( $dienst );
+		}
 		if ( '' !== $dienst['bijzonderheden'] ) {
-			$tekst[] = $dienst['bijzonderheden'];
+			$tekst[] = Opmaak::kaal( $dienst['bijzonderheden'] );
 		}
 		if ( $dienst['livestream'] ) {
 			/* translators: %s: webadres. */

@@ -9,7 +9,7 @@ use DeSchutse\{Activiteiten, Diensten, Ical, Tijd};
 
 $dag  = Tijd::nu()->modify( '+2 days' )->format( 'Y-m-d' );
 $code = '&lt;script&gt;alert(1)&lt;/script&gt; " onclick="x';
-$d    = bewaar( Diensten::TYPE, array( 'datum' => $dag, 'begintijd' => '10:00', 'spreker' => $code, 'thema' => $code, 'bijzonderheden' => $code, 'locatie' => locatie( $code . ' kerk', $code ), 'livestream' => '1' ), $code );
+$d    = bewaar( Diensten::TYPE, array( 'datum' => $dag, 'begintijd' => '10:00', 'spreker' => $code, 'medewerking' => $code, 'thema' => $code, 'bijzonderheden' => $code, 'locatie' => locatie( $code . ' kerk', $code ), 'livestream' => '1' ), $code );
 $a    = bewaar( Activiteiten::TYPE, array( 'datum' => $dag, 'begintijd' => '12:00', 'locatie' => $code, 'omschrijving' => $code ), $code );
 // Ook als er langs het formulier om iets in de database is gekomen.
 foreach ( array( array( $d, '_bgds_thema' ), array( $d, '_bgds_bijzonderheden' ), array( $a, '_bgds_omschrijving' ) ) as list( $id, $sleutel ) ) {

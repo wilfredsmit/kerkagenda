@@ -59,7 +59,7 @@ final class Diensten extends Inhoudstype {
 				'menu_icon'       => 'dashicons-calendar-alt',
 				'menu_position'   => 20,
 				'supports'        => array( 'title', 'thumbnail' ),
-				'taxonomies'      => array( Sprekers::TAXONOMIE, Locaties::TAXONOMIE ),
+				'taxonomies'      => array( Sprekers::TAXONOMIE, Medewerking::TAXONOMIE, Locaties::TAXONOMIE ),
 				'capability_type' => 'page',
 				'map_meta_cap'    => true,
 				'rewrite'         => array(
@@ -94,6 +94,12 @@ final class Diensten extends Inhoudstype {
 				'opties' => is_admin() ? Sprekers::namen() : array(),
 				'uitleg' => __( 'Kies een bekende naam of typ een nieuwe.', 'baptistengemeente-de-schutse' ),
 			),
+			'medewerking'    => array(
+				'label'  => __( 'Medewerking', 'baptistengemeente-de-schutse' ),
+				'soort'  => 'text',
+				'opties' => is_admin() ? Medewerking::namen() : array(),
+				'uitleg' => __( 'Bijvoorbeeld een koor of combo. Kies een bekende naam of typ een nieuwe. Leeg laten mag.', 'baptistengemeente-de-schutse' ),
+			),
 			'thema'          => array(
 				'label' => __( 'Thema', 'baptistengemeente-de-schutse' ),
 				'soort' => 'text',
@@ -101,7 +107,8 @@ final class Diensten extends Inhoudstype {
 			'bijzonderheden' => array(
 				'label'  => __( 'Bijzonderheden', 'baptistengemeente-de-schutse' ),
 				'soort'  => 'tekstvak',
-				'uitleg' => __( 'Bijvoorbeeld avondmaal, doop of koffie na de dienst. Een lege regel begint een nieuwe alinea. Een regel als "Medewerking: Combo" komt op de pagina van de dienst rechts onder de spreker.', 'baptistengemeente-de-schutse' ),
+				'opmaak' => true,
+				'uitleg' => __( 'Bijvoorbeeld avondmaal, doop of koffie na de dienst. Een lege regel begint een nieuwe alinea. Selecteer tekst en klik op een knop voor vet (<strong>) of cursief (<em>).', 'baptistengemeente-de-schutse' ),
 			),
 			'locatie'        => array(
 				'label'  => __( 'Locatie', 'baptistengemeente-de-schutse' ),
@@ -147,9 +154,10 @@ final class Diensten extends Inhoudstype {
 				$invoer['video'] = $video;
 			}
 		}
-		$invoer['thema']   = mb_substr( $invoer['thema'], 0, 200 );
-		$invoer['spreker'] = mb_substr( $invoer['spreker'], 0, 200 );
-		$invoer['locatie'] = mb_substr( $invoer['locatie'], 0, 200 );
+		$invoer['thema']       = mb_substr( $invoer['thema'], 0, 200 );
+		$invoer['spreker']     = mb_substr( $invoer['spreker'], 0, 200 );
+		$invoer['medewerking'] = mb_substr( $invoer['medewerking'], 0, 200 );
+		$invoer['locatie']     = mb_substr( $invoer['locatie'], 0, 200 );
 		return array( $invoer, $fouten );
 	}
 
@@ -169,6 +177,7 @@ final class Diensten extends Inhoudstype {
 		update_post_meta( $post_id, self::META_EINDE, $einde->format( Tijd::OPSLAG ) );
 
 		wp_set_object_terms( $post_id, '' === $waarden['spreker'] ? array() : array( $waarden['spreker'] ), Sprekers::TAXONOMIE );
+		wp_set_object_terms( $post_id, '' === $waarden['medewerking'] ? array() : array( $waarden['medewerking'] ), Medewerking::TAXONOMIE );
 		Locaties::koppel( $post_id, $waarden['locatie'] );
 	}
 
@@ -254,6 +263,9 @@ final class Diensten extends Inhoudstype {
 		if ( 'spreker' === $veld ) {
 			return Sprekers::van( $post_id );
 		}
+		if ( 'medewerking' === $veld ) {
+			return Medewerking::van( $post_id );
+		}
 		if ( 'locatie' === $veld ) {
 			return Locaties::van( $post_id );
 		}
@@ -292,6 +304,7 @@ final class Diensten extends Inhoudstype {
 			'einde'          => $einde,
 			'heeft_eindtijd' => '' !== (string) get_post_meta( $post_id, self::META['eindtijd'], true ),
 			'spreker'        => Sprekers::van( $post_id ),
+			'medewerking'    => Medewerking::van( $post_id ),
 			'thema'          => (string) get_post_meta( $post_id, self::META['thema'], true ),
 			'bijzonderheden' => (string) get_post_meta( $post_id, self::META['bijzonderheden'], true ),
 			'locatie'        => Locaties::volledig( $post_id ),
@@ -383,17 +396,41 @@ final class Diensten extends Inhoudstype {
 		return '' !== $dienst['locatie'] ? sprintf( __( 'Locatie: %s', 'baptistengemeente-de-schutse' ), Detailpagina::regel( $dienst['locatie'] ) ) : '';
 	}
 
-	/**
-	 * Haalt regels als "Medewerking: Combo" uit de bijzonderheden, voor de zijkolom van de detailpagina.
-	 *
-	 * @return array{0:string,1:string} De medewerking zonder het woord ervoor, en de overige tekst.
-	 */
-	public static function medewerking( string $bijzonderheden ): array {
-		$regel = '/^\h*Medewerking\h*:\h*(\S.*?)\h*$\R?/miu';
-		if ( ! preg_match_all( $regel, $bijzonderheden, $treffers ) ) {
-			return array( '', $bijzonderheden );
+	/** "Medewerking: Combo", of leeg. @param array<string,mixed> $dienst */
+	public static function met( array $dienst ): string {
+		/* translators: %s: wie er meewerkt, bijvoorbeeld Combo. */
+		return '' !== $dienst['medewerking'] ? sprintf( __( 'Medewerking: %s', 'baptistengemeente-de-schutse' ), $dienst['medewerking'] ) : '';
+	}
+
+	/** Zet na de update naar 1.29.0 eenmalig regels als "Medewerking: Combo" uit de bijzonderheden in het eigen veld. */
+	public static function neem_medewerking_over(): void {
+		$ids = get_posts(
+			array(
+				'post_type'      => self::TYPE,
+				'post_status'    => array_keys( get_post_stati() ),
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- eenmalig na een update.
+					array(
+						'key'     => self::META['bijzonderheden'],
+						'value'   => 'Medewerking',
+						'compare' => 'LIKE',
+					),
+				),
+			)
+		);
+		foreach ( $ids as $id ) {
+			list( $medewerking, $tekst ) = Medewerking::uit_tekst( (string) get_post_meta( $id, self::META['bijzonderheden'], true ) );
+			// Pas uit de tekst halen als het echt in het nieuwe veld staat.
+			if ( '' === $medewerking || '' !== Medewerking::van( $id ) || ! is_array( wp_set_object_terms( $id, array( $medewerking ), Medewerking::TAXONOMIE ) ) || '' === Medewerking::van( $id ) ) {
+				continue;
+			}
+			if ( '' === $tekst ) {
+				delete_post_meta( $id, self::META['bijzonderheden'] );
+			} else {
+				update_post_meta( $id, self::META['bijzonderheden'], wp_slash( $tekst ) );
+			}
 		}
-		return array( implode( "\n", $treffers[1] ), trim( (string) preg_replace( $regel, '', $bijzonderheden ) ) );
 	}
 
 	protected function verlopen(): array {

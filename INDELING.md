@@ -9,6 +9,7 @@ Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`
 | `activiteiten` | Activiteiten: formulier (ook "Nieuwe activiteit"), uitzonderingen, lijst |
 | `vakanties` | Vakanties: formulier en lijst |
 | `sprekers` | De lijst met sprekers |
+| `medewerking` | De lijst met medewerking, zoals koren en combo's |
 | `locaties` | De lijst met locaties en hun adres |
 | `reservekopie` | Exporteren, importeren en alles verwijderen |
 | `agenda` | Kaarten per maand, het overzicht van diensten en activiteiten samen, abonneerknoppen, iCal en het berekenen van data |
@@ -21,6 +22,8 @@ Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`
 | Een instelling, kleur, code of de uitleg daarbij | `class-...tab.php` |
 | De HTML op de website | `class-...blokken.php` |
 | Het importeren uit Word | `diensten/class-rooster.php` leest het bestand, `diensten/class-dienstimport.php` is het scherm |
+| Vet en cursief in de bijzonderheden | `algemeen/class-opmaak.php` |
+| De versiecontrole bij importeren | `reservekopie/class-reservekopie.php`, `lees()` en `zet_om()` |
 | Bijwerken via GitHub | `algemeen/class-bijwerken.php` |
 | Wanneer de paginacache wordt geleegd | `agenda/class-cache.php` |
 | De opmaak op de website | `stijl.css`; gedeeld en standaardkleuren: `algemeen/stijl.css` |

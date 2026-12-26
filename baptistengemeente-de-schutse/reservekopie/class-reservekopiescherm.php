@@ -126,7 +126,7 @@ final class Reservekopiescherm {
 		}
 		nocache_headers();
 		header( 'Content-Type: application/zip' );
-		header( 'Content-Disposition: attachment; filename="kerkagenda-reservekopie-' . Tijd::nu()->format( 'Y-m-d' ) . '.zip"' );
+		header( 'Content-Disposition: attachment; filename="kerkagenda-' . VERSIE . '-reservekopie-' . Tijd::nu()->format( 'Y-m-d' ) . '.zip"' );
 		header( 'Content-Length: ' . filesize( $pad ) );
 		header( 'X-Content-Type-Options: nosniff' );
 		readfile( $pad ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- in stukken naar de browser, niet via het geheugen.
@@ -168,7 +168,9 @@ final class Reservekopiescherm {
 			/* translators: %d: aantal. */
 			$regels[] = sprintf( _n( '%d item stond er al en is niet veranderd.', '%d items stonden er al en zijn niet veranderd.', $import['bestond'], 'baptistengemeente-de-schutse' ), $import['bestond'] );
 		}
-		$let_op = array();
+		/* translators: %s: versienummer. */
+		$regels[] = sprintf( __( 'De reservekopie is gemaakt met Kerkagenda %s.', 'baptistengemeente-de-schutse' ), $import['versie'] );
+		$let_op   = array();
 		if ( $import['mislukt'] ) {
 			/* translators: %s: namen. */
 			$let_op[] = sprintf( __( 'Overgeslagen, want de gegevens kloppen niet: %s.', 'baptistengemeente-de-schutse' ), implode( ', ', $import['mislukt'] ) );
@@ -195,14 +197,18 @@ final class Reservekopiescherm {
 
 	private function overzicht(): void {
 		echo '<div class="card"><h2>' . esc_html__( 'Exporteren', 'baptistengemeente-de-schutse' ) . '</h2><p>'
-			. esc_html__( 'Download een reservekopie met alle diensten, activiteiten, vakanties, sprekers, locaties en instellingen. Ook concepten gaan mee; de prullenbak en de pagina\'s van de website niet.', 'baptistengemeente-de-schutse' ) . '</p>';
+			. esc_html__( 'Download een reservekopie met alle diensten, activiteiten, vakanties, sprekers, medewerking, locaties en instellingen. Ook concepten gaan mee; de prullenbak en de pagina\'s van de website niet.', 'baptistengemeente-de-schutse' ) . '</p><p>'
+			/* translators: %s: versienummer. */
+			. esc_html( sprintf( __( 'In het bestand komt het versienummer van Kerkagenda te staan: %s.', 'baptistengemeente-de-schutse' ), VERSIE ) ) . '</p>';
 		self::begin( 'exporteren' );
 		echo '<p><label><input type="checkbox" name="bgds_afbeeldingen" value="1" checked> ' . esc_html__( 'Afbeeldingen meenemen', 'baptistengemeente-de-schutse' ) . '</label></p>';
 		submit_button( __( 'Reservekopie downloaden', 'baptistengemeente-de-schutse' ), 'primary', 'submit', true, array( 'id' => 'bgds-exporteren' ) );
 		echo '</form></div>';
 
 		echo '<div class="card"><h2>' . esc_html__( 'Importeren', 'baptistengemeente-de-schutse' ) . '</h2><p>'
-			. esc_html__( 'Zet een reservekopie terug, van deze of een andere website. Diensten, activiteiten en vakanties die er al staan, blijven zoals ze zijn; alleen wat ontbreekt komt erbij.', 'baptistengemeente-de-schutse' ) . '</p>';
+			. esc_html__( 'Zet een reservekopie terug, van deze of een andere website. Diensten, activiteiten en vakanties die er al staan, blijven zoals ze zijn; alleen wat ontbreekt komt erbij.', 'baptistengemeente-de-schutse' ) . '</p><p>'
+			/* translators: %s: versienummer. */
+			. esc_html( sprintf( __( 'Kerkagenda controleert eerst het versienummer. Een reservekopie uit versie %s of ouder kan worden teruggezet; een uit een nieuwere versie wordt geweigerd.', 'baptistengemeente-de-schutse' ), VERSIE ) ) . '</p>';
 		self::begin( 'importeren' );
 		echo '<p><label for="bgds-bestand"><strong>' . esc_html__( 'Reservekopie (.zip)', 'baptistengemeente-de-schutse' ) . '</strong></label></p>'
 			. '<p><input type="file" id="bgds-bestand" name="bgds_bestand" accept=".zip,application/zip" required aria-describedby="bgds-bestand-uitleg"></p><p class="description" id="bgds-bestand-uitleg">'
@@ -228,6 +234,8 @@ final class Reservekopiescherm {
 			sprintf( _n( '%d vakantie', '%d vakanties', $aantal[ Vakanties::TYPE ], 'baptistengemeente-de-schutse' ), $aantal[ Vakanties::TYPE ] ),
 			/* translators: %d: aantal. */
 			sprintf( _n( '%d spreker', '%d sprekers', $aantal[ 'lijst_' . Sprekers::TAXONOMIE ], 'baptistengemeente-de-schutse' ), $aantal[ 'lijst_' . Sprekers::TAXONOMIE ] ),
+			/* translators: %d: aantal. */
+			sprintf( _n( '%d naam bij medewerking', '%d namen bij medewerking', $aantal[ 'lijst_' . Medewerking::TAXONOMIE ], 'baptistengemeente-de-schutse' ), $aantal[ 'lijst_' . Medewerking::TAXONOMIE ] ),
 			/* translators: %d: aantal. */
 			sprintf( _n( '%d locatie', '%d locaties', $aantal[ 'lijst_' . Locaties::TAXONOMIE ], 'baptistengemeente-de-schutse' ), $aantal[ 'lijst_' . Locaties::TAXONOMIE ] ),
 			__( 'alle instellingen: adres, kleuren, link naar de online diensten en standaardtijden', 'baptistengemeente-de-schutse' ),

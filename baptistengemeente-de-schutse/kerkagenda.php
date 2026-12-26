@@ -3,7 +3,7 @@
  * Plugin Name:       Kerkagenda
  * Plugin URI:        https://github.com/wilfredsmit/kerkagenda
  * Description:       Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
- * Version:           1.28.1
+ * Version:           1.29.0
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Baptistengemeente de Schutse
@@ -21,13 +21,14 @@ namespace DeSchutse;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '1.28.1';
+const VERSIE = '1.29.0';
 const BESTAND = __FILE__;
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
 foreach ( array(
-	'algemeen'     => array( 'tijd', 'video', 'instellingentab', 'algemeentab', 'instellingen', 'kleuren', 'inhoudstype', 'detailpagina', 'blokken', 'codes', 'beheermenu', 'bijwerken' ),
+	'algemeen'     => array( 'tijd', 'opmaak', 'video', 'instellingentab', 'algemeentab', 'instellingen', 'kleuren', 'inhoudstype', 'detailpagina', 'blokken', 'codes', 'beheermenu', 'bijwerken' ),
 	'sprekers'     => array( 'sprekers' ),
+	'medewerking'  => array( 'medewerking' ),
 	'locaties'     => array( 'locaties' ),
 	'diensten'     => array( 'dienstentab', 'diensten', 'dienstblokken', 'rooster', 'dienstimport' ),
 	'vakanties'    => array( 'vakantietab', 'vakanties', 'vakantieblokken' ),
@@ -51,6 +52,7 @@ Beheermenu::start();
 Bijwerken::start();
 
 Sprekers::start();
+Medewerking::start();
 Locaties::start();
 ( new Diensten() )->start();
 ( new Dienstblokken() )->start();
@@ -64,13 +66,16 @@ Locaties::start();
 Cache::start();
 ( new Reservekopiescherm() )->start();
 
-// Na installatie of update één keer de webadressen verversen, oude locaties overnemen en de paginacache legen.
+// Na installatie of update één keer de webadressen verversen, oude locaties en medewerking overnemen en de paginacache legen.
 add_action(
 	'init',
 	static function (): void {
 		if ( VERSIE !== get_option( 'bgds_versie' ) ) {
 			flush_rewrite_rules();
 			Locaties::neem_over();
+			if ( version_compare( (string) get_option( 'bgds_versie' ), '1.29.0', '<' ) ) {
+				Diensten::neem_medewerking_over();
+			}
 			update_option( 'bgds_versie', VERSIE );
 			Cache::leeg();
 		}

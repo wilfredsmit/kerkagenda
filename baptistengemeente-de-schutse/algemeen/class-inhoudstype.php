@@ -28,7 +28,7 @@ abstract class Inhoudstype {
 	abstract public function registreer(): void;
 
 	/**
-	 * Velden van het formulier: naam => [ label, soort, uitleg?, verplicht?, opties?, tekst?, link?, keuzes? ].
+	 * Velden van het formulier: naam => [ label, soort, uitleg?, verplicht?, opties?, tekst?, link?, keuzes?, opmaak? ].
 	 *
 	 * @return array<string,array<string,mixed>>
 	 */
@@ -327,6 +327,9 @@ abstract class Inhoudstype {
 					$extra, // phpcs:ignore WordPress.Security.EscapeOutput -- hierboven opgebouwd en ge-escaped.
 					esc_textarea( $waarde )
 				);
+				if ( ! empty( $veld['opmaak'] ) ) {
+					Opmaak::knoppen( $id );
+				}
 			} elseif ( 'vinkje' === $veld['soort'] ) {
 				printf(
 					'<label><input type="checkbox" name="bgds[%1$s]" value="1"%2$s%3$s> %4$s</label>',
@@ -507,7 +510,7 @@ abstract class Inhoudstype {
 	}
 
 	/**
-	 * Alleen bekende velden, zonder opmaak.
+	 * Alleen bekende velden, zonder opmaak; met 'opmaak' mogen vet en cursief blijven.
 	 *
 	 * @param array<string,mixed> $ruw
 	 * @return array<string,mixed>
@@ -527,6 +530,10 @@ abstract class Inhoudstype {
 			$waarde = is_string( $ruw[ $naam ] ?? null ) ? $ruw[ $naam ] : '';
 			if ( 'vinkje' === $veld['soort'] ) {
 				$invoer[ $naam ] = '1' === $waarde ? '1' : '';
+				continue;
+			}
+			if ( ! empty( $veld['opmaak'] ) ) {
+				$invoer[ $naam ] = Opmaak::schoon( $waarde );
 				continue;
 			}
 			$invoer[ $naam ] = 'tekstvak' === $veld['soort'] ? sanitize_textarea_field( $waarde ) : trim( 'url' === $veld['soort'] ? $waarde : sanitize_text_field( $waarde ) );
