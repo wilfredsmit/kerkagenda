@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.25.2
+Stable tag: 1.26.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,6 +87,9 @@ Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan le
 Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.26.0 =
+* Tabbladen Komend en Verlopen boven de lijst met diensten en die met activiteiten in het beheer. Bij Komend staat de eerstvolgende dienst bovenaan.
 
 = 1.25.2 =
 * Lagere kaarten in de maandagenda, op de computer en op de telefoon: kleinere afbeelding en minder witruimte.

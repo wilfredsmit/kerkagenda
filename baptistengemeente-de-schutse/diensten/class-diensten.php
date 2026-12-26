@@ -412,6 +412,20 @@ final class Diensten extends Inhoudstype {
 		return '' !== $dienst['locatie'] ? sprintf( __( 'Locatie: %s', 'baptistengemeente-de-schutse' ), Detailpagina::regel( $dienst['locatie'] ) ) : '';
 	}
 
+	protected function verlopen(): array {
+		return $this->beheerde_ids(
+			array(
+				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- klein aantal diensten.
+					array(
+						'key'     => self::META_EINDE,
+						'value'   => Tijd::nu()->format( Tijd::OPSLAG ),
+						'compare' => '<=',
+					),
+				),
+			)
+		);
+	}
+
 	protected function kolomlabels(): array {
 		return array(
 			'bgds_start'   => __( 'Datum en tijd', 'baptistengemeente-de-schutse' ),

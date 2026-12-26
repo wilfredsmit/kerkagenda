@@ -308,6 +308,24 @@ final class Activiteiten extends Inhoudstype {
 		return __( 'Naam, bijvoorbeeld Bidstond', 'baptistengemeente-de-schutse' );
 	}
 
+	/** Zonder komende datum meer; een wekelijkse activiteit zonder einddatum verloopt nooit. */
+	protected function verlopen(): array {
+		$nu        = Tijd::nu();
+		$ooit      = $nu->modify( '+100 years' );
+		$vakanties = Vakanties::periodes();
+		return array_values(
+			array_filter(
+				$this->beheerde_ids(),
+				static function ( int $id ) use ( $nu, $ooit, $vakanties ): bool {
+					$activiteit = self::gegevens( $id );
+					return $activiteit
+						&& ( ! $activiteit['wekelijks'] || '' !== $activiteit['einddatum'] )
+						&& ! Agenda::bereken( $activiteit, $vakanties, $nu, $ooit );
+				}
+			)
+		);
+	}
+
 	protected function kolomlabels(): array {
 		return array(
 			'bgds_start'   => __( 'Wanneer', 'baptistengemeente-de-schutse' ),

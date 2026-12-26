@@ -15,6 +15,9 @@ abstract class Inhoudstype {
 
 	private const NONCE = 'bgds_nonce';
 
+	/** Gekozen tabblad boven de beheerlijst: 'komend' of 'verlopen'. */
+	private const LIJST = 'bgds_lijst';
+
 	/** @var array<string,mixed> Afgekeurde invoer die opnieuw in het formulier komt. */
 	private array $afgekeurd = array();
 
@@ -75,6 +78,8 @@ abstract class Inhoudstype {
 		add_action( 'manage_' . static::TYPE . '_posts_custom_column', array( $this, 'kolom' ), 10, 2 );
 		add_filter( 'manage_edit-' . static::TYPE . '_sortable_columns', array( $this, 'sorteerbaar' ) );
 		add_action( 'pre_get_posts', array( $this, 'sorteer_beheerlijst' ) );
+		add_filter( 'views_edit-' . static::TYPE, array( $this, 'tabbladen' ) );
+		add_action( 'manage_posts_extra_tablenav', array( $this, 'onthoud_tabblad' ) );
 		add_filter( 'enter_title_here', array( $this, 'filter_titelhint' ), 10, 2 );
 	}
 
@@ -102,15 +107,27 @@ abstract class Inhoudstype {
 
 	/** @param array<string,mixed> $kolommen */
 	public function sorteerbaar( array $kolommen ): array {
-		$kolommen['bgds_start'] = array( 'bgds_start', true );
+		// Het laatste onderdeel zet het pijltje goed zolang er niet zelf is gesorteerd.
+		$kolommen['bgds_start'] = array( 'bgds_start', false, '', '', 'komend' === $this->tabblad() ? 'asc' : 'desc' );
 		return $kolommen;
 	}
 
 	public function sorteer_beheerlijst( \WP_Query $query ): void {
-		if ( ! is_admin() || ! $query->is_main_query() || static::TYPE !== $query->get( 'post_type' ) || ! in_array( $query->get( 'orderby' ), array( '', 'bgds_start' ), true ) ) {
+		if ( ! is_admin() || ! $query->is_main_query() || static::TYPE !== $query->get( 'post_type' ) ) {
 			return;
 		}
-		$richting = 'asc' === strtolower( (string) $query->get( 'order' ) ) ? 'ASC' : 'DESC';
+		$tabblad = $this->tabblad();
+		if ( 'verlopen' === $tabblad ) {
+			$query->set( 'post__in', $this->verlopen() ?: array( 0 ) ); // Een lege lijst zou alles tonen.
+		} elseif ( 'komend' === $tabblad ) {
+			$query->set( 'post__not_in', $this->verlopen() );
+		}
+		if ( ! in_array( $query->get( 'orderby' ), array( '', 'bgds_start' ), true ) ) {
+			return;
+		}
+		// Bij Komend staat het eerstvolgende bovenaan, anders het nieuwste.
+		$volgorde = strtolower( (string) $query->get( 'order' ) );
+		$richting = 'asc' === $volgorde || ( '' === $volgorde && 'komend' === $tabblad ) ? 'ASC' : 'DESC';
 		// Ook concepten zonder datum blijven in de lijst staan.
 		$query->set(
 			'meta_query',
@@ -127,6 +144,92 @@ abstract class Inhoudstype {
 			)
 		);
 		$query->set( 'orderby', array( 'start' => $richting ) );
+	}
+
+	/**
+	 * Items die voorbij zijn, ook concepten; null als dit type geen aparte tabbladen heeft.
+	 *
+	 * @return int[]|null
+	 */
+	protected function verlopen(): ?array {
+		return null;
+	}
+
+	/**
+	 * Alle items die WordPress in de gewone beheerlijst toont, dus zonder prullenbak.
+	 *
+	 * @param array<string,mixed> $extra
+	 * @return int[]
+	 */
+	protected function beheerde_ids( array $extra = array() ): array {
+		return get_posts(
+			array(
+				'post_type'      => static::TYPE,
+				'post_status'    => array_values( get_post_stati( array( 'show_in_admin_all_list' => true ) ) ),
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			) + $extra
+		);
+	}
+
+	/** 'komend' of 'verlopen'; leeg als de lijst alles toont: bij zoeken, een status, of alles van één spreker of locatie. */
+	private function tabblad(): string {
+		if ( null === $this->verlopen() || '' !== trim( $this->uit_adres( 's' ) ) || ! in_array( $this->uit_adres( 'post_status' ), array( '', 'all' ), true ) ) {
+			return '';
+		}
+		$keuze = $this->uit_adres( self::LIJST );
+		if ( in_array( $keuze, array( 'komend', 'verlopen' ), true ) ) {
+			return $keuze;
+		}
+		foreach ( array_merge( array( 'author', 'taxonomy' ), get_object_taxonomies( static::TYPE ) ) as $filter ) {
+			if ( '' !== $this->uit_adres( $filter ) ) {
+				return '';
+			}
+		}
+		return 'komend';
+	}
+
+	private function uit_adres( string $naam ): string {
+		return is_string( $_GET[ $naam ] ?? null ) ? sanitize_text_field( wp_unslash( $_GET[ $naam ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- alleen lezen.
+	}
+
+	/**
+	 * Toont de tabbladen Komend en Verlopen boven de lijst. Van de links van WordPress blijven concepten, prullenbak en dergelijke over.
+	 *
+	 * @param array<string,string> $links
+	 * @return array<string,string>
+	 */
+	public function tabbladen( array $links ): array {
+		$verlopen = $this->verlopen();
+		if ( null === $verlopen ) {
+			return $links;
+		}
+		$actief = $this->tabblad();
+		$tabs   = array(
+			'komend'   => array( __( 'Komend', 'baptistengemeente-de-schutse' ), count( $this->beheerde_ids() ) - count( $verlopen ) ),
+			'verlopen' => array( __( 'Verlopen', 'baptistengemeente-de-schutse' ), count( $verlopen ) ),
+		);
+		echo '<nav class="nav-tab-wrapper wp-clearfix" aria-label="' . esc_attr__( 'Komend of verlopen', 'baptistengemeente-de-schutse' ) . '">';
+		foreach ( $tabs as $naam => list( $label, $aantal ) ) {
+			printf(
+				'<a class="nav-tab%1$s" href="%2$s"%3$s>%4$s (%5$s)</a>',
+				$actief === $naam ? ' nav-tab-active' : '',
+				esc_url( admin_url( 'edit.php?post_type=' . static::TYPE . '&' . self::LIJST . '=' . $naam ) ),
+				$actief === $naam ? ' aria-current="page"' : '',
+				esc_html( $label ),
+				esc_html( number_format_i18n( $aantal ) )
+			);
+		}
+		echo '</nav>';
+		return array_diff_key( $links, array_flip( array( 'all', 'mine', 'publish' ) ) );
+	}
+
+	/** Houdt het tabblad vast bij filteren en bladeren. */
+	public function onthoud_tabblad( string $plek ): void {
+		$scherm = get_current_screen();
+		if ( 'top' === $plek && $scherm && 'edit-' . static::TYPE === $scherm->id && '' !== $this->tabblad() ) {
+			printf( '<input type="hidden" name="%1$s" value="%2$s">', esc_attr( self::LIJST ), esc_attr( $this->tabblad() ) );
+		}
 	}
 
 	public function filter_titelhint( string $hint, \WP_Post $post ): string {
