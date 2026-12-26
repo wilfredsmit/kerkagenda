@@ -94,7 +94,8 @@ final class Dienstblokken {
 			/* translators: %s: thema van de dienst. */
 			$tekst .= '<p><strong>' . esc_html( sprintf( __( 'Thema: %s', 'baptistengemeente-de-schutse' ), $dienst['thema'] ) ) . '</strong></p>';
 		}
-		$tekst .= wpautop( esc_html( $dienst['bijzonderheden'] ) );
+		list( $medewerking, $bijzonderheden ) = Diensten::medewerking( $dienst['bijzonderheden'] );
+		$tekst .= wpautop( esc_html( $bijzonderheden ) );
 		if ( $dienst['livestream'] ) {
 			$tekst .= '<p>' . Detailpagina::knop( Dienstentab::livestream(), __( 'Bekijk de dienst online', 'baptistengemeente-de-schutse' ) ) . '</p>';
 		}
@@ -108,6 +109,9 @@ final class Dienstblokken {
 		$zij    = '';
 		if ( '' !== $dienst['spreker'] ) {
 			$zij .= Detailpagina::gegeven( __( 'Spreker', 'baptistengemeente-de-schutse' ), esc_html( $dienst['spreker'] ) );
+		}
+		if ( '' !== $medewerking ) {
+			$zij .= Detailpagina::gegeven( __( 'Medewerking', 'baptistengemeente-de-schutse' ), nl2br( esc_html( $medewerking ) ) );
 		}
 		$zij .= Detailpagina::adres( '' !== $dienst['locatie'] ? $dienst['locatie'] : Algemeentab::locatie() );
 		return Detailpagina::html( $post_id, $moment, $tekst, $zij );

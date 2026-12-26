@@ -137,6 +137,15 @@ $html = $pagina( $d );
 klopt( 'andere locatie gaat voor', array( true, false ), array( str_contains( $html, "Grote Kerk<br />\nMarkt 1" ), str_contains( $html, 'Kerkstraat' ) ) );
 klopt( 'tekst in alinea\'s, zonder scripts', array( true, true, false ), array( (bool) preg_match( '#<p>Een &(amp|\#038); twee</p>\s*<p>Drie#', $html ), str_contains( $html, '<strong>Thema: Hoop nu</strong>' ), str_contains( $html, '<script' ) ) );
 klopt( 'spreker en online kijken', array( true, true ), array( str_contains( $html, '<dt>Spreker</dt><dd>ds. Jansen</dd>' ), str_contains( $html, '>Bekijk de dienst online</a>' ) ) );
+klopt( 'zonder medewerking geen kopje', false, str_contains( $html, 'Medewerking' ) );
+dienst( $basis + array( 'locatie' => locatie( 'Grote Kerk', 'Markt 1' ), 'spreker' => 'ds. Jansen', 'bijzonderheden' => "Medewerking: Combo & <b>koor</b>\n\nWelkom allemaal\nmedewerking : Orgel\nTot dan" ), 'Kaal', 'redacteur', true, $d );
+$html = $pagina( $d );
+klopt( 'medewerking tussen spreker en locatie', 1, preg_match( '#<dd>ds\. Jansen</dd></div><div><dt>Medewerking</dt><dd>Combo &(amp|\#038); koor<br />\nOrgel</dd></div><div><dt>Locatie</dt>#', $html ) );
+klopt( 'overige tekst blijft links', 1, preg_match( '#<h2>Details</h2><p>Welkom allemaal<br />\s*Tot dan</p>\s*</div>#', $html ) );
+klopt( 'alleen medewerking: links niets', array( 'Combo', '' ), Diensten::medewerking( 'Medewerking: Combo' ) );
+foreach ( array( '', 'Medewerking:', 'Met medewerking: Combo', "Medewerking:\nWelkom" ) as $gewoon ) {
+	klopt( 'geen medewerking herkend', array( '', $gewoon ), Diensten::medewerking( $gewoon ) );
+}
 $bestand = wp_upload_bits( 'proef.png', null, base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' ) )['file'];
 $beeld   = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'Proef' ), $bestand );
 wp_update_attachment_metadata( $beeld, wp_generate_attachment_metadata( $beeld, $bestand ) );

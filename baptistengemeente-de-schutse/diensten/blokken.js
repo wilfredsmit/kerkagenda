@@ -52,5 +52,5 @@
 		} ),
 	] );
 
-	blokken.metUitleg( 'bgds/dienst-details', __( 'Dienstgegevens', domein ), __( 'Hier staan op de website datum, afbeelding, spreker, thema, bijzonderheden, locatie en video.', domein ) );
+	blokken.metUitleg( 'bgds/dienst-details', __( 'Dienstgegevens', domein ), __( 'Hier staan op de website datum, afbeelding, spreker, medewerking, thema, bijzonderheden, locatie en video.', domein ) );
 } )( window.wp, window.bgdsBlokken );

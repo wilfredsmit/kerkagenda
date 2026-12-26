@@ -15,7 +15,7 @@ b.steps = [ ...b.steps.filter((s) => s.step !== "activatePlugin" && s.step !== "
 fs.writeFileSync(doel, JSON.stringify(b));
 ' "$map/tests/blueprint.json" "$uit/b.json"
 status=0
-${PLAYGROUND:-npx @wp-playground/cli} run-blueprint --wp="${1:-7.2}" --php="${2:-8.3}" --verbosity=quiet \
+nice -n 15 ${PLAYGROUND:-npx @wp-playground/cli} run-blueprint --wp="${1:-7.2}" --php="${2:-8.3}" --verbosity=quiet \
 	--mount="$map/tests:/tests" --mount="$uit:/uit" \
 	--mount="$map/kerkagenda.zip:/zip/plugin.zip" --blueprint="$uit/b.json" >"$uit/log" 2>&1 || status=1
 cat "$uit/uit.txt" 2>/dev/null || status=1

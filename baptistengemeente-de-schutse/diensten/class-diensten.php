@@ -101,7 +101,7 @@ final class Diensten extends Inhoudstype {
 			'bijzonderheden' => array(
 				'label'  => __( 'Bijzonderheden', 'baptistengemeente-de-schutse' ),
 				'soort'  => 'tekstvak',
-				'uitleg' => __( 'Bijvoorbeeld avondmaal, doop of koffie na de dienst. Een lege regel begint een nieuwe alinea.', 'baptistengemeente-de-schutse' ),
+				'uitleg' => __( 'Bijvoorbeeld avondmaal, doop of koffie na de dienst. Een lege regel begint een nieuwe alinea. Een regel als "Medewerking: Combo" komt op de pagina van de dienst rechts onder de spreker.', 'baptistengemeente-de-schutse' ),
 			),
 			'locatie'        => array(
 				'label'  => __( 'Locatie', 'baptistengemeente-de-schutse' ),
@@ -381,6 +381,19 @@ final class Diensten extends Inhoudstype {
 	public static function elders( array $dienst ): string {
 		/* translators: %s: adres. */
 		return '' !== $dienst['locatie'] ? sprintf( __( 'Locatie: %s', 'baptistengemeente-de-schutse' ), Detailpagina::regel( $dienst['locatie'] ) ) : '';
+	}
+
+	/**
+	 * Haalt regels als "Medewerking: Combo" uit de bijzonderheden, voor de zijkolom van de detailpagina.
+	 *
+	 * @return array{0:string,1:string} De medewerking zonder het woord ervoor, en de overige tekst.
+	 */
+	public static function medewerking( string $bijzonderheden ): array {
+		$regel = '/^\h*Medewerking\h*:\h*(\S.*?)\h*$\R?/miu';
+		if ( ! preg_match_all( $regel, $bijzonderheden, $treffers ) ) {
+			return array( '', $bijzonderheden );
+		}
+		return array( implode( "\n", $treffers[1] ), trim( (string) preg_replace( $regel, '', $bijzonderheden ) ) );
 	}
 
 	protected function verlopen(): array {

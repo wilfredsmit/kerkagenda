@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.28.0
+Stable tag: 1.28.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,9 @@ Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan le
 Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.28.1 =
+* Op de pagina van een dienst staat de medewerking nu rechts, tussen spreker en locatie.
 
 = 1.28.0 =
 * Nieuw voor beheerders: Kerkagenda > Export en import. Download alles als reservekopie, met afbeeldingen, en zet die terug op dezelfde of een andere website.
