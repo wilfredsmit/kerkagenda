@@ -164,7 +164,12 @@ klopt( 'permalink met naam en datum', 'doop-belijdenisdienst-e-09-05-2027', $pad
 klopt( 'zelfde naam en datum krijgt een nummer', 'doop-belijdenisdienst-e-09-05-2027-2', $pad( dienst( array( 'datum' => '2027-05-09', 'begintijd' => '16:00' ), "Doop- & 'belijdenis'dienst é" ) ) );
 klopt( 'zonder naam', 'dienst-10-05-2027', $pad( dienst( array( 'datum' => '2027-05-10', 'begintijd' => '10:00' ), '' ) ) );
 dienst( array( 'datum' => '2027-05-16', 'begintijd' => '10:00' ), 'Andere naam', 'redacteur', true, $p1 );
-klopt( 'na publicatie blijft het adres staan', 'doop-belijdenisdienst-e-09-05-2027', $pad( $p1 ) );
+klopt( 'andere datum na publicatie: nieuw adres', 'andere-naam-16-05-2027', $pad( $p1 ) );
+klopt( 'oud adres bewaard voor doorsturen', array( 'doop-belijdenisdienst-e-09-05-2027' ), get_post_meta( $p1, '_wp_old_slug' ) );
+dienst( array( 'datum' => '2027-05-16', 'begintijd' => '11:00' ), 'Nog een naam', 'redacteur', true, $p1 );
+klopt( 'zelfde datum: adres blijft staan', 'andere-naam-16-05-2027', $pad( $p1 ) );
+dienst( array( 'datum' => '2027-99-16', 'begintijd' => '11:00' ), 'Nog een naam', 'redacteur', true, $p1 );
+klopt( 'ongeldige datum: adres blijft staan', 'andere-naam-16-05-2027', $pad( $p1 ) );
 $eigen = wp_insert_post( array( 'post_type' => Diensten::TYPE, 'post_status' => 'auto-draft', 'post_title' => 'x', 'post_name' => 'eigen-adres' ) );
 klopt( 'zelfgekozen adres blijft', 'eigen-adres', $pad( dienst( array( 'datum' => '2027-05-23', 'begintijd' => '10:00' ), 'Pinksteren', 'redacteur', true, $eigen ) ) );
 

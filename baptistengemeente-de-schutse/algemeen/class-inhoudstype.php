@@ -13,6 +13,9 @@ abstract class Inhoudstype {
 	/** Begin van het item in lokale tijd; hierop wordt gesorteerd. */
 	protected const META_START = '_bgds_start';
 
+	/** Komt de datum in het webadres? */
+	protected const DATUM_IN_ADRES = false;
+
 	private const NONCE = 'bgds_nonce';
 
 	/** Gekozen tabblad boven de beheerlijst: 'komend' of 'verlopen'. */
@@ -49,12 +52,65 @@ abstract class Inhoudstype {
 	abstract protected function titelhint(): string;
 
 	/**
-	 * Eigen webadres voor een nieuw item; leeg laat WordPress het bepalen.
+	 * Webadres uit naam en datum: "ochtenddienst-27-12-2026". Leeg laat WordPress het bepalen.
 	 *
 	 * @param array<string,mixed>|null $invoer
 	 */
-	protected function slug( string $titel, int $post_id, ?array $invoer ): string {
-		return '';
+	private function slug( string $titel, int $post_id, ?array $invoer ): string {
+		$datum = static::DATUM_IN_ADRES ? ( $invoer['datum'] ?? $this->waarde( $post_id, 'datum' ) ) : '';
+		if ( ! Tijd::is_datum( $datum ) ) {
+			return '';
+		}
+		return sanitize_title( $titel . ' ' . implode( '-', array_reverse( explode( '-', $datum ) ) ) );
+	}
+
+	/** Is het webadres vanzelf ontstaan, of overgenomen bij het kopiëren? Een zelfgekozen adres blijft altijd staan. */
+	private function is_automatisch_adres( \WP_Post $post ): bool {
+		$adres = $post->post_name;
+		$kaal  = preg_replace( '/-\d{1,2}$/D', '', $adres ); // WordPress zet een nummer achter een adres dat al bestaat.
+		$eigen = array( '', $this->slug( $post->post_title, $post->ID, null ), sanitize_title( $post->post_title ) );
+		$datum = $this->slug( '', $post->ID, null ); // Een adres dat op de eigen datum eindigt, hoort mee te lopen, ook met een andere naam.
+		if ( in_array( $adres, $eigen, true ) || in_array( $kaal, $eigen, true )
+			|| ( '' !== $datum && ( str_ends_with( $adres, '-' . $datum ) || str_ends_with( $kaal, '-' . $datum ) ) )
+		) {
+			return true;
+		}
+		return $this->is_adres_van_origineel( $post );
+	}
+
+	private function is_adres_van_origineel( \WP_Post $post ): bool {
+		// Een kopie is altijd later gemaakt dan het origineel; dat houdt zelf zijn gekozen adres.
+		$zelfde = get_posts(
+			array(
+				'post_type'      => static::TYPE,
+				'post_status'    => array_values( get_post_stati( array( 'show_in_admin_all_list' => true ) ) ),
+				'post_name__in'  => array( $post->post_name, preg_replace( '/-\d{1,2}$/D', '', $post->post_name ) ),
+				'post__not_in'   => array( $post->ID ),
+				'posts_per_page' => 1,
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+				'fields'         => 'ids',
+			)
+		);
+		return $zelfde && $zelfde[0] < $post->ID;
+	}
+
+	/** Laat het webadres in het formulier meelopen met de datum. */
+	public function permalinkscript(): void {
+		$scherm = get_current_screen();
+		$post   = get_post();
+		if ( ! static::DATUM_IN_ADRES || ! $scherm || 'post' !== $scherm->base || static::TYPE !== $scherm->post_type || ! $post || ! $this->is_automatisch_adres( $post ) ) {
+			return;
+		}
+		wp_enqueue_script( 'bgds-permalink', plugins_url( 'algemeen/permalink.js', BESTAND ), array( 'jquery', 'post' ), VERSIE, true );
+		wp_localize_script(
+			'bgds-permalink',
+			'bgdsPermalink',
+			array(
+				'standaardtitel' => $this->standaardtitel(),
+				'gepubliceerd'   => in_array( $post->post_status, array( 'publish', 'future', 'private' ), true ) ? '1' : '',
+			)
+		);
 	}
 
 	/** @return array<string,string> Kolommen in de beheerlijst; 'bgds_start' is sorteerbaar. */
@@ -80,6 +136,7 @@ abstract class Inhoudstype {
 		add_action( 'pre_get_posts', array( $this, 'sorteer_beheerlijst' ) );
 		add_filter( 'views_edit-' . static::TYPE, array( $this, 'tabbladen' ) );
 		add_action( 'manage_posts_extra_tablenav', array( $this, 'onthoud_tabblad' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'permalinkscript' ) );
 		add_filter( 'enter_title_here', array( $this, 'filter_titelhint' ), 10, 2 );
 	}
 
@@ -354,8 +411,19 @@ abstract class Inhoudstype {
 		) {
 			$data['post_status'] = 'draft';
 		}
-		// Alleen zonder eigen webadres; een bestaand of zelfgekozen adres blijft staan.
-		if ( '' === (string) ( $postarr['post_name'] ?? '' ) ) {
+		// Zonder webadres, of als de datum verandert. Een zelfgekozen adres blijft staan; WordPress stuurt een oud adres zelf door.
+		$adres = (string) ( $postarr['post_name'] ?? '' );
+		$oud   = $post_id ? get_post( $post_id ) : null;
+		// Een kopie als concept krijgt niet het adres van het origineel; anders verandert WordPress dat bij het origineel.
+		if ( static::DATUM_IN_ADRES && ! $post_id && '' !== $adres && get_posts( array( 'post_type' => static::TYPE, 'post_status' => array_values( get_post_stati( array( 'show_in_admin_all_list' => true ) ) ), 'name' => $adres, 'posts_per_page' => 1, 'fields' => 'ids' ) )
+			&& in_array( $data['post_status'], array( 'draft', 'pending' ), true )
+		) {
+			$data['post_name'] = '';
+			return $data;
+		}
+		if ( '' === $adres || ( static::DATUM_IN_ADRES && $oud && $invoer && $adres === $oud->post_name
+			&& $invoer['datum'] !== $this->waarde( $post_id, 'datum' ) && ! $this->controleer( $invoer )[1] && $this->is_automatisch_adres( $oud ) )
+		) {
 			$slug = $this->slug( wp_unslash( $data['post_title'] ), $post_id, $invoer );
 			if ( '' !== $slug ) {
 				$data['post_name'] = wp_unique_post_slug( $slug, $post_id, $data['post_status'], static::TYPE, 0 );

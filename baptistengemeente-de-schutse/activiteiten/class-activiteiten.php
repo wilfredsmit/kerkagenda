@@ -10,6 +10,8 @@ final class Activiteiten extends Inhoudstype {
 
 	public const TYPE = 'bgds_activiteit';
 
+	protected const DATUM_IN_ADRES = true;
+
 	private const META = array(
 		'herhaling'      => '_bgds_herhaling',
 		'datum'          => '_bgds_datum',

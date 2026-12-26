@@ -1,4 +1,4 @@
-/* Toont bij een nieuwe dienst direct de permalink uit naam en datum. De server maakt hem definitief. */
+/* Toont direct de permalink uit naam en datum. De server maakt hem definitief. */
 ( function ( $, instellingen ) {
 	'use strict';
 
@@ -7,14 +7,19 @@
 	const slugveld = document.getElementById( 'post_name' );
 	const voorbeeld = document.getElementById( 'edit-slug-box' );
 	const nonce = document.getElementById( 'samplepermalinknonce' );
-	if ( ! titel || ! datum || ! slugveld || ! voorbeeld || ! nonce || ! instellingen.automatisch ) {
+	if ( ! titel || ! datum || ! slugveld || ! voorbeeld || ! nonce ) {
 		return;
 	}
 
 	let automatisch = true;
 	let wachttijd;
 	let verzoek;
-	slugveld.value = ''; // Leeg betekent: de server maakt het adres uit naam en datum.
+	const gepubliceerd = '1' === instellingen.gepubliceerd;
+	const beginDatum = datum.value;
+	const beginAdres = voorbeeld.innerHTML;
+	if ( ! gepubliceerd ) {
+		slugveld.value = ''; // Leeg betekent: de server maakt het adres uit naam en datum.
+	}
 
 	async function toon() {
 		const delen = datum.value.split( '-' );
@@ -22,6 +27,11 @@
 			return;
 		}
 		verzoek?.abort();
+		// Na publicatie verandert het adres alleen als de datum verandert.
+		if ( gepubliceerd && datum.value === beginDatum ) {
+			voorbeeld.innerHTML = beginAdres;
+			return;
+		}
 		verzoek = new AbortController();
 		const naam = titel.value.trim() || instellingen.standaardtitel;
 		try {

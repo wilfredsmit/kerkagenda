@@ -10,6 +10,8 @@ final class Diensten extends Inhoudstype {
 
 	public const TYPE = 'bgds_dienst';
 
+	protected const DATUM_IN_ADRES = true;
+
 	// Afgeleid veld om op te zoeken, net als META_START; altijd lokale tijd.
 	private const META_EINDE = '_bgds_einde';
 
@@ -25,39 +27,8 @@ final class Diensten extends Inhoudstype {
 
 	public function start(): void {
 		parent::start();
-		add_action( 'admin_enqueue_scripts', array( $this, 'beheerbestanden' ) );
 		add_action( 'add_option_' . Dienstentab::DUUR, array( self::class, 'werk_einde_bij' ), 10, 0 );
 		add_action( 'update_option_' . Dienstentab::DUUR, array( self::class, 'werk_einde_bij' ), 10, 0 );
-	}
-
-	public function beheerbestanden(): void {
-		$scherm = get_current_screen();
-		$post   = get_post();
-		// Na publicatie blijft het webadres staan, zodat links blijven werken.
-		if ( ! $scherm || 'post' !== $scherm->base || self::TYPE !== $scherm->post_type || ! $post
-			|| in_array( $post->post_status, array( 'publish', 'future', 'private' ), true )
-		) {
-			return;
-		}
-		wp_enqueue_script( 'bgds-permalink', plugins_url( 'diensten/permalink.js', BESTAND ), array( 'jquery', 'post' ), VERSIE, true );
-		wp_localize_script(
-			'bgds-permalink',
-			'bgdsPermalink',
-			array(
-				'standaardtitel' => $this->standaardtitel(),
-				// Heeft de redacteur al een eigen webadres gekozen, dan blijft dat staan.
-				'automatisch'    => '' === $post->post_name || $post->post_name === $this->slug( $post->post_title, $post->ID, null ),
-			)
-		);
-	}
-
-	/** Naam gevolgd door de datum: "ochtenddienst-27-12-2026". */
-	protected function slug( string $titel, int $post_id, ?array $invoer ): string {
-		$datum = $invoer['datum'] ?? $this->waarde( $post_id, 'datum' );
-		if ( ! Tijd::is_datum( $datum ) ) {
-			return '';
-		}
-		return sanitize_title( $titel . ' ' . implode( '-', array_reverse( explode( '-', $datum ) ) ) );
 	}
 
 	public function registreer(): void {

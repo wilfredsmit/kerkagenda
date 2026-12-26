@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.26.0
+Stable tag: 1.27.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,6 +87,10 @@ Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan le
 Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.27.0 =
+* Ook bij een activiteit komt de datum in het webadres, en dat loopt mee als je de datum wijzigt. Dit geldt ook voor een gekopieerde activiteit of dienst.
+* Wijzig je de datum van een gepubliceerde dienst of activiteit, dan verandert het webadres mee. Het oude adres stuurt bezoekers door. Een zelfgekozen adres blijft staan.
 
 = 1.26.0 =
 * Tabbladen Komend en Verlopen boven de lijst met diensten en die met activiteiten in het beheer. Bij Komend staat de eerstvolgende dienst bovenaan.
