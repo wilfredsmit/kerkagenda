@@ -503,7 +503,16 @@ abstract class Inhoudstype {
 		) {
 			return null;
 		}
-		$ruw    = wp_unslash( $_POST['bgds'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- per veld gecontroleerd in controleer().
+		return $this->schoon( wp_unslash( $_POST['bgds'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- opgeschoond in schoon(), per veld gecontroleerd in controleer().
+	}
+
+	/**
+	 * Alleen bekende velden, zonder opmaak.
+	 *
+	 * @param array<string,mixed> $ruw
+	 * @return array<string,mixed>
+	 */
+	private function schoon( array $ruw ): array {
 		$invoer = array();
 		foreach ( $this->velden() as $naam => $veld ) {
 			if ( 'rijen' === $veld['soort'] ) {
@@ -523,6 +532,85 @@ abstract class Inhoudstype {
 			$invoer[ $naam ] = 'tekstvak' === $veld['soort'] ? sanitize_textarea_field( $waarde ) : trim( 'url' === $veld['soort'] ? $waarde : sanitize_text_field( $waarde ) );
 		}
 		return $invoer;
+	}
+
+	/**
+	 * Alle items voor de reservekopie, ook concepten maar niet de prullenbak.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public function exporteer(): array {
+		$items = array();
+		foreach ( $this->beheerde_ids( array( 'orderby' => 'ID', 'order' => 'ASC' ) ) as $id ) {
+			$post   = get_post( $id );
+			$velden = array();
+			foreach ( array_keys( $this->velden() ) as $naam ) {
+				$velden[ $naam ] = $this->waarde( $id, $naam );
+			}
+			$items[] = array(
+				'type'       => static::TYPE,
+				'id'         => $id,
+				'titel'      => $post->post_title,
+				'status'     => $post->post_status,
+				'adres'      => $post->post_name,
+				'gemaakt'    => $post->post_date,
+				'wachtwoord' => $post->post_password,
+				'velden'     => $velden,
+				'afbeelding' => (int) get_post_thumbnail_id( $id ),
+			);
+		}
+		return $items;
+	}
+
+	/**
+	 * Zet een item uit de reservekopie terug, met dezelfde controle als het formulier.
+	 *
+	 * @param array<string,mixed> $item
+	 * @param int                 $afbeelding Nummer in de mediabibliotheek, of 0.
+	 */
+	public function herstel( array $item, int $afbeelding ): bool {
+		$tekst                    = static fn( string $naam ): string => is_string( $item[ $naam ] ?? null ) ? $item[ $naam ] : '';
+		$concept                  = ! in_array( $tekst( 'status' ), array( 'publish', 'future', 'private' ), true );
+		list( $waarden, $fouten ) = $this->controleer( $this->schoon( is_array( $item['velden'] ?? null ) ? $item['velden'] : array() ) );
+		// Alleen een concept mag nog zonder gegevens zijn.
+		if ( $fouten && ! $concept ) {
+			return false;
+		}
+		$titel = sanitize_text_field( $tekst( 'titel' ) );
+		$basis = array(
+			'post_type'     => static::TYPE,
+			'post_status'   => 'draft',
+			'post_title'    => wp_slash( '' !== $titel ? $titel : $this->standaardtitel() ),
+			'post_password' => wp_slash( sanitize_text_field( $tekst( 'wachtwoord' ) ) ),
+			// Hetzelfde nummer als dat vrij is; zo blijven codes met een nummer en afspraken in agenda-apps kloppen.
+			'import_id'     => is_int( $item['id'] ?? null ) ? max( 0, $item['id'] ) : 0,
+		);
+		$id = wp_insert_post( $basis );
+		if ( ! $id ) {
+			return false;
+		}
+		if ( ! $fouten ) {
+			$this->bewaar( $id, $waarden );
+		}
+		if ( $afbeelding ) {
+			set_post_thumbnail( $id, $afbeelding );
+		}
+		$gemaakt = $tekst( 'gemaakt' );
+		$datum   = \DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $gemaakt );
+		$laatste = array(
+			'ID'          => $id,
+			'post_status' => $concept ? ( 'pending' === $tekst( 'status' ) ? 'pending' : 'draft' ) : $tekst( 'status' ),
+			'post_name'   => sanitize_title( $tekst( 'adres' ) ),
+		);
+		if ( $datum && $datum->format( 'Y-m-d H:i:s' ) === $gemaakt && $datum->format( 'Y' ) > 1970 ) {
+			$laatste += array(
+				'edit_date'     => true,
+				'post_date'     => $gemaakt,
+				'post_date_gmt' => get_gmt_from_date( $gemaakt ),
+			);
+		}
+		// Pas nu alles er staat, komt het op de website.
+		return 0 !== wp_update_post( $laatste );
 	}
 
 	private function nonce_actie( int $post_id ): string {

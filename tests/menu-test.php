@@ -14,6 +14,7 @@ klopt( 'onderdelen op volgorde', array( 'Diensten', 'Nieuwe dienst', 'Diensten i
 klopt( 'geen los menu voor activiteiten', false, isset( $submenu['edit.php?post_type=bgds_activiteit'] ) );
 klopt( 'scherm van de instellingen', DeSchutse\Instellingen::scherm(), get_plugin_page_hookname( 'bgds_instellingen', $slug ) );
 
+klopt( 'export en import niet voor redacteuren', false, current_user_can( DeSchutse\Reservekopiescherm::RECHT ) );
 $auteur = get_user_by( 'login', 'auteur' );
 klopt( 'auteur mag geen enkel onderdeel openen', array(), array_values( array_filter( $submenu[ $slug ], static fn( array $m ): bool => user_can( $auteur, $m[1] ) ) ) );
 klaar();

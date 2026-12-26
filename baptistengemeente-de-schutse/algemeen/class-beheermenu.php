@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Eén beheermenu "Kerkagenda" voor diensten, activiteiten, vakanties, sprekers, locaties en instellingen.
+ * Eén beheermenu "Kerkagenda" voor diensten, activiteiten, vakanties, sprekers, locaties, export en instellingen.
  */
 final class Beheermenu {
 
@@ -37,6 +37,7 @@ final class Beheermenu {
 			'edit.php?post_type=' . Vakanties::TYPE,
 			'edit-tags.php?taxonomy=' . Sprekers::TAXONOMIE . '&amp;post_type=' . Diensten::TYPE,
 			'edit-tags.php?taxonomy=' . Locaties::TAXONOMIE . '&amp;post_type=' . Diensten::TYPE,
+			Reservekopiescherm::PAGINA,
 			Instellingen::PAGINA,
 		);
 		$plek     = static function ( array $item ) use ( $volgorde ): int {

@@ -3,7 +3,7 @@
  * Plugin Name:       Kerkagenda
  * Plugin URI:        https://github.com/wilfredsmit/kerkagenda
  * Description:       Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
- * Version:           1.27.0
+ * Version:           1.28.0
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Baptistengemeente de Schutse
@@ -21,7 +21,7 @@ namespace DeSchutse;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '1.27.0';
+const VERSIE = '1.28.0';
 const BESTAND = __FILE__;
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
@@ -33,6 +33,7 @@ foreach ( array(
 	'vakanties'    => array( 'vakantietab', 'vakanties', 'vakantieblokken' ),
 	'activiteiten' => array( 'activiteitentab', 'activiteiten', 'activiteitblokken' ),
 	'agenda'       => array( 'agendatab', 'agenda', 'agendablokken', 'ical', 'cache' ),
+	'reservekopie' => array( 'reservekopie', 'reservekopiescherm' ),
 ) as $bgds_map => $bgds_klassen ) {
 	foreach ( $bgds_klassen as $bgds_klasse ) {
 		require_once __DIR__ . "/$bgds_map/class-$bgds_klasse.php";
@@ -61,6 +62,7 @@ Locaties::start();
 ( new Agendablokken() )->start();
 ( new Ical() )->start();
 Cache::start();
+( new Reservekopiescherm() )->start();
 
 // Na installatie of update één keer de webadressen verversen, oude locaties overnemen en de paginacache legen.
 add_action(

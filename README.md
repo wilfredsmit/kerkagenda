@@ -14,6 +14,7 @@ Gemaakt voor [Baptistengemeente de Schutse](#gemaakt-voor-de-schutse) in Hoogeve
 - **Sprekers en locaties** in een eigen lijst, zodat namen en adressen overal gelijk zijn.
 - **Importeren uit Word**: de diensten van een kwartaal in één keer overnemen uit een rooster.
 - **Agenda-abonnement** (iCal) voor onder meer Apple Agenda, Google Agenda en Outlook.
+- **Export en import**: een reservekopie van alles, met afbeeldingen, ook om te verhuizen naar een andere website. Alleen voor beheerders.
 - **Altijd actueel**: is een dienst voorbij, dan wordt de paginacache van WP-Optimize vanzelf geleegd.
 - **Kleuren** van de kaarten en knoppen zijn zelf in te stellen.
 - **Privacy**: geen openbare formulieren en geen ledengegevens. Een YouTube-video laadt pas na een klik.

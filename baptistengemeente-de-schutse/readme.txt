@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.27.0
+Stable tag: 1.28.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,9 +14,10 @@ Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tone
 * Diensten van een kwartaal in één keer overnemen uit het rooster in Word.
 * Lijst met locaties en adressen, te kiezen bij diensten en activiteiten.
 * Agenda met eenmalige en wekelijkse activiteiten, uitzonderingen en vakanties.
+* Reservekopie van alles, ook om te verhuizen naar een andere website.
 * Agenda-abonnement (iCal) voor onder meer Apple Agenda, Google Agenda en Outlook.
 
-Redacteuren en beheerders kunnen alles invoeren. Auteurs en abonnees hebben geen toegang.
+Redacteuren en beheerders kunnen alles invoeren. Exporteren, importeren en alles verwijderen kan alleen een beheerder. Auteurs en abonnees hebben geen toegang.
 Alle tijden zijn Nederlandse tijd (Europe/Amsterdam), ook als de website anders is ingesteld.
 
 = Blokken =
@@ -75,7 +76,7 @@ Kom je van versie 1.22.0 of ouder, klik daarna op Plugin activeren. Tot dan is d
 
 Die blijven bewaard. Verwijderen wist geen diensten, activiteiten, vakanties, sprekers, locaties of instellingen.
 Ze zijn dan niet zichtbaar, maar komen terug zodra de plug-in weer is geïnstalleerd en geactiveerd.
-Wil je ze echt kwijt, verwijder ze dan eerst in WordPress zelf en leeg de prullenbak.
+Wil je ze echt kwijt, kies dan eerst Kerkagenda > Export en import > Alles verwijderen.
 
 = Een dienst of activiteit geeft "pagina niet gevonden" =
 
@@ -87,6 +88,10 @@ Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan le
 Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.28.0 =
+* Nieuw voor beheerders: Kerkagenda > Export en import. Download alles als reservekopie, met afbeeldingen, en zet die terug op dezelfde of een andere website.
+* Daar kun je ook alles in één keer verwijderen. Dat kan pas na een waarschuwing en het typen van een woord.
 
 = 1.27.0 =
 * Ook bij een activiteit komt de datum in het webadres, en dat loopt mee als je de datum wijzigt. Dit geldt ook voor een gekopieerde activiteit of dienst.
