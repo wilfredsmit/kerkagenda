@@ -5,7 +5,7 @@ require_once '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 require_once __DIR__ . '/hulp.php';
 
-use DeSchutse\{Algemeentab, Dienstentab, Kleuren, Locaties, Medewerking, Reservekopie, Reservekopiescherm, Sprekers};
+use DeSchutse\{Algemeentab, Dienstentab, Kleuren, Lijstafbeelding, Locaties, Medewerking, Reservekopie, Reservekopiescherm, Sprekers};
 
 do_action( 'admin_init' );
 wp_set_current_user( 1 );
@@ -25,7 +25,19 @@ function alles(): array {
 	foreach ( array( 'bgds_locatie', 'bgds_kleuren', 'bgds_livestream_url', 'bgds_dienst_begintijd', 'bgds_dienst_duur', 'bgds_activiteit_duur' ) as $o ) {
 		$opties[ $o ] = get_option( $o, 'leeg' );
 	}
-	return array( 'items' => $items, 'sprekers' => Sprekers::namen(), 'medewerking' => Medewerking::namen(), 'locaties' => Locaties::namen(), 'opties' => $opties );
+	return array( 'items' => $items, 'sprekers' => Sprekers::namen(), 'medewerking' => Medewerking::namen(), 'locaties' => Locaties::namen(), 'beelden' => beelden(), 'opties' => $opties );
+}
+/** Naam => kenmerk van de afbeelding bij een spreker, medewerking of locatie. */
+function beelden(): array {
+	$beelden = array();
+	foreach ( get_terms( array( 'taxonomy' => Lijstafbeelding::lijsten(), 'hide_empty' => false ) ) as $t ) {
+		$nummer = Lijstafbeelding::nummer( $t->term_id );
+		if ( $nummer ) {
+			$beelden[ $t->taxonomy . $t->name ] = sha1_file( get_attached_file( $nummer ) );
+		}
+	}
+	ksort( $beelden );
+	return $beelden;
 }
 $melding = static function ( callable $f ): string {
 	try {
@@ -75,6 +87,11 @@ bewaar( 'bgds_dienst', array( 'datum' => '2027-04-04', 'begintijd' => '10:00' ),
 $a1 = bewaar( 'bgds_activiteit', array( 'herhaling' => 'week', 'datum' => '2027-01-06', 'begintijd' => '19:30', 'eindtijd' => '21:00', 'einddatum' => '2027-06-30', 'locatie' => 'Zaal 2', 'omschrijving' => 'Welkom & tot dan', 'vakantiestop' => '1', 'uitzonderingen' => array( array( 'datum' => '2027-01-13', 'wat' => 'vervalt' ), array( 'datum' => '2027-01-20', 'wat' => 'verplaatst', 'nieuwe_datum' => '2027-01-21', 'nieuwe_begintijd' => '20:00', 'nieuwe_eindtijd' => '22:00' ) ) ), 'Bidstond' );
 set_post_thumbnail( $a1, $foto );
 bewaar( 'bgds_vakantie', array( 'begindatum' => '2027-05-01', 'einddatum' => '2027-05-09' ), 'Meivakantie' );
+$png2  = $png . 'x';
+$foto2 = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'Koor', 'post_status' => 'inherit' ), wp_upload_bits( 'koor.png', null, $png2 )['file'] );
+foreach ( array( 'bgds_spreker' => $foto, 'bgds_locatie' => $foto, 'bgds_medewerking' => $foto2 ) as $lijst => $nummer ) {
+	update_term_meta( get_the_terms( $d1, $lijst )[0]->term_id, Lijstafbeelding::META, $nummer );
+}
 wp_set_current_user( 1 );
 wp_insert_post( array( 'post_type' => 'bgds_dienst', 'post_status' => 'draft', 'post_title' => 'Nog zonder datum' ) );
 $prive = bewaar( 'bgds_activiteit', array( 'datum' => '2027-02-02', 'begintijd' => '09:00' ), 'Privé' );
@@ -90,7 +107,8 @@ $pad = wp_tempnam( 'kopie' );
 Reservekopie::exporteer( $pad );
 list( $inhoud, $namen ) = $json( $pad );
 klopt( 'export: items zonder prullenbak', 8, count( $inhoud['items'] ) );
-klopt( 'export: afbeelding één keer', array( 'afbeeldingen/' . $foto . '-kerk-foto.png', 'kerkagenda.json' ), $namen );
+klopt( 'export: drie afbeeldingen bij de lijsten', 3, count( $voor['beelden'] ) );
+klopt( 'export: elke afbeelding één keer', array( 'afbeeldingen/' . $foto . '-kerk-foto.png', 'afbeeldingen/' . $foto2 . '-koor.png', 'kerkagenda.json' ), $namen );
 klopt( 'export: niets over gebruikers of de website', false, str_contains( wp_json_encode( $inhoud ), 'admin' ) || str_contains( wp_json_encode( $inhoud ), wp_parse_url( home_url(), PHP_URL_HOST ) ) );
 $zonder = wp_tempnam( 'kopie' );
 Reservekopie::exporteer( $zonder, false );
@@ -120,9 +138,10 @@ klopt( 'afbeelding hergebruikt', $foto, get_post_thumbnail_id( $d1 ) );
 // Naar een andere website: afbeelding ontbreekt daar, en het nummer is bezet.
 Reservekopie::wis();
 wp_delete_attachment( $foto, true );
+wp_delete_attachment( $foto2, true );
 wp_insert_post( array( 'import_id' => $d1, 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Bezet' ) );
 $zonder_beeld = Reservekopie::importeer( $zonder, false );
-klopt( 'zonder afbeeldingen: gemeld', array( 8, 1 ), array( $zonder_beeld['toegevoegd'], $zonder_beeld['afbeeldingen'] ) );
+klopt( 'zonder afbeeldingen: gemeld', array( 8, 2 ), array( $zonder_beeld['toegevoegd'], $zonder_beeld['afbeeldingen'] ) );
 klopt( 'zonder instellingen', '', Algemeentab::locatie() );
 Reservekopie::wis();
 klopt( 'met afbeeldingen', array( 'versie' => DeSchutse\VERSIE, 'toegevoegd' => 8, 'bestond' => 0 ) + $leeg, Reservekopie::importeer( $pad, true ) );
@@ -148,7 +167,9 @@ $dienst = get_posts( array( 'post_type' => 'bgds_dienst', 'name' => 'eigen-adres
 wp_delete_post( $dienst, true );
 $plek = get_term_by( 'name', 'Grote Kerk &amp; zaal', Locaties::TAXONOMIE ) ?: get_term_by( 'name', 'Grote Kerk & zaal', Locaties::TAXONOMIE );
 update_term_meta( $plek->term_id, Locaties::ADRES, 'Ander adres 9' );
+delete_term_meta( $plek->term_id, Lijstafbeelding::META );
 $r = Reservekopie::importeer( $pad, true );
+klopt( 'ontbrekende afbeelding bij een locatie aangevuld', true, Lijstafbeelding::nummer( $plek->term_id ) > 0 );
 klopt( 'alleen het ontbrekende', array( 1, 7, array( 'Grote Kerk & zaal' ) ), array( $r['toegevoegd'], $r['bestond'], $r['locaties'] ) );
 klopt( 'bestaand adres blijft', 'Ander adres 9', get_term_meta( $plek->term_id, Locaties::ADRES, true ) );
 
@@ -197,6 +218,7 @@ $r = Reservekopie::importeer(
 				'instellingen' => array( 'bgds_dienst_duur' => 'x', 'bgds_kleuren' => array( 'accent' => 'red;}body{' ), 'bgds_livestream_url' => 'javascript:alert(1)', 'siteurl' => 'https://ander.test', 'users_can_register' => 1 ),
 				'sprekers'     => array( '<script>alert(1)</script>ds. Q', array( 1 ), '' ),
 				'locaties'     => array( 'x', array( 'naam' => array() ), array( 'naam' => 'Plek <b>1</b>', 'adres' => '<script>x</script>Straat' ) ),
+				'lijstbeelden' => array( 'x', array( 'lijst' => 'category', 'naam' => 'Uncategorized', 'afbeelding' => 1 ), array( 'lijst' => 'bgds_locatie', 'naam' => 'x', 'afbeelding' => 'x' ), array( 'lijst' => 'bgds_locatie', 'naam' => 'Plek 1', 'afbeelding' => 1 ), array( 'lijst' => array(), 'naam' => array() ) ),
 				'items'        => array(
 					'tekst',
 					$item( array( 'type' => 'post', 'titel' => 'Bericht' ) ),
@@ -221,6 +243,7 @@ $r = Reservekopie::importeer(
 	true
 );
 klopt( 'alleen geldige items', array( 3, array( 'Foute datum', 'Geen velden' ), 3 ), array( $r['toegevoegd'], $r['mislukt'], $r['afbeeldingen'] ) );
+klopt( 'geen onjuiste afbeelding bij een locatie', false, metadata_exists( 'term', (int) term_exists( 'Plek 1', Locaties::TAXONOMIE )['term_id'], Lijstafbeelding::META ) );
 klopt( 'geen berichten gemaakt', array(), get_posts( array( 'title' => 'Bericht', 'post_status' => 'any' ) ) );
 $scherp = get_posts( array( 'post_type' => 'bgds_dienst', 'title' => 'Scherp', 'post_status' => 'any' ) )[0];
 klopt( 'zonder opmaak', 'Thema', get_post_meta( $scherp->ID, '_bgds_thema', true ) );

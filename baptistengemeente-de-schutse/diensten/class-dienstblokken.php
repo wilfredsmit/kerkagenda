@@ -107,12 +107,12 @@ final class Dienstblokken {
 		$moment = sprintf( __( '%1$s, %2$s uur', 'baptistengemeente-de-schutse' ), Tijd::toon( $dienst['start'], 'l j F Y' ), Tijd::tijden( $dienst['start'], $dienst['einde'] ) );
 		$zij    = '';
 		if ( '' !== $dienst['spreker'] ) {
-			$zij .= Detailpagina::gegeven( __( 'Spreker', 'baptistengemeente-de-schutse' ), esc_html( $dienst['spreker'] ) );
+			$zij .= Detailpagina::gegeven( __( 'Spreker', 'baptistengemeente-de-schutse' ), esc_html( $dienst['spreker'] ) . Lijstafbeelding::html( $post_id, Sprekers::TAXONOMIE ) );
 		}
 		if ( '' !== $dienst['medewerking'] ) {
-			$zij .= Detailpagina::gegeven( __( 'Medewerking', 'baptistengemeente-de-schutse' ), esc_html( $dienst['medewerking'] ) );
+			$zij .= Detailpagina::gegeven( __( 'Medewerking', 'baptistengemeente-de-schutse' ), esc_html( $dienst['medewerking'] ) . Lijstafbeelding::html( $post_id, Medewerking::TAXONOMIE ) );
 		}
-		$zij .= Detailpagina::adres( '' !== $dienst['locatie'] ? $dienst['locatie'] : Algemeentab::locatie() );
+		$zij .= Detailpagina::adres( '' !== $dienst['locatie'] ? $dienst['locatie'] : Algemeentab::locatie(), Lijstafbeelding::html( $post_id, Locaties::TAXONOMIE ) );
 		return Detailpagina::html( $post_id, $moment, $tekst, $zij );
 	}
 

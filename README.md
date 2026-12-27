@@ -11,7 +11,7 @@ Gemaakt voor [Baptistengemeente de Schutse](#gemaakt-voor-de-schutse) in Hoogeve
 - **Diensten** met datum, spreker, medewerking, thema, afbeelding en een link om online te kijken.
 - **Activiteiten**, eenmalig of wekelijks, met uitzonderingen per datum: vervallen of verplaatst.
 - **Vakanties** waarin wekelijkse activiteiten vanzelf niet doorgaan.
-- **Sprekers, medewerking en locaties** in een eigen lijst, zodat namen en adressen overal gelijk zijn.
+- **Sprekers, medewerking en locaties** in een eigen lijst, zodat namen en adressen overal gelijk zijn, met eventueel een afbeelding.
 - **Importeren uit Word**: de diensten van een kwartaal in één keer overnemen uit een rooster.
 - **Agenda-abonnement** (iCal) voor onder meer Apple Agenda, Google Agenda en Outlook.
 - **Export en import**: een reservekopie van alles, met afbeeldingen, ook om te verhuizen naar een andere website. Alleen voor beheerders.

@@ -154,6 +154,21 @@
 	line-height: 1.6;
 }
 
+/* Afbeelding van de spreker, medewerking of locatie; nooit bijgesneden. */
+.bgds-pagina__foto {
+	display: block;
+	margin-block-start: 0.75rem;
+}
+
+.bgds-pagina__foto img {
+	display: block;
+	width: auto;
+	max-width: min(100%, 18rem);
+	height: auto;
+	max-height: 18rem;
+	border-radius: 14px;
+}
+
 .bgds-pagina__moment.is-vervallen {
 	text-decoration: line-through;
 }

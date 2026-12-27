@@ -3,7 +3,7 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Activiteiten, Algemeentab, Diensten, Ical, Locaties, Tijd};
+use DeSchutse\{Activiteiten, Algemeentab, Diensten, Ical, Lijstafbeelding, Locaties, Tijd};
 
 require '/tests/hulp.php';
 $dag    = Tijd::nu()->modify( '+5 days' )->format( 'Y-m-d' );
@@ -61,6 +61,54 @@ bewaar( Activiteiten::TYPE, $basis, 'Kring', 'redacteur', $a );
 klopt( 'leeg veld: adres van de kerk', array( '', true, true ), array( Diensten::gegevens( $d )['locatie'], str_contains( $pagina( $d ), 'Kerkstraat 1' ), str_contains( $pagina( $a ), 'Kerkstraat 1' ) ) );
 klopt( 'niet meer in gebruik: wel te verwijderen', true, current_user_can( 'delete_term', $kerk ) );
 klopt( 'auteur mag niets', array( false, false ), array( user_can( get_user_by( 'login', 'auteur' ), 'delete_term', $kerk ), user_can( get_user_by( 'login', 'auteur' ), 'edit_term', $kerk ) ) );
+
+// Afbeelding bij een spreker, medewerking of locatie.
+$png  = base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' );
+$foto = static function ( string $naam ) use ( $png ): int {
+	return wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => $naam, 'post_status' => 'inherit' ), wp_upload_bits( $naam . '.png', null, $png )['file'] );
+};
+$fotos  = array( 'bgds_spreker' => $foto( 'foto-spreker' ), 'bgds_medewerking' => $foto( 'foto-koor' ), 'bgds_locatie' => $foto( 'foto-zaal' ) );
+$tekst  = wp_insert_attachment( array( 'post_mime_type' => 'text/plain', 'post_title' => 'Tekst', 'post_status' => 'inherit' ), 'tekst.txt' );
+$velden = $basis + array( 'spreker' => 'ds. Foto', 'medewerking' => 'Koor', 'locatie' => 'Fotozaal' );
+$fd     = bewaar( Diensten::TYPE, $velden, 'Met foto' );
+$fa     = bewaar( Activiteiten::TYPE, $velden, 'Met foto' );
+$term   = static fn( string $lijst ): int => get_the_terms( $GLOBALS['fd'], $lijst )[0]->term_id;
+$zet    = static function ( string $lijst, mixed $nummer, ?string $nonce = null ) use ( $term ): int {
+	$_POST = array( Lijstafbeelding::META => $nummer, 'bgds_afbeelding_nonce' => $nonce ?? wp_create_nonce( Lijstafbeelding::META ) );
+	wp_update_term( $term( $lijst ), $lijst, array() );
+	$_POST = array();
+	return Lijstafbeelding::nummer( $term( $lijst ) );
+};
+klopt( 'zonder afbeelding geen lege plek', false, str_contains( $pagina( $fd ) . $pagina( $fa ), 'bgds-pagina__foto' ) );
+$geleegd = 0;
+add_action( 'bgds_paginacache_legen', static function () use ( &$geleegd ) { ++$geleegd; } );
+foreach ( $fotos as $lijst => $nummer ) {
+	klopt( "$lijst: afbeelding bewaard", $nummer, $zet( $lijst, (string) $nummer ) );
+}
+klopt( 'paginacache geleegd na elke wijziging', 3, $geleegd );
+foreach ( array( (string) $tekst, '999999', '1 x', array( '1' ) ) as $onjuist ) {
+	klopt( 'geen afbeelding: niets veranderd', $fotos['bgds_spreker'], $zet( 'bgds_spreker', $onjuist ) );
+}
+klopt( 'afbeelding: zonder geldige nonce geen wijziging', $fotos['bgds_spreker'], $zet( 'bgds_spreker', '', 'fout' ) );
+wp_set_current_user( get_user_by( 'login', 'auteur' )->ID );
+klopt( 'afbeelding: auteur mag niets wijzigen', $fotos['bgds_spreker'], $zet( 'bgds_spreker', '' ) );
+wp_set_current_user( get_user_by( 'login', 'redacteur' )->ID );
+klopt( 'dienst: drie afbeeldingen, elk bij het eigen kopje', 1, preg_match( '#<dt>Spreker</dt><dd>ds\. Foto<span class="bgds-pagina__foto"><img[^>]+foto-spreker\.png.*<dt>Medewerking</dt><dd>Koor<span[^>]+><img[^>]+foto-koor\.png.*<dt>Locatie</dt><dd>Fotozaal<span[^>]+><img[^>]+foto-zaal\.png#s', $pagina( $fd ) ) );
+klopt( 'activiteit zonder adres', 1, preg_match( '#<dt>Locatie</dt><dd>Fotozaal<span[^>]+><img[^>]+foto-zaal\.png#', $pagina( $fa ) ) );
+update_term_meta( $term( 'bgds_locatie' ), Locaties::ADRES, 'Plein 3' );
+klopt( 'met adres: afbeelding boven de knoppen', array( 1, 1 ), array_map( static fn( int $id ): int => preg_match( '#Plein 3<span class="bgds-pagina__foto"><img[^>]+foto-zaal\.png[^>]*></span><span class="bgds-pagina__knoppen">#', $pagina( $id ) ), array( $fd, $fa ) ) );
+wp_update_post( array( 'ID' => $fd, 'post_password' => 'geheim' ) );
+klopt( 'met wachtwoord geen afbeelding', false, str_contains( $pagina( $fd ), 'bgds-pagina__foto' ) );
+wp_update_post( array( 'ID' => $fd, 'post_password' => '' ) );
+ob_start();
+Lijstafbeelding::veld_bewerken( get_term( $term( 'bgds_spreker' ) ) );
+klopt( 'veld toont de keuze', true, str_contains( ob_get_clean(), 'name="bgds_afbeelding" value="' . $fotos['bgds_spreker'] . '"><img' ) );
+klopt( 'kolom in de lijst', array( true, '&mdash;' ), array( str_contains( Lijstafbeelding::kolom( '', Lijstafbeelding::META, $term( 'bgds_spreker' ) ), 'foto-spreker' ), Lijstafbeelding::kolom( '', Lijstafbeelding::META, $kerk ) ) );
+wp_delete_attachment( $fotos['bgds_medewerking'], true );
+klopt( 'verwijderd uit de mediabibliotheek: alleen de naam', true, str_contains( $pagina( $fd ), '<dd>Koor</dd>' ) );
+klopt( 'afbeelding weghalen', 0, $zet( 'bgds_spreker', '' ) );
+wp_delete_post( $fd, true );
+wp_delete_post( $fa, true );
 
 // Overnemen van losse teksten uit eerdere versies.
 $oud = static function ( string $type, string $tekst, string $status = 'publish' ) use ( $basis ): int {

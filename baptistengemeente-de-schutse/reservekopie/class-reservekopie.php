@@ -86,8 +86,22 @@ final class Reservekopie {
 		foreach ( self::typen() as $type ) {
 			array_push( $items, ...$type->exporteer() );
 		}
+		$lijstbeelden = array();
+		foreach ( Lijstafbeelding::lijsten() as $lijst ) {
+			$termen = get_terms( array( 'taxonomy' => $lijst, 'hide_empty' => false, 'meta_key' => Lijstafbeelding::META ) ); // phpcs:ignore WordPress.DB.SlowDBQuery -- alleen bij exporteren.
+			foreach ( is_array( $termen ) ? $termen : array() as $term ) {
+				$nummer = Lijstafbeelding::nummer( $term->term_id );
+				if ( $nummer ) {
+					$lijstbeelden[] = array(
+						'lijst'      => $lijst,
+						'naam'       => self::gewoon( $term->name ),
+						'afbeelding' => $nummer,
+					);
+				}
+			}
+		}
 		$beelden = array();
-		foreach ( array_unique( array_filter( array_column( $items, 'afbeelding' ) ) ) as $nummer ) {
+		foreach ( array_unique( array_filter( array_column( array_merge( $items, $lijstbeelden ), 'afbeelding' ) ) ) as $nummer ) {
 			$bestand = (string) get_attached_file( $nummer );
 			if ( ! wp_attachment_is_image( $nummer ) || ! is_file( $bestand ) || ! is_readable( $bestand ) ) {
 				$beelden[ $nummer ] = array( 'kenmerk' => '' ); // Bij terugzetten gemeld als ontbrekend.
@@ -130,6 +144,7 @@ final class Reservekopie {
 					),
 					is_array( $locaties ) ? $locaties : array()
 				),
+				'lijstbeelden' => $lijstbeelden,
 				'items'        => $items,
 				'afbeeldingen' => (object) $beelden,
 			),
@@ -178,6 +193,19 @@ final class Reservekopie {
 			$typen   = self::typen();
 			$bekend  = array();
 			$beelden = array();
+			// Zet elke afbeelding één keer over, en telt wat ontbreekt.
+			$haal = static function ( mixed $nummer ) use ( $zip, $gegevens, &$beelden, &$resultaat ): int {
+				if ( ! is_int( $nummer ) || $nummer < 1 ) {
+					return 0;
+				}
+				if ( ! isset( $beelden[ $nummer ] ) ) {
+					$beeld              = $gegevens['afbeeldingen'][ $nummer ] ?? null;
+					$beelden[ $nummer ] = is_array( $beeld ) ? self::zet_afbeelding( $zip, $beeld ) : 0;
+					$resultaat['afbeeldingen'] += $beelden[ $nummer ] ? 0 : 1;
+				}
+				return $beelden[ $nummer ];
+			};
+			self::zet_lijstbeelden( $gegevens['lijstbeelden'] ?? null, $haal );
 			foreach ( $typen as $type ) {
 				foreach ( $type->exporteer() as $item ) {
 					$bekend += array_fill_keys( self::sleutels( $item ), true );
@@ -192,13 +220,7 @@ final class Reservekopie {
 					++$resultaat['bestond'];
 					continue;
 				}
-				$nummer = is_int( $item['afbeelding'] ?? null ) ? $item['afbeelding'] : 0;
-				if ( $nummer && ! isset( $beelden[ $nummer ] ) ) {
-					$beeld              = $gegevens['afbeeldingen'][ $nummer ] ?? null;
-					$beelden[ $nummer ] = is_array( $beeld ) ? self::zet_afbeelding( $zip, $beeld ) : 0;
-					$resultaat['afbeeldingen'] += $beelden[ $nummer ] ? 0 : 1;
-				}
-				if ( $typen[ $item['type'] ]->herstel( $item, $nummer ? $beelden[ $nummer ] : 0 ) ) {
+				if ( $typen[ $item['type'] ]->herstel( $item, $haal( $item['afbeelding'] ?? 0 ) ) ) {
 					++$resultaat['toegevoegd'];
 				} else {
 					$resultaat['mislukt'][] = sanitize_text_field( is_string( $item['titel'] ?? null ) ? $item['titel'] : '' ) ?: '?';
@@ -316,6 +338,27 @@ final class Reservekopie {
 			}
 		}
 		return $anders;
+	}
+
+	/**
+	 * Zet afbeeldingen bij sprekers, medewerking en locaties die er hier nog geen hebben.
+	 *
+	 * @param callable(mixed):int $haal Geeft het nummer in deze mediabibliotheek, of 0.
+	 */
+	private static function zet_lijstbeelden( mixed $lijstbeelden, callable $haal ): void {
+		foreach ( is_array( $lijstbeelden ) ? $lijstbeelden : array() as $beeld ) {
+			if ( ! is_array( $beeld ) || ! in_array( $beeld['lijst'] ?? null, Lijstafbeelding::lijsten(), true ) || ! is_string( $beeld['naam'] ?? null ) || '' === $beeld['naam'] ) {
+				continue;
+			}
+			$term = term_exists( wp_slash( $beeld['naam'] ), $beeld['lijst'] );
+			if ( ! is_array( $term ) || Lijstafbeelding::nummer( (int) $term['term_id'] ) ) {
+				continue;
+			}
+			$nummer = $haal( $beeld['afbeelding'] ?? 0 );
+			if ( $nummer ) {
+				update_term_meta( (int) $term['term_id'], Lijstafbeelding::META, $nummer );
+			}
+		}
 	}
 
 	/**

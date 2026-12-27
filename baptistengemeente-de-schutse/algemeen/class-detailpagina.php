@@ -76,15 +76,15 @@ final class Detailpagina {
 		return (string) preg_replace( '/\s*\R\s*/u', ', ', trim( $adres ) );
 	}
 
-	/** Adres met knoppen voor kaart en route; niets als het leeg is. */
-	public static function adres( string $adres ): string {
+	/** Adres met knoppen voor kaart en route; niets als het leeg is. De afbeelding is al HTML. */
+	public static function adres( string $adres, string $beeld = '' ): string {
 		if ( '' === $adres ) {
 			return '';
 		}
 		$zoek = rawurlencode( self::regel( $adres ) );
 		return self::gegeven(
 			__( 'Locatie', 'baptistengemeente-de-schutse' ),
-			nl2br( esc_html( $adres ) ) . '<span class="bgds-pagina__knoppen">'
+			nl2br( esc_html( $adres ) ) . $beeld . '<span class="bgds-pagina__knoppen">'
 				. self::knop( 'https://www.google.com/maps/search/?api=1&query=' . $zoek, __( 'Toon kaart', 'baptistengemeente-de-schutse' ) )
 				. self::knop( 'https://www.google.com/maps/dir/?api=1&destination=' . $zoek, __( 'Route', 'baptistengemeente-de-schutse' ) ) . '</span>'
 		);
