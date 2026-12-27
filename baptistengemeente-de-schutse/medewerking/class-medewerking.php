@@ -12,6 +12,35 @@ final class Medewerking {
 
 	public static function start(): void {
 		add_action( 'init', array( self::class, 'registreer' ), 9 );
+		add_filter( 'wp_update_term_data', array( self::class, 'slug' ), 10, 3 );
+		add_action( self::TAXONOMIE . '_add_form_fields', array( self::class, 'verberg_slug' ), 10, 0 );
+		add_action( self::TAXONOMIE . '_edit_form_fields', array( self::class, 'verberg_slug' ), 10, 0 );
+	}
+
+	/**
+	 * Laat de slug meelopen met de naam. Bij een nieuwe naam doet WordPress dat zelf, bij wijzigen niet.
+	 *
+	 * @param array<string,mixed> $data
+	 * @return array<string,mixed>
+	 */
+	public static function slug( array $data, int $term_id, string $taxonomie ): array {
+		$slug = self::TAXONOMIE === $taxonomie ? sanitize_title( $data['name'] ) : '';
+		if ( '' === $slug ) {
+			return $data;
+		}
+		$zelfde = get_term_by( 'slug', $slug, self::TAXONOMIE );
+		if ( $zelfde && $zelfde->term_id !== $term_id ) {
+			// Bezet: een nummer erachter. Heeft deze naam dat al, dan blijft het zo.
+			$term = get_term( $term_id, self::TAXONOMIE );
+			$slug = preg_match( '/^' . preg_quote( $slug, '/' ) . '-\d+$/D', $term->slug ) ? $term->slug : wp_unique_term_slug( $slug, $term );
+		}
+		$data['slug'] = $slug;
+		return $data;
+	}
+
+	/** De slug gaat vanzelf; het veld is dan alleen verwarrend. Geldt ook voor Snel bewerken in de lijst. */
+	public static function verberg_slug(): void {
+		echo '<style>.term-slug-wrap,.inline-edit-row label:has(input[name="slug"]){display:none}</style>';
 	}
 
 	public static function registreer(): void {
