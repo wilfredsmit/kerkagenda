@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * De pagina Kerkagenda > Diensten importeren: rooster kiezen, controleren en dan pas diensten maken.
+ * De pagina Kerkagenda > Rooster importeren: rooster kiezen, controleren en dan pas diensten maken.
  *
  * Het bestand zelf wordt nergens bewaard; PHP gooit de upload na het verzoek weg.
  */
@@ -32,8 +32,8 @@ final class Dienstimport {
 	public function menu(): void {
 		$scherm = add_submenu_page(
 			Beheermenu::OUDER,
-			__( 'Diensten importeren', 'baptistengemeente-de-schutse' ),
-			__( 'Diensten importeren', 'baptistengemeente-de-schutse' ),
+			__( 'Rooster importeren', 'baptistengemeente-de-schutse' ),
+			__( 'Rooster importeren', 'baptistengemeente-de-schutse' ),
 			self::RECHT,
 			self::PAGINA,
 			array( $this, 'pagina' )
@@ -191,7 +191,7 @@ final class Dienstimport {
 		if ( ! current_user_can( self::RECHT ) ) {
 			return;
 		}
-		echo '<div class="wrap"><h1>' . esc_html__( 'Diensten importeren', 'baptistengemeente-de-schutse' ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Rooster importeren', 'baptistengemeente-de-schutse' ) . '</h1>';
 		$this->resultaat();
 		self::melding( 'error', __( 'Er is nog niets geïmporteerd:', 'baptistengemeente-de-schutse' ), $this->fouten );
 		self::melding( 'warning', __( 'Let op bij dit rooster:', 'baptistengemeente-de-schutse' ), $this->meldingen );

@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Tabblad Activiteiten: standaardduur, kleuren en de codes voor activiteiten.
+ * Tabblad Activiteiten: standaardduur en kleuren.
  */
 final class Activiteitentab extends Instellingentab {
 
@@ -53,17 +53,5 @@ final class Activiteitentab extends Instellingentab {
 
 	public function kleurvoorbeeld(): string {
 		return ( new Agendablokken() )->voorbeeld( true );
-	}
-
-	public function codes(): array {
-		return array( 'bgds_activiteiten' => array( 'bgds/activiteitenlijst', array( 'aantal' => 10 ) ) );
-	}
-
-	public function uitleg(): array {
-		return array(
-			'[bgds_activiteiten]'            => __( 'De komende 10 activiteiten op volgorde van datum. Een wekelijkse activiteit staat er elke week in.', 'baptistengemeente-de-schutse' ),
-			'[bgds_activiteiten aantal="5"]' => __( 'De komende 5 activiteiten', 'baptistengemeente-de-schutse' ),
-			'[bgds_details id="123"]'        => __( 'Alle gegevens van één activiteit. De juiste code staat bij het bewerken van de activiteit in het vak Publiceren.', 'baptistengemeente-de-schutse' ),
-		);
 	}
 }

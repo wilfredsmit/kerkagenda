@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * De pagina Kerkagenda > Export en import, alleen voor beheerders. Het echte werk zit in Reservekopie.
+ * De pagina Kerkagenda > Reservekopie, alleen voor beheerders. Het echte werk zit in Reservekopie.
  */
 final class Reservekopiescherm {
 
@@ -21,8 +21,8 @@ final class Reservekopiescherm {
 	public function menu(): void {
 		$scherm = add_submenu_page(
 			Beheermenu::OUDER,
-			__( 'Export en import', 'baptistengemeente-de-schutse' ),
-			__( 'Export en import', 'baptistengemeente-de-schutse' ),
+			__( 'Reservekopie', 'baptistengemeente-de-schutse' ),
+			__( 'Reservekopie', 'baptistengemeente-de-schutse' ),
 			self::RECHT,
 			self::PAGINA,
 			array( $this, 'pagina' )
@@ -137,7 +137,7 @@ final class Reservekopiescherm {
 		if ( ! current_user_can( self::RECHT ) ) {
 			return;
 		}
-		echo '<div class="wrap"><h1>' . esc_html__( 'Export en import', 'baptistengemeente-de-schutse' ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Reservekopie', 'baptistengemeente-de-schutse' ) . '</h1>';
 		if ( '' !== $this->fout ) {
 			echo '<div class="notice notice-error"><p>' . esc_html( $this->fout ) . '</p></div>';
 		}

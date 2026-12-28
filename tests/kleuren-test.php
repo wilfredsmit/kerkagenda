@@ -54,15 +54,15 @@ klopt( 'geen vaste kleuren buiten de variabelen', 0, preg_match( '/#[0-9a-f]{3,8
 
 ob_start();
 wp_set_current_user( get_user_by( 'login', 'redacteur' )->ID );
-foreach ( array( 'agenda', 'algemeen', 'diensten', 'activiteiten' ) as $_GET['tab'] ) {
+foreach ( array( 'codes', 'algemeen', 'diensten', 'activiteiten' ) as $_GET['tab'] ) {
 	Instellingen::pagina();
 }
 $html = ob_get_clean();
 klopt( 'redacteur ziet 19 kleurvelden en 10 schuiven', array( 19, 10 ), array( substr_count( $html, 'class="bgds-kleur"' ), substr_count( $html, 'type="range"' ) ) );
-$_GET['tab'] = 'agenda';
+$_GET['tab'] = 'codes';
 ob_start();
 Instellingen::pagina();
-klopt( 'tabblad Agenda heeft geen kleuren meer', array( false, false, true ), array( str_contains( $h = ob_get_clean(), 'bgds-kleur' ), str_contains( $h, '<form' ), str_contains( $h, '[bgds_agenda]' ) ) );
+klopt( 'tabblad Codes heeft geen kleuren', array( false, false, true ), array( str_contains( $h = ob_get_clean(), 'bgds-kleur' ), str_contains( $h, '<form' ), str_contains( $h, '[bgds_agenda]' ) ) );
 
 // Overnemen: activiteiten krijgen één keer de kleuren die ze al hadden.
 $splits = array( 'accent' => '#1e73be', 'vlak-transparant' => 90, 'kop' => '#112233', 'knop' => '#445566', 'vervallen-vlak' => '#eeeeee' );

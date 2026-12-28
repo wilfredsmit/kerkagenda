@@ -111,7 +111,7 @@ final class Vakanties extends Inhoudstype {
 			)
 		);
 		$periodes = array();
-		foreach ( $ids as $id ) {
+		foreach ( self::laad( $ids ) as $id ) {
 			$van = (string) get_post_meta( $id, self::META['begindatum'], true );
 			$tot = (string) get_post_meta( $id, self::META['einddatum'], true );
 			if ( Tijd::is_datum( $van ) && Tijd::is_datum( $tot ) ) {
@@ -149,7 +149,7 @@ final class Vakanties extends Inhoudstype {
 			)
 		);
 		$vakanties = array();
-		foreach ( $ids as $id ) {
+		foreach ( self::laad( $ids ) as $id ) {
 			$van = Tijd::lees( get_post_meta( $id, self::META['begindatum'], true ) . ' 00:00' );
 			$tot = Tijd::lees( get_post_meta( $id, self::META['einddatum'], true ) . ' 00:00' );
 			if ( $van && $tot ) {

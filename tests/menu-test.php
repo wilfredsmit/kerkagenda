@@ -10,11 +10,12 @@ require ABSPATH . 'wp-admin/menu.php';
 $slug = 'edit.php?post_type=bgds_dienst';
 $onze = static fn( array $menu ): array => array_values( array_map( static fn( array $m ): string => $m[0], array_filter( $menu, static fn( array $m ): bool => str_contains( $m[2], 'bgds_' ) ) ) );
 klopt( 'één hoofdmenu', array( 'Kerkagenda' ), $onze( $menu ) );
-klopt( 'onderdelen op volgorde', array( 'Diensten', 'Nieuwe dienst', 'Diensten importeren', 'Activiteiten', 'Nieuwe activiteit', 'Vakanties', 'Sprekers', 'Medewerking', 'Locaties', 'Instellingen' ), array_column( $submenu[ $slug ], 0 ) );
+klopt( 'onderdelen op volgorde', array( 'Diensten', 'Nieuwe dienst', 'Rooster importeren', 'Activiteiten', 'Vakanties', 'Sprekers', 'Medewerking', 'Locaties', 'Instellingen' ), array_column( $submenu[ $slug ], 0 ) );
 klopt( 'geen los menu voor activiteiten', false, isset( $submenu['edit.php?post_type=bgds_activiteit'] ) );
 klopt( 'scherm van de instellingen', DeSchutse\Instellingen::scherm(), get_plugin_page_hookname( 'bgds_instellingen', $slug ) );
 
-klopt( 'export en import niet voor redacteuren', false, current_user_can( DeSchutse\Reservekopiescherm::RECHT ) );
+klopt( 'nieuwe activiteit en vakantie: de lijst is actief', array( 'edit.php?post_type=bgds_activiteit', 'edit.php?post_type=bgds_vakantie', 'post-new.php?post_type=bgds_dienst', null ), array_map( static fn( ?string $b ): ?string => apply_filters( 'submenu_file', $b, '' ), array( 'post-new.php?post_type=bgds_activiteit', 'post-new.php?post_type=bgds_vakantie', 'post-new.php?post_type=bgds_dienst', null ) ) );
+klopt( 'reservekopie niet voor redacteuren', false, current_user_can( DeSchutse\Reservekopiescherm::RECHT ) );
 $auteur = get_user_by( 'login', 'auteur' );
 klopt( 'auteur mag geen enkel onderdeel openen', array(), array_values( array_filter( $submenu[ $slug ], static fn( array $m ): bool => user_can( $auteur, $m[1] ) ) ) );
 klaar();

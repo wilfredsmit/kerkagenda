@@ -12,6 +12,9 @@ final class Activiteiten extends Inhoudstype {
 
 	protected const DATUM_IN_ADRES = true;
 
+	/** Uitzonderingen en de laatste keer horen bij de oude data. */
+	protected const NIET_DUPLICEREN = array( '_bgds_datum', '_bgds_einddatum', '_bgds_uitzonderingen' );
+
 	private const META = array(
 		'herhaling'      => '_bgds_herhaling',
 		'datum'          => '_bgds_datum',
@@ -317,7 +320,7 @@ final class Activiteiten extends Inhoudstype {
 		$vakanties = Vakanties::periodes();
 		return array_values(
 			array_filter(
-				$this->beheerde_ids(),
+				self::laad( $this->beheerde_ids() ),
 				static function ( int $id ) use ( $nu, $ooit, $vakanties ): bool {
 					$activiteit = self::gegevens( $id );
 					return $activiteit
@@ -392,8 +395,6 @@ final class Activiteiten extends Inhoudstype {
 				'fields'         => 'ids',
 			) + ( null === $alleen ? array() : array( 'include' => array( $alleen ) ) )
 		);
-		update_meta_cache( 'post', $ids );
-		update_object_term_cache( $ids, self::TYPE );
-		return array_values( array_filter( array_map( array( self::class, 'gegevens' ), $ids ) ) );
+		return array_values( array_filter( array_map( array( self::class, 'gegevens' ), self::laad( $ids ) ) ) );
 	}
 }

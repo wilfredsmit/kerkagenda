@@ -25,7 +25,7 @@ $alles = static fn(): array => array( Algemeentab::locatie(), Dienstentab::lives
 
 // Elk formulier bevat precies de opties van zijn eigen groep.
 $opties = array();
-foreach ( array( 'algemeen', 'agenda', 'diensten', 'activiteiten', 'vakanties' ) as $tab ) {
+foreach ( array( 'algemeen', 'diensten', 'activiteiten', 'codes' ) as $tab ) {
 	$html  = $toon( $tab );
 	$groep = apply_filters( 'allowed_options', array() )[ "bgds_instellingen_$tab" ] ?? array();
 	klopt( "tab $tab: naam, versie en GitHub", 1, substr_count( $html, '<strong>Kerkagenda</strong> versie ' . DeSchutse\VERSIE . ' &middot; <a href="https://github.com/wilfredsmit/kerkagenda" target="_blank" rel="noopener">github.com/wilfredsmit/kerkagenda</a>' ) );
@@ -35,8 +35,18 @@ foreach ( array( 'algemeen', 'agenda', 'diensten', 'activiteiten', 'vakanties' )
 	$opties = array_merge( $opties, $groep );
 }
 klopt( 'alleen de kleuren staan op drie tabbladen', array( 'bgds_kleuren', 'bgds_kleuren' ), array_values( array_diff_assoc( $opties, array_unique( $opties ) ) ) );
-klopt( 'zonder iets in te stellen geen formulier', array( false, true ), array( str_contains( $toon( 'vakanties' ), '<form' ), str_contains( $toon( 'vakanties' ), '[bgds_vakanties]' ) ) );
-foreach ( array( '', 'x', '"><script>', array( 'x' ) ) as $vreemd ) {
+$html = $toon( 'codes' );
+klopt( 'codes: geen formulier', false, str_contains( $html, '<form' ) );
+preg_match_all( '/<code>\[(bgds_[a-z_]+)/', $html, $namen );
+$echt = array_values( array_filter( array_keys( $shortcode_tags ), static fn( string $c ): bool => str_starts_with( $c, 'bgds_' ) ) );
+$uitgelegd = array_values( array_unique( $namen[1] ) );
+sort( $echt );
+sort( $uitgelegd );
+klopt( 'elke code heeft uitleg en bestaat', array( 8, $echt ), array( count( $echt ), $uitgelegd ) );
+foreach ( array( 'algemeen', 'diensten', 'activiteiten' ) as $tab ) {
+	klopt( "geen codes op tab $tab", false, str_contains( $toon( $tab ), '[bgds_' ) );
+}
+foreach ( array( '', 'x', 'agenda', 'vakanties', '"><script>', array( 'x' ) ) as $vreemd ) {
 	klopt( 'onbekend tabblad geeft Algemeen', array( true, false ), array( str_contains( $h = $toon( $vreemd ), 'tab=algemeen" aria-current' ), str_contains( $h, '"><script>' ) ) );
 }
 

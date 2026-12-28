@@ -1,4 +1,4 @@
-/* Afbeelding uit de mediabibliotheek kiezen op het controlescherm van Diensten importeren. */
+/* Afbeelding uit de mediabibliotheek kiezen op het controlescherm van Rooster importeren. */
 ( function () {
 	const { __ } = wp.i18n;
 	const domein = 'baptistengemeente-de-schutse';

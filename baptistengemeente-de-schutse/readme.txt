@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.35.1
+Stable tag: 1.36.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,7 +77,7 @@ Kom je van versie 1.22.0 of ouder, klik daarna op Plugin activeren. Tot dan is d
 
 Die blijven bewaard. Verwijderen wist geen diensten, activiteiten, vakanties, sprekers, medewerking, locaties of instellingen.
 Ze zijn dan niet zichtbaar, maar komen terug zodra de plug-in weer is geïnstalleerd en geactiveerd.
-Wil je ze echt kwijt, kies dan eerst Kerkagenda > Export en import > Alles verwijderen.
+Wil je ze echt kwijt, kies dan eerst Kerkagenda > Reservekopie > Alles verwijderen.
 
 = Een dienst of activiteit geeft "pagina niet gevonden" =
 
@@ -90,6 +90,21 @@ Dat werkt met WP-Optimize, WP Super Cache, W3 Total Cache, WP Fastest Cache, Lit
 Een andere cacheplug-in, of een cache van de hosting zonder een van deze plug-ins, wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.36.0 =
+* Alle codes staan bij elkaar op een nieuw tabblad Codes bij Kerkagenda > Instellingen. De tabbladen Agenda en Vakanties zijn vervallen; daar was niets in te stellen.
+* Nieuw: Dupliceren bij diensten en activiteiten, in de lijst en bij het bewerken. De kopie is een concept zonder datum.
+* Het formulier van een dienst is verdeeld in Wanneer, Wie, Inhoud, Waar en Online.
+* "Diensten importeren" heet nu "Rooster importeren", en "Export en import" heet "Reservekopie".
+* "Nieuwe activiteit" staat niet meer in het menu; de knop staat boven de lijst met activiteiten.
+* "Slug" en "Beschrijving" zijn weg bij sprekers en medewerking. Ze deden niets.
+* Verander je de naam van een spreker of locatie, dan kun je de oude naam daarna weer als nieuwe naam gebruiken. Voorheen koos WordPress dan de gewijzigde naam.
+
+= 1.35.2 =
+* Een spreker of medewerking die nog bij een dienst staat, kun je niet meer verwijderen, net als een locatie. Voorheen verdween de naam ongemerkt bij alle diensten.
+* Na het verwijderen van een naam uit een lijst wordt de paginacache geleegd.
+* "Snel bewerken" en het filter "Alle datums" zijn weg bij diensten, activiteiten en vakanties. Die gingen over de publicatiedatum, waardoor een dienst van de website kon verdwijnen.
+* De agenda, lijsten en het agenda-abonnement hebben veel minder databasevragen nodig.
 
 = 1.35.1 =
 * Op de pagina van een dienst staat de knop "Bekijk de dienst online" nu rechts bovenaan, boven de spreker, met het icoontje van "Live online". Op een telefoon staat de knop onder de tekst.

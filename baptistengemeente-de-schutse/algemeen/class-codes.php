@@ -4,22 +4,42 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Verwerkt de shortcodes; welke er zijn, staat in het tabblad van elk onderdeel. Het zijn dezelfde onderdelen als de blokken, voor plekken waar je alleen tekst kunt invoeren.
+ * Verwerkt de shortcodes; de uitleg voor redacteuren staat in Codestab. Het zijn dezelfde onderdelen als de blokken, voor plekken waar je alleen tekst kunt invoeren.
  */
 final class Codes {
 
+	/** Code => blok, met de instellingen die in de code mogen staan en hun standaard. */
+	private const CODES = array(
+		'bgds_agenda'               => array( 'bgds/agenda', array() ),
+		'bgds_overzicht'            => array( 'bgds/overzicht', array( 'aantal' => 10 ) ),
+		'bgds_abonneren'            => array(
+			'bgds/abonneren',
+			array(
+				'feed'       => 'alles',
+				'uitlijning' => 'links',
+			),
+		),
+		'bgds_diensten'             => array(
+			'bgds/dienstenlijst',
+			array(
+				'periode'  => 'komend',
+				'aantal'   => 10,
+				'spreker'  => '',
+				'weergave' => 'lijst',
+			),
+		),
+		'bgds_eerstvolgende_dienst' => array( 'bgds/eerstvolgende-dienst', array( 'weergave' => 'tekst' ) ),
+		'bgds_activiteiten'         => array( 'bgds/activiteitenlijst', array( 'aantal' => 10 ) ),
+		'bgds_vakanties'            => array( 'bgds/vakanties', array( 'aantal' => 10 ) ),
+	);
+
 	public static function start(): void {
-		foreach ( self::codes() as $code => $blok ) {
+		foreach ( array_keys( self::CODES ) as $code ) {
 			add_shortcode( $code, array( self::class, 'toon' ) );
 		}
 		// Voor diensten én activiteiten, en daarom hier.
 		add_shortcode( 'bgds_details', array( self::class, 'details' ) );
 		add_action( 'post_submitbox_misc_actions', array( self::class, 'code_bij_item' ) );
-	}
-
-	/** De codes van alle onderdelen, zie Instellingentab::codes(). @return array<string,array{0:string,1:array<string,mixed>}> */
-	private static function codes(): array {
-		return array_merge( ...array_values( array_map( static fn( Instellingentab $tab ): array => $tab->codes(), Instellingen::tabs() ) ) );
 	}
 
 	/**
@@ -28,7 +48,7 @@ final class Codes {
 	 * @param array<string,string>|string $instellingen
 	 */
 	public static function toon( array|string $instellingen, ?string $inhoud, string $code ): string {
-		list( $blok, $standaard ) = self::codes()[ $code ];
+		list( $blok, $standaard ) = self::CODES[ $code ];
 		$attributen               = shortcode_atts( $standaard, (array) $instellingen );
 		if ( isset( $attributen['aantal'] ) ) {
 			$attributen['aantal'] = (int) $attributen['aantal'];
@@ -106,18 +126,5 @@ final class Codes {
 		if ( 'auto-draft' !== $post->post_status && in_array( $post->post_type, array( Diensten::TYPE, Activiteiten::TYPE ), true ) ) {
 			echo '<div class="misc-pub-section">' . esc_html__( 'Code voor op een pagina:', 'baptistengemeente-de-schutse' ) . '<br><code style="user-select:all">[bgds_details id="' . (int) $post->ID . '"]</code></div>';
 		}
-	}
-
-	/** Uitleg onderaan een tabblad van de instellingen. */
-	public static function uitleg( Instellingentab $tab ): void {
-		$codes = $tab->uitleg();
-		if ( ! $codes ) {
-			return;
-		}
-		echo '<h2>' . esc_html__( 'Op een pagina zetten', 'baptistengemeente-de-schutse' ) . '</h2><p>' . esc_html__( 'Gebruik in de editor bij voorkeur de blokken met dezelfde naam. Of plak een van deze codes op een pagina, in een bericht of in een widget.', 'baptistengemeente-de-schutse' ) . '</p><table class="widefat striped" style="max-width:60rem"><tbody>';
-		foreach ( $codes as $code => $tekst ) {
-			echo '<tr><td><code>' . esc_html( $code ) . '</code></td><td>' . esc_html( $tekst ) . '</td></tr>';
-		}
-		echo '</tbody></table>';
 	}
 }

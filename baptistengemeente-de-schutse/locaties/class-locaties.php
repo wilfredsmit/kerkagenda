@@ -26,7 +26,6 @@ final class Locaties {
 		add_action( 'edited_' . self::TAXONOMIE, array( self::class, 'opslaan' ) );
 		add_filter( 'manage_edit-' . self::TAXONOMIE . '_columns', array( self::class, 'kolommen' ) );
 		add_filter( 'manage_' . self::TAXONOMIE . '_custom_column', array( self::class, 'kolom' ), 10, 3 );
-		add_filter( 'map_meta_cap', array( self::class, 'bescherm' ), 10, 4 );
 	}
 
 	public static function registreer(): void {
@@ -159,9 +158,7 @@ final class Locaties {
 
 	private static function veld( string $adres ): void {
 		wp_nonce_field( self::ADRES, self::NONCE, false );
-		// "Slug" en "Beschrijving" van WordPress doen hier niets.
-		echo '<style>.term-slug-wrap,.term-description-wrap{display:none}</style>'
-			. '<textarea id="bgds-adres" name="' . esc_attr( self::ADRES ) . '" rows="3" aria-describedby="bgds-adres-uitleg">' . esc_textarea( $adres ) . '</textarea>'
+		echo '<textarea id="bgds-adres" name="' . esc_attr( self::ADRES ) . '" rows="3" aria-describedby="bgds-adres-uitleg">' . esc_textarea( $adres ) . '</textarea>'
 			. '<p class="description" id="bgds-adres-uitleg">' . esc_html__( 'Straat en plaats onder elkaar. Hiermee staan er knoppen voor kaart en route op de website. Laat leeg bij een zaal in de eigen kerk.', 'baptistengemeente-de-schutse' ) . '</p>';
 	}
 
@@ -196,7 +193,7 @@ final class Locaties {
 			return '' === $adres ? '&mdash;' : nl2br( esc_html( $adres ) );
 		}
 		if ( 'bgds_gebruikt' === $kolom ) {
-			$typen      = array_count_values( array_map( 'get_post_type', self::gebruikt_bij( $term_id ) ) );
+			$typen      = array_count_values( array_map( 'get_post_type', Lijstbeheer::gebruikt_bij( $term_id, self::TAXONOMIE ) ) );
 			$diensten   = $typen[ Diensten::TYPE ] ?? 0;
 			$activiteit = $typen[ Activiteiten::TYPE ] ?? 0;
 			$delen      = array_filter(
@@ -210,28 +207,5 @@ final class Locaties {
 			return $delen ? esc_html( implode( ', ', $delen ) ) : '&mdash;';
 		}
 		return $html;
-	}
-
-	/**
-	 * Een locatie die nog in gebruik is, kan niet weg: de website zou dan ongemerkt het adres van de kerk tonen.
-	 *
-	 * @param string[]         $rechten
-	 * @param array<int,mixed> $args
-	 * @return string[]
-	 */
-	public static function bescherm( array $rechten, string $recht, int $gebruiker, array $args ): array {
-		if ( 'delete_term' === $recht && isset( $args[0] ) ) {
-			$term = get_term( (int) $args[0] );
-			if ( $term instanceof \WP_Term && self::TAXONOMIE === $term->taxonomy && self::gebruikt_bij( $term->term_id ) ) {
-				$rechten[] = 'do_not_allow';
-			}
-		}
-		return $rechten;
-	}
-
-	/** Ook concepten en items in de prullenbak. @return int[] */
-	private static function gebruikt_bij( int $term_id ): array {
-		$ids = get_objects_in_term( $term_id, self::TAXONOMIE );
-		return is_array( $ids ) ? array_map( 'intval', $ids ) : array();
 	}
 }

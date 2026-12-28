@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Eén tabblad bij Kerkagenda > Instellingen. Elk onderdeel heeft er een in zijn eigen map,
- * met de instellingen, kleuren en codes die bij dat onderdeel horen.
+ * met de instellingen en kleuren die bij dat onderdeel horen.
  */
 abstract class Instellingentab {
 
@@ -22,7 +22,7 @@ abstract class Instellingentab {
 	/** Toont de rijen van het formulier, zie rij(). */
 	public function velden(): void {}
 
-	/** Eigen deel van het formulier, tussen de rijen en de kleuren. */
+	/** Eigen deel, tussen de rijen en de kleuren; zonder opties staat het buiten een formulier. */
 	public function extra(): void {}
 
 	/** @return array<string,array<string,array{0:string,1:string,2?:string}>> Kleuren per groep, zie Kleuren. */
@@ -38,16 +38,6 @@ abstract class Instellingentab {
 	/** Voorbeeld naast de kleuren, al ge-escaped. */
 	public function kleurvoorbeeld(): string {
 		return '';
-	}
-
-	/** @return array<string,array{0:string,1:array<string,mixed>}> Code => blok, met de instellingen die in de code mogen staan en hun standaard. */
-	public function codes(): array {
-		return array();
-	}
-
-	/** @return array<string,string> Voorbeeld van een code => uitleg voor redacteuren. */
-	public function uitleg(): array {
-		return array();
 	}
 
 	/** Een rij in het formulier. @param string $veld HTML, al ge-escaped. */

@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Tabblad Diensten: online kijken, standaardtijden, kleuren en de codes voor diensten.
+ * Tabblad Diensten: online kijken, standaardtijden en kleuren.
  */
 final class Dienstentab extends Instellingentab {
 
@@ -102,34 +102,5 @@ final class Dienstentab extends Instellingentab {
 
 	public function kleurvoorbeeld(): string {
 		return ( new Agendablokken() )->voorbeeld( false );
-	}
-
-	public function codes(): array {
-		return array(
-			'bgds_diensten'             => array(
-				'bgds/dienstenlijst',
-				array(
-					'periode'  => 'komend',
-					'aantal'   => 10,
-					'spreker'  => '',
-					'weergave' => 'lijst',
-				),
-			),
-			'bgds_eerstvolgende_dienst' => array( 'bgds/eerstvolgende-dienst', array( 'weergave' => 'tekst' ) ),
-		);
-	}
-
-	public function uitleg(): array {
-		return array(
-			'[bgds_eerstvolgende_dienst]'                    => __( 'Eerstvolgende dienst', 'baptistengemeente-de-schutse' ),
-			'[bgds_eerstvolgende_dienst weergave="kaart"]'   => __( 'Eerstvolgende dienst als kaart, zoals in de agenda. Compact, bijvoorbeeld voor de startpagina.', 'baptistengemeente-de-schutse' ),
-			'[bgds_diensten]'                                => __( 'De komende 10 diensten', 'baptistengemeente-de-schutse' ),
-			'[bgds_diensten weergave="kaart"]'               => __( 'De komende 10 diensten als kaarten, zoals in de agenda. Kan ook samen met een periode, aantal of spreker.', 'baptistengemeente-de-schutse' ),
-			'[bgds_diensten periode="afgelopen" aantal="5"]' => __( 'De laatste 5 diensten', 'baptistengemeente-de-schutse' ),
-			'[bgds_diensten spreker="ds. Jansen"]'           => __( 'Alleen diensten van deze spreker. Schrijf de naam precies als bij Kerkagenda > Sprekers.', 'baptistengemeente-de-schutse' ),
-			'[bgds_details]'                                 => __( 'Alle gegevens van de eerstvolgende dienst, met afbeelding, spreker en locatie. Gaat na afloop vanzelf over op de volgende dienst.', 'baptistengemeente-de-schutse' ),
-			'[bgds_details id="123"]'                        => __( 'Hetzelfde voor één vaste dienst. De juiste code staat bij het bewerken van de dienst in het vak Publiceren.', 'baptistengemeente-de-schutse' ),
-			'[bgds_details breedte="breed"]'                 => __( 'Breder dan de tekst eromheen, als het thema dat ondersteunt. Kan ook samen met een nummer.', 'baptistengemeente-de-schutse' ),
-		);
 	}
 }

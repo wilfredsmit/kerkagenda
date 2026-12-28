@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Eén beheermenu "Kerkagenda" voor diensten, activiteiten, vakanties, sprekers, medewerking, locaties, export en instellingen.
+ * Eén beheermenu "Kerkagenda" voor diensten, activiteiten, vakanties, sprekers, medewerking, locaties, reservekopie en instellingen.
  */
 final class Beheermenu {
 
@@ -13,6 +13,17 @@ final class Beheermenu {
 
 	public static function start(): void {
 		add_action( 'admin_menu', array( self::class, 'orden' ), 99 );
+		add_filter( 'submenu_file', array( self::class, 'actief' ) );
+	}
+
+	/** Een nieuwe activiteit of vakantie heeft geen eigen menu-item; dan is de lijst het actieve onderdeel. */
+	public static function actief( ?string $bestand ): ?string {
+		foreach ( array( Activiteiten::TYPE, Vakanties::TYPE ) as $type ) {
+			if ( 'post-new.php?post_type=' . $type === $bestand ) {
+				return 'edit.php?post_type=' . $type;
+			}
+		}
+		return $bestand;
 	}
 
 	/** Zet alles op volgorde; onderdelen van andere plug-ins blijven onderaan staan. */
@@ -21,19 +32,11 @@ final class Beheermenu {
 		if ( empty( $submenu[ self::OUDER ] ) ) {
 			return;
 		}
-		add_submenu_page(
-			self::OUDER,
-			__( 'Nieuwe activiteit', 'baptistengemeente-de-schutse' ),
-			__( 'Nieuwe activiteit', 'baptistengemeente-de-schutse' ),
-			get_post_type_object( Activiteiten::TYPE )->cap->create_posts,
-			'post-new.php?post_type=' . Activiteiten::TYPE
-		);
 		$volgorde = array(
 			self::OUDER,
 			'post-new.php?post_type=' . Diensten::TYPE,
 			Dienstimport::PAGINA,
 			'edit.php?post_type=' . Activiteiten::TYPE,
-			'post-new.php?post_type=' . Activiteiten::TYPE,
 			'edit.php?post_type=' . Vakanties::TYPE,
 			'edit-tags.php?taxonomy=' . Sprekers::TAXONOMIE . '&amp;post_type=' . Diensten::TYPE,
 			'edit-tags.php?taxonomy=' . Medewerking::TAXONOMIE . '&amp;post_type=' . Diensten::TYPE,

@@ -15,6 +15,9 @@ final class Diensten extends Inhoudstype {
 	// Afgeleid veld om op te zoeken, net als META_START; altijd lokale tijd.
 	private const META_EINDE = '_bgds_einde';
 
+	/** De video is de opname van die ene dienst. */
+	protected const NIET_DUPLICEREN = array( '_bgds_datum', self::META_EINDE, '_bgds_video' );
+
 	private const META = array(
 		'datum'            => '_bgds_datum',
 		'begintijd'        => '_bgds_begintijd',
@@ -73,6 +76,7 @@ final class Diensten extends Inhoudstype {
 	protected function velden(): array {
 		return array(
 			'datum'          => array(
+				'groep' => __( 'Wanneer', 'baptistengemeente-de-schutse' ),
 				'label'     => __( 'Datum', 'baptistengemeente-de-schutse' ),
 				'soort'     => 'date',
 				'verplicht' => true,
@@ -89,6 +93,7 @@ final class Diensten extends Inhoudstype {
 				'uitleg' => sprintf( __( 'Laat leeg als die niet vaststaat; dan rekenen we %d minuten.', 'baptistengemeente-de-schutse' ), Dienstentab::duur() ),
 			),
 			'spreker'        => array(
+				'groep' => __( 'Wie', 'baptistengemeente-de-schutse' ),
 				'label'  => __( 'Spreker', 'baptistengemeente-de-schutse' ),
 				'soort'  => 'text',
 				'opties' => is_admin() ? Sprekers::namen() : array(),
@@ -101,6 +106,7 @@ final class Diensten extends Inhoudstype {
 				'uitleg' => __( 'Bijvoorbeeld een koor of combo. Kies een bekende naam of typ een nieuwe. Leeg laten mag.', 'baptistengemeente-de-schutse' ),
 			),
 			'thema'          => array(
+				'groep' => __( 'Inhoud', 'baptistengemeente-de-schutse' ),
 				'label' => __( 'Thema', 'baptistengemeente-de-schutse' ),
 				'soort' => 'text',
 			),
@@ -111,12 +117,14 @@ final class Diensten extends Inhoudstype {
 				'uitleg' => __( 'Bijvoorbeeld avondmaal, doop of koffie na de dienst. Een lege regel begint een nieuwe alinea. Selecteer tekst en klik op een knop voor vet (<strong>) of cursief (<em>).', 'baptistengemeente-de-schutse' ),
 			),
 			'locatie'        => array(
+				'groep' => __( 'Waar', 'baptistengemeente-de-schutse' ),
 				'label'  => __( 'Locatie', 'baptistengemeente-de-schutse' ),
 				'soort'  => 'text',
 				'opties' => is_admin() ? Locaties::namen() : array(),
 				'uitleg' => __( 'Kies een bekende locatie of typ een nieuwe; het adres vul je in bij Kerkagenda > Locaties. Leeg is het adres van de kerk.', 'baptistengemeente-de-schutse' ),
 			),
 			'livestream'     => array(
+				'groep' => __( 'Online', 'baptistengemeente-de-schutse' ),
 				'label'  => __( 'Livestream', 'baptistengemeente-de-schutse' ),
 				'soort'  => 'vinkje',
 				'tekst'  => __( 'Bekijk de dienst online', 'baptistengemeente-de-schutse' ),
@@ -227,7 +235,7 @@ final class Diensten extends Inhoudstype {
 				'meta_value'     => $datum, // phpcs:ignore WordPress.DB.SlowDBQuery -- alleen bij importeren.
 			)
 		);
-		return array_values( array_filter( array_map( array( self::class, 'gegevens' ), $ids ) ) );
+		return array_values( array_filter( array_map( array( self::class, 'gegevens' ), self::laad( $ids ) ) ) );
 	}
 
 	/** Na een andere standaardduur: opnieuw berekenen wanneer komende diensten zonder eindtijd afgelopen zijn. */
@@ -352,7 +360,7 @@ final class Diensten extends Inhoudstype {
 				),
 			) )
 		);
-		return array_values( array_filter( array_map( array( self::class, 'gegevens' ), $ids ) ) );
+		return array_values( array_filter( array_map( array( self::class, 'gegevens' ), self::laad( $ids ) ) ) );
 	}
 
 	/**
@@ -383,7 +391,7 @@ final class Diensten extends Inhoudstype {
 				'orderby'        => array( 'start' => 'ASC' ),
 			)
 		);
-		return array_values( array_filter( array_map( array( self::class, 'gegevens' ), $ids ) ) );
+		return array_values( array_filter( array_map( array( self::class, 'gegevens' ), self::laad( $ids ) ) ) );
 	}
 
 	/**

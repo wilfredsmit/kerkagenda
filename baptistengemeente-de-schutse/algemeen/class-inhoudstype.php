@@ -16,6 +16,11 @@ abstract class Inhoudstype {
 	/** Komt de datum in het webadres? */
 	protected const DATUM_IN_ADRES = false;
 
+	/** Velden die bij dupliceren leeg blijven, omdat ze bij die ene datum horen. Null: dit type is niet te dupliceren. */
+	protected const NIET_DUPLICEREN = null;
+
+	private const DUPLICEREN = 'bgds_dupliceren';
+
 	private const NONCE = 'bgds_nonce';
 
 	/** Gekozen tabblad boven de beheerlijst: 'komend' of 'verlopen'. */
@@ -28,7 +33,7 @@ abstract class Inhoudstype {
 	abstract public function registreer(): void;
 
 	/**
-	 * Velden van het formulier: naam => [ label, soort, uitleg?, verplicht?, opties?, tekst?, link?, keuzes?, opmaak? ].
+	 * Velden van het formulier: naam => [ label, soort, uitleg?, verplicht?, opties?, tekst?, link?, keuzes?, opmaak?, groep? ]. Bij 'groep' begint een nieuw groepje met dat kopje.
 	 *
 	 * @return array<string,array<string,mixed>>
 	 */
@@ -138,6 +143,119 @@ abstract class Inhoudstype {
 		add_action( 'manage_posts_extra_tablenav', array( $this, 'onthoud_tabblad' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'permalinkscript' ) );
 		add_filter( 'enter_title_here', array( $this, 'filter_titelhint' ), 10, 2 );
+		if ( null !== static::NIET_DUPLICEREN ) {
+			add_filter( 'post_row_actions', array( $this, 'dupliceerlink' ), 10, 2 );
+			add_action( 'post_submitbox_misc_actions', array( $this, 'dupliceerknop' ), 20 );
+			add_action( 'admin_action_' . self::DUPLICEREN . '_' . static::TYPE, array( $this, 'dupliceeractie' ) );
+		}
+		// Beide gaan over de publicatiedatum en niet over de datum van het item. Een latere publicatiedatum haalt het van de website.
+		add_filter( 'quick_edit_enabled_for_post_type', array( $this, 'niet_voor_ons' ), 10, 2 );
+		add_filter( 'disable_months_dropdown', array( $this, 'wel_voor_ons' ), 10, 2 );
+	}
+
+	public function niet_voor_ons( bool $aan, string $type ): bool {
+		return $aan && static::TYPE !== $type;
+	}
+
+	public function wel_voor_ons( bool $uit, string $type ): bool {
+		return $uit || static::TYPE === $type;
+	}
+
+	/** Adres dat een kopie maakt; leeg als dat niet mag of kan. */
+	private function dupliceeradres( \WP_Post $post ): string {
+		if ( static::TYPE !== $post->post_type
+			|| in_array( $post->post_status, array( 'auto-draft', 'trash' ), true )
+			|| ! current_user_can( 'edit_post', $post->ID )
+			|| ! current_user_can( get_post_type_object( static::TYPE )->cap->create_posts )
+		) {
+			return '';
+		}
+		$actie = self::DUPLICEREN . '_' . static::TYPE;
+		return wp_nonce_url( admin_url( 'admin.php?action=' . $actie . '&post=' . $post->ID ), $actie . '_' . $post->ID );
+	}
+
+	/**
+	 * @param array<string,string> $links
+	 * @return array<string,string>
+	 */
+	public function dupliceerlink( array $links, \WP_Post $post ): array {
+		$adres = $this->dupliceeradres( $post );
+		if ( '' === $adres ) {
+			return $links;
+		}
+		/* translators: %s: naam van de dienst of activiteit. */
+		$label = sprintf( __( '%s dupliceren', 'baptistengemeente-de-schutse' ), $post->post_title );
+		$link  = array( 'bgds_dupliceren' => '<a href="' . esc_url( $adres ) . '" aria-label="' . esc_attr( $label ) . '">' . esc_html__( 'Dupliceren', 'baptistengemeente-de-schutse' ) . '</a>' );
+		// Direct na Bewerken.
+		return array_slice( $links, 0, 1, true ) + $link + $links;
+	}
+
+	public function dupliceerknop( \WP_Post $post ): void {
+		$adres = $this->dupliceeradres( $post );
+		if ( '' !== $adres ) {
+			echo '<div class="misc-pub-section"><a class="button" href="' . esc_url( $adres ) . '">' . esc_html__( 'Dupliceren', 'baptistengemeente-de-schutse' ) . '</a></div>';
+		}
+	}
+
+	public function dupliceeractie(): void {
+		$id   = absint( $this->uit_adres( 'post' ) );
+		check_admin_referer( self::DUPLICEREN . '_' . static::TYPE . '_' . $id );
+		$post = $id ? get_post( $id ) : null;
+		if ( ! $post || '' === $this->dupliceeradres( $post ) ) {
+			wp_die( esc_html__( 'Dit kun je niet dupliceren.', 'baptistengemeente-de-schutse' ), '', array( 'response' => 403 ) );
+		}
+		$kopie = $this->dupliceer( $post );
+		if ( ! $kopie ) {
+			wp_die( esc_html__( 'Het dupliceren is niet gelukt. Probeer het opnieuw.', 'baptistengemeente-de-schutse' ) );
+		}
+		wp_safe_redirect( add_query_arg( self::DUPLICEREN, '1', get_edit_post_link( $kopie, 'raw' ) ) );
+		exit;
+	}
+
+	/** Maakt een concept met dezelfde gegevens, maar zonder datum: zo komt een kopie nooit ongemerkt op de verkeerde dag te staan. */
+	public function dupliceer( \WP_Post $post ): int {
+		$kopie = (int) wp_insert_post(
+			array(
+				'post_type'   => static::TYPE,
+				'post_status' => 'draft',
+				'post_title'  => wp_slash( $post->post_title ),
+			)
+		);
+		if ( ! $kopie ) {
+			return 0;
+		}
+		foreach ( array_keys( get_post_meta( $post->ID ) ) as $sleutel ) {
+			if ( ( str_starts_with( $sleutel, '_bgds_' ) || '_thumbnail_id' === $sleutel ) && ! in_array( $sleutel, array( self::META_START, ...static::NIET_DUPLICEREN ), true ) ) {
+				update_post_meta( $kopie, $sleutel, wp_slash( get_post_meta( $post->ID, $sleutel, true ) ) );
+			}
+		}
+		foreach ( get_object_taxonomies( static::TYPE ) as $lijst ) {
+			$termen = get_the_terms( $post->ID, $lijst );
+			if ( is_array( $termen ) ) {
+				wp_set_object_terms( $kopie, wp_list_pluck( $termen, 'term_id' ), $lijst );
+			}
+		}
+		return $kopie;
+	}
+
+	/**
+	 * Haalt alles van deze items in een paar keer uit de database, in plaats van per item apart.
+	 *
+	 * @param int[] $ids
+	 * @return int[]
+	 */
+	public static function laad( array $ids ): array {
+		_prime_post_caches( $ids, true, true );
+		// Ook van sprekers en medewerking: anders haalt WordPress die per item op zodra het adres van een locatie nodig is.
+		$termen = array();
+		foreach ( $ids as $id ) {
+			foreach ( get_object_taxonomies( static::TYPE ) as $lijst ) {
+				$van_item = get_the_terms( $id, $lijst );
+				array_push( $termen, ...( is_array( $van_item ) ? wp_list_pluck( $van_item, 'term_id' ) : array() ) );
+			}
+		}
+		update_termmeta_cache( array_unique( $termen ) );
+		return $ids;
 	}
 
 	/** @param array<string,string> $kolommen */
@@ -308,6 +426,9 @@ abstract class Inhoudstype {
 		wp_nonce_field( $this->nonce_actie( $post->ID ), self::NONCE, false );
 		echo '<table class="form-table" role="presentation"><tbody>';
 		foreach ( $this->velden() as $naam => $veld ) {
+			if ( ! empty( $veld['groep'] ) ) {
+				echo '</tbody></table><h3 class="bgds-groep" style="margin:1.5em 0 0;padding-bottom:.5em;border-bottom:1px solid #c3c4c7">' . esc_html( $veld['groep'] ) . '</h3><table class="form-table" role="presentation"><tbody>';
+			}
 			$id        = 'bgds-' . str_replace( '_', '-', $naam );
 			$waarde    = $this->afgekeurd[ $naam ] ?? $this->waarde( $post->ID, $naam );
 			$verplicht = ! empty( $veld['verplicht'] );
@@ -476,6 +597,9 @@ abstract class Inhoudstype {
 		$post   = get_post();
 		if ( ! $scherm || 'post' !== $scherm->base || static::TYPE !== $scherm->post_type || ! $post ) {
 			return;
+		}
+		if ( '1' === $this->uit_adres( self::DUPLICEREN ) && 'draft' === $post->post_status && ! $this->is_compleet( $post->ID ) ) {
+			echo '<div class="notice notice-info"><p>' . esc_html__( 'Dit is de kopie, nog als concept. Kies een datum, pas aan wat anders is en klik op Publiceren. Het origineel is niet veranderd.', 'baptistengemeente-de-schutse' ) . '</p></div>';
 		}
 		$melding = get_transient( $this->meldingsleutel( $post->ID ) );
 		if ( ! is_array( $melding ) ) {

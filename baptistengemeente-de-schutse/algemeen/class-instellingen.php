@@ -126,8 +126,9 @@ final class Instellingen {
 			}
 			submit_button();
 			echo '</form>';
+		} else {
+			$gekozen->extra();
 		}
-		Codes::uitleg( $gekozen );
 		echo '</div>';
 	}
 }
