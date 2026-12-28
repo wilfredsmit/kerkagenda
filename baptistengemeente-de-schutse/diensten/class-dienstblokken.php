@@ -34,6 +34,7 @@ final class Dienstblokken {
 		if ( ! $diensten ) {
 			$inhoud .= '<p>' . esc_html__( 'Er is nog geen volgende dienst bekend.', 'baptistengemeente-de-schutse' ) . '</p>';
 		} else {
+			Lichtbak::laad();
 			$dienst  = $diensten[0];
 			$inhoud .= sprintf( '<h3 class="bgds-dienst__titel"><a href="%1$s">%2$s</a></h3>', esc_url( $dienst['url'] ), esc_html( wp_strip_all_tags( $dienst['titel'] ) ) );
 			$inhoud .= $this->dienst( $dienst );
@@ -64,6 +65,7 @@ final class Dienstblokken {
 			// Dezelfde opmaak als het overzicht van diensten en activiteiten.
 			return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bgds-overzicht' ) ) . '>' . ( new Agendablokken() )->dienstkaarten( $diensten, $leeg ) . '</div>';
 		}
+		Lichtbak::laad();
 		$items = '';
 		foreach ( $diensten as $dienst ) {
 			$regel  = $this->thema_en_spreker( $dienst );

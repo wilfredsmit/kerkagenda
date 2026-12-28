@@ -131,6 +131,7 @@ final class Agendablokken {
 
 	/** @param array<int,array<string,mixed>> $momenten */
 	private function kaarten( array $momenten ): string {
+		Lichtbak::laad();
 		// De afbeeldingen in één keer ophalen; de velden van de diensten en activiteiten zelf zijn er al.
 		$beelden = array_map( static fn( array $m ): int => (int) get_post_thumbnail_id( $m['activiteit']['id'] ?? 0 ), $momenten );
 		_prime_post_caches( array_unique( array_filter( $beelden ) ), false, true );

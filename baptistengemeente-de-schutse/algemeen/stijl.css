@@ -33,7 +33,8 @@
 .bgds-kaart.is-activiteit,
 .bgds-pagina.is-activiteit,
 .bgds-mini.is-activiteit,
-.bgds-venster.is-activiteit {
+.bgds-venster.is-activiteit,
+.bgds-lichtbak.is-activiteit {
 	--bgds-accent: var(--bgds-activiteit-accent);
 	--bgds-vlak: var(--bgds-activiteit-vlak);
 	--bgds-titel: var(--bgds-activiteit-titel);
@@ -320,4 +321,92 @@
 
 .bgds-lijst__status {
 	font-size: 0.875em;
+}
+
+/* Een dienst of activiteit in een venster over de pagina, zie lichtbak.js. */
+.bgds-lichtbak {
+	box-sizing: border-box;
+	width: min(72rem, calc(100vw - 3rem));
+	max-width: none;
+	max-height: calc(100dvh - 3rem);
+	margin: auto;
+	padding: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: 0;
+	border-radius: calc(24px * var(--bgds-ronding));
+	background: linear-gradient(var(--bgds-pagina-achtergrond), var(--bgds-pagina-achtergrond)), Canvas;
+	color: inherit;
+}
+
+.bgds-lichtbak::backdrop {
+	background: color-mix(in srgb, black 60%, transparent);
+}
+
+/* De pagina erachter blijft staan waar hij stond. */
+html:has(.bgds-lichtbak[open]) {
+	overflow: hidden;
+	scrollbar-gutter: stable;
+}
+
+/* Het kruisje blijft in beeld tijdens het scrollen en neemt geen ruimte in. */
+.bgds-lichtbak__balk {
+	position: sticky;
+	z-index: 1;
+	top: 0;
+	display: flex;
+	justify-content: flex-end;
+	height: 0;
+}
+
+.bgds-lichtbak__sluit {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 2.75rem;
+	height: 2.75rem;
+	margin: 1rem 1rem 0 0;
+	padding: 0;
+	border: 1px solid var(--bgds-rand);
+	border-radius: calc(14px * var(--bgds-ronding));
+	/* Een doorzichtige kaartkleur blijft hier leesbaar. */
+	background: linear-gradient(var(--bgds-kaart), var(--bgds-kaart)), Canvas;
+	box-shadow: 0 4px 10px color-mix(in srgb, var(--bgds-schaduw) var(--bgds-schaduw-rust), transparent);
+	color: var(--bgds-accent);
+	cursor: pointer;
+}
+
+.bgds-lichtbak__sluit:focus-visible {
+	outline: 3px solid var(--bgds-accent);
+	outline-offset: 2px;
+}
+
+.bgds-lichtbak__inhoud {
+	min-height: 8rem;
+	box-sizing: border-box;
+	padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.bgds-lichtbak .bgds-pagina {
+	max-width: none;
+	margin: 0;
+}
+
+.bgds-lichtbak .bgds-pagina__titel {
+	padding-inline-end: 3.5rem;
+}
+
+.bgds-lichtbak .bgds-pagina__beeld img {
+	max-height: 60dvh;
+}
+
+@media (max-width: 40rem) {
+	.bgds-lichtbak {
+		width: 100vw;
+		height: 100dvh;
+		max-height: none;
+		border-radius: 0;
+	}
 }

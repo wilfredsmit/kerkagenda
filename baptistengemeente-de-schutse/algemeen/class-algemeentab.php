@@ -24,7 +24,10 @@ final class Algemeentab extends Instellingentab {
 	}
 
 	public function opties(): array {
-		return array( self::LOCATIE => array( self::class, 'controleer_locatie' ) ) + Vorm::opties();
+		return array(
+			self::LOCATIE   => array( self::class, 'controleer_locatie' ),
+			Lichtbak::OPTIE => array( Lichtbak::class, 'controleer' ),
+		) + Vorm::opties();
 	}
 
 	/** Adres zonder opmaak en lege regels. */
@@ -38,6 +41,12 @@ final class Algemeentab extends Instellingentab {
 			__( 'Adres van de kerk', 'baptistengemeente-de-schutse' ),
 			sprintf( '<textarea class="large-text" rows="3" id="bgds-locatie" name="%1$s" aria-describedby="bgds-locatie-uitleg">%2$s</textarea>', esc_attr( self::LOCATIE ), esc_textarea( self::locatie() ) ),
 			__( 'Naam, straat en plaats onder elkaar. Staat op de pagina van elke dienst of activiteit zonder eigen locatie, met knoppen voor kaart en route. Leeg laten kan ook.', 'baptistengemeente-de-schutse' )
+		);
+		self::rij(
+			'bgds-lichtbak',
+			__( 'Details openen in een venster', 'baptistengemeente-de-schutse' ),
+			sprintf( '<input type="checkbox" id="bgds-lichtbak" name="%1$s" value="1" aria-describedby="bgds-lichtbak-uitleg"%2$s>', esc_attr( Lichtbak::OPTIE ), checked( Lichtbak::aan(), true, false ) ),
+			__( 'Een klik op een dienst of activiteit opent een venster over de pagina heen (lightbox), en de bezoeker blijft op dezelfde plek. De gewone detailpagina blijft bestaan voor zoekmachines en gedeelde links.', 'baptistengemeente-de-schutse' )
 		);
 	}
 

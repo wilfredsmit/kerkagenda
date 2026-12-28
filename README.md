@@ -17,6 +17,7 @@ Gemaakt voor [Baptistengemeente de Schutse](#gemaakt-voor-de-schutse) in Hoogeve
 - **Agenda-abonnement** (iCal) voor onder meer Apple Agenda, Google Agenda en Outlook.
 - **Reservekopie** van alles, met afbeeldingen, ook om te verhuizen naar een andere website. Alleen voor beheerders.
 - **Altijd actueel**: is een dienst voorbij, of wijzig je iets, dan wordt de paginacache vanzelf geleegd. Dat werkt met WP-Optimize en elf andere cacheplug-ins.
+- **Details in een venster**: een dienst of activiteit opent naar keuze over de pagina heen, zonder de agenda te verlaten.
 - **Vormgeving** is zelf in te stellen: kleuren apart voor diensten en activiteiten, de rand om de kaarten, de ronding van de hoeken en de schaduw.
 - **Privacy**: geen openbare formulieren en geen ledengegevens. Een YouTube-video laadt pas na een klik.
 

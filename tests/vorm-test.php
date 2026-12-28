@@ -3,7 +3,7 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Algemeentab, Instellingen, Vorm};
+use DeSchutse\{Algemeentab, Instellingen, Lichtbak, Vorm};
 
 require '/tests/hulp.php';
 do_action( 'admin_init' );
@@ -52,7 +52,7 @@ $js  = file_get_contents( "$map/algemeen/kleuren.js" );
 $c   = ( new ReflectionClass( Vorm::class ) )->getConstants();
 klopt( 'standaard gelijk aan stijl.css', array( 1, 1, 1 ), array( preg_match( '/^\t--bgds-ronding: 1;$/m', $css ), preg_match( "/^\t--bgds-schaduw-rust: {$c['RUST']}%;$/m", $css ), preg_match( "/^\t--bgds-schaduw-zweef: {$c['ZWEEF']}%;$/m", $css ) ) );
 klopt( 'standaard gelijk aan kleuren.js', array( true, true ), array( str_contains( $js, "rust', {$c['RUST']} * deel" ), str_contains( $js, "zweef', {$c['ZWEEF']} * deel" ) ) );
-klopt( 'elke ronding volgt de instelling', 0, preg_match( '/border-radius: (?!calc\([\d.]+(px|em) \* var\(--bgds-ronding\)\);)/', $css ) );
+klopt( 'elke ronding volgt de instelling, of is recht', 0, preg_match( '/border-radius: (?!0;|calc\([\d.]+(px|em) \* var\(--bgds-ronding\)\);)/', $css ) );
 klopt( 'elke schaduw volgt de instelling', 0, preg_match( '/box-shadow: (?!.*var\(--bgds-schaduw-(rust|zweef)\))/', $css ) );
-klopt( 'in de lijst van instellingen, dus ook in reservekopie en cache', array( Algemeentab::LOCATIE, Vorm::RONDING, Vorm::SCHADUW ), array_keys( ( new Algemeentab() )->opties() ) );
+klopt( 'in de lijst van instellingen, dus ook in reservekopie en cache', array( Algemeentab::LOCATIE, Lichtbak::OPTIE, Vorm::RONDING, Vorm::SCHADUW ), array_keys( ( new Algemeentab() )->opties() ) );
 klaar();

@@ -31,6 +31,7 @@ final class Activiteitblokken {
 		if ( ! $momenten ) {
 			return '<p ' . get_block_wrapper_attributes() . '>' . esc_html__( 'Er zijn nog geen komende activiteiten bekend.', 'baptistengemeente-de-schutse' ) . '</p>';
 		}
+		Lichtbak::laad();
 		$items = '';
 		foreach ( $momenten as $moment ) {
 			$activiteit = $moment['activiteit'];

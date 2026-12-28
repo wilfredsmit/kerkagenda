@@ -34,6 +34,7 @@ Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`
 | De ronding van de hoeken en de sterkte van de schaduw | `algemeen/class-vorm.php` |
 | De opmaak op de website | `stijl.css`; gedeeld en standaardkleuren: `algemeen/stijl.css` |
 | Een blok in de editor | `blokken.js` en `blokken/<naam>/block.json` |
+| Een dienst of activiteit in een venster openen | `algemeen/class-lichtbak.php` en `algemeen/lichtbak.js` |
 | De opmaak van de pagina van een dienst of activiteit | `algemeen/class-detailpagina.php` en `algemeen/stijl.css` |
 
 Nieuwe klassen en tabbladen meld je aan in `kerkagenda.php`.

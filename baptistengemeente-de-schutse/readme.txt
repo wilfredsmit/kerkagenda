@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.38.0
+Stable tag: 1.39.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,9 @@ Dat werkt met WP-Optimize, WP Super Cache, W3 Total Cache, WP Fastest Cache, Lit
 Een andere cacheplug-in, of een cache van de hosting zonder een van deze plug-ins, wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.39.0 =
+* Nieuw: een dienst of activiteit kan in een venster over de pagina heen openen (lightbox). Zet dit aan bij Kerkagenda > Instellingen > Algemeen met Details openen in een venster; standaard staat het uit. De gewone detailpagina en alle links blijven werken.
 
 = 1.38.0 =
 * Nieuw: een eigen kleur voor de icoontjes op de detailpagina, apart voor diensten en activiteiten. Laat je die leeg, dan hebben ze de kleur van de tekst. Voorheen volgden ze de kaart, waardoor witte icoontjes op een witte pagina onzichtbaar waren.
