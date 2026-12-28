@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.34.0
+Stable tag: 1.35.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,11 @@ Dat werkt met WP-Optimize, WP Super Cache, W3 Total Cache, WP Fastest Cache, Lit
 Een andere cacheplug-in, of een cache van de hosting zonder een van deze plug-ins, wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.35.0 =
+* Bij de spreker, medewerking en locatie staat overal op de website een icoontje.
+* Op de kaart van een komende dienst staat "Live online" als Livestream is aangevinkt. Na afloop verdwijnt dat vanzelf.
+* De rand om de kaarten kun je dikker maken, of weghalen, met een eigen dikte en kleur voor diensten en activiteiten. Dat kan bij Kerkagenda > Instellingen, op de tabbladen Diensten en Activiteiten.
 
 = 1.34.0 =
 * Bij Kerkagenda > Instellingen > Algemeen stel je de ronding van de hoeken in, van recht tot de ronding die je gewend bent, en de sterkte van de schaduw. Zonder aanpassing verandert er niets.

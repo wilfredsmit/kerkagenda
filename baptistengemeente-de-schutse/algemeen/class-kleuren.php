@@ -15,6 +15,13 @@ final class Kleuren {
 	/** Achtergronden; hiervan is ook de transparantie instelbaar, bewaard als {naam}-transparant in procenten. */
 	private const ACHTERGRONDEN = array( 'vlak', 'kaart', 'activiteit-vlak', 'activiteit-kaart', 'vervallen-vlak', 'knop' );
 
+	/** Randen van een kaart; hiervan is ook de dikte instelbaar, bewaard als {naam}-dikte in pixels. */
+	private const RANDEN = array( 'rand', 'activiteit-rand' );
+
+	/** Dikte van de rand in pixels, gelijk aan algemeen/stijl.css, en de dikste die kan. */
+	private const DIKTE     = 1;
+	private const MAX_DIKTE = 10;
+
 	/** Kleuren van een kaart: naam => standaardkleur, gelijk aan die bovenaan algemeen/stijl.css. */
 	private const KAART = array(
 		'accent'  => '#8a5d22',
@@ -57,7 +64,7 @@ final class Kleuren {
 	 */
 	public static function kaart( bool $activiteit ): array {
 		$labels = array(
-			'accent'  => __( 'Datum, klokje en "Details"', 'baptistengemeente-de-schutse' ),
+			'accent'  => __( 'Datum, icoontjes en "Details"', 'baptistengemeente-de-schutse' ),
 			'vlak'    => __( 'Vakje achter de datum', 'baptistengemeente-de-schutse' ),
 			'titel'   => __( 'Titel en omschrijving', 'baptistengemeente-de-schutse' ),
 			'moment'  => $activiteit ? __( 'Tijd en locatie', 'baptistengemeente-de-schutse' ) : __( 'Tijd en spreker', 'baptistengemeente-de-schutse' ),
@@ -116,7 +123,7 @@ final class Kleuren {
 		$velden = self::velden( $tab );
 		$goed   = array();
 		if ( null !== $tab ) {
-			$goed = array_filter( $oud, static fn( string $naam ): bool => ! isset( $velden[ preg_replace( '/-transparant$/', '', $naam ) ] ), ARRAY_FILTER_USE_KEY );
+			$goed = array_filter( $oud, static fn( string $naam ): bool => ! isset( $velden[ preg_replace( '/-(transparant|dikte)$/', '', $naam ) ] ), ARRAY_FILTER_USE_KEY );
 		}
 		foreach ( $velden as $naam => $veld ) {
 			$waarde = is_string( $invoer[ $naam ] ?? '' ) ? strtolower( trim( $invoer[ $naam ] ?? '' ) ) : 'x';
@@ -136,6 +143,10 @@ final class Kleuren {
 			if ( $procent && ( '' !== $waarde || '' !== $veld[1] ) ) {
 				$goed[ $naam . '-transparant' ] = $procent;
 			}
+			$dikte = self::dikte( $invoer, $naam );
+			if ( self::DIKTE !== $dikte ) {
+				$goed[ $naam . '-dikte' ] = $dikte;
+			}
 		}
 		return $goed;
 	}
@@ -144,6 +155,12 @@ final class Kleuren {
 	private static function procent( array $waarden, string $naam ): int {
 		$procent = $waarden[ $naam . '-transparant' ] ?? 0;
 		return in_array( $naam, self::ACHTERGRONDEN, true ) && is_numeric( $procent ) ? min( 100, max( 0, (int) $procent ) ) : 0;
+	}
+
+	/** Dikte van een rand; bij iets anders dan een rand of een getal de standaard. */
+	private static function dikte( array $waarden, string $naam ): int {
+		$dikte = $waarden[ $naam . '-dikte' ] ?? self::DIKTE;
+		return in_array( $naam, self::RANDEN, true ) && is_numeric( $dikte ) ? min( self::MAX_DIKTE, max( 0, (int) $dikte ) ) : self::DIKTE;
 	}
 
 	/** Voegt de transparantie toe als laatste twee tekens van de kleurcode. */
@@ -161,6 +178,10 @@ final class Kleuren {
 		$gekozen    = self::gekozen();
 		foreach ( self::velden() as $naam => $veld ) {
 			$kleur = sanitize_hex_color( is_string( $gekozen[ $naam ] ?? null ) ? $gekozen[ $naam ] : '' );
+			$dikte = self::dikte( $gekozen, $naam );
+			if ( self::DIKTE !== $dikte ) {
+				$variabelen .= "--bgds-$naam-dikte:{$dikte}px;";
+			}
 			$procent = self::procent( $gekozen, $naam );
 			if ( $procent ) {
 				$kleur = $kleur ?: $veld[1];
@@ -207,6 +228,17 @@ final class Kleuren {
 		);
 	}
 
+	private static function schuif_dikte( string $naam, int $dikte ): string {
+		return sprintf(
+			'<div class="bgds-schuif"><label for="bgds-dikte-%1$s">%2$s</label> <input type="range" min="0" max="%3$d" id="bgds-dikte-%1$s" name="%4$s[%1$s-dikte]" value="%5$d" data-dikte="%1$s"> <output for="bgds-dikte-%1$s">%5$d px</output></div>',
+			esc_attr( $naam ),
+			esc_html__( 'Dikte (0 is geen rand)', 'baptistengemeente-de-schutse' ),
+			self::MAX_DIKTE,
+			esc_attr( self::OPTIE ),
+			$dikte
+		);
+	}
+
 	/** De kleurvelden van een tabblad, zo mogelijk met een voorbeeld dat meeverandert. */
 	public static function formulier( Instellingentab $tab ): void {
 		$gekozen   = self::gekozen();
@@ -226,7 +258,7 @@ final class Kleuren {
 					esc_attr( self::OPTIE ),
 					esc_attr( $gekozen[ $naam ] ?? $veld[1] ),
 					esc_attr( $veld[1] ),
-					in_array( $naam, self::ACHTERGRONDEN, true ) ? self::schuif( $naam, self::procent( $gekozen, $naam ) ) : '' // phpcs:ignore WordPress.Security.EscapeOutput -- ge-escaped in schuif().
+					in_array( $naam, self::ACHTERGRONDEN, true ) ? self::schuif( $naam, self::procent( $gekozen, $naam ) ) : ( in_array( $naam, self::RANDEN, true ) ? self::schuif_dikte( $naam, self::dikte( $gekozen, $naam ) ) : '' ) // phpcs:ignore WordPress.Security.EscapeOutput -- ge-escaped in schuif() en schuif_dikte().
 				);
 			}
 			echo '</table>';

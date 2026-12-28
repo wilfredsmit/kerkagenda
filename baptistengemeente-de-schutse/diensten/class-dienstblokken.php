@@ -72,7 +72,7 @@ final class Dienstblokken {
 				$this->moment( $dienst ),
 				esc_url( $dienst['url'] ),
 				esc_html( wp_strip_all_tags( $dienst['titel'] ) ),
-				'' !== $regel ? '<span class="bgds-lijst__extra">' . esc_html( $regel ) . '</span>' : ''
+				'' !== $regel ? '<span class="bgds-lijst__extra">' . $regel . '</span>' : ''
 			);
 		}
 		return '<ul ' . get_block_wrapper_attributes( array( 'class' => 'bgds-lijst' ) ) . '>' . $items . '</ul>';
@@ -107,10 +107,10 @@ final class Dienstblokken {
 		$moment = sprintf( __( '%1$s, %2$s uur', 'baptistengemeente-de-schutse' ), Tijd::toon( $dienst['start'], 'l j F Y' ), Tijd::tijden( $dienst['start'], $dienst['einde'] ) );
 		$zij    = '';
 		if ( '' !== $dienst['spreker'] ) {
-			$zij .= Detailpagina::gegeven( __( 'Spreker', 'baptistengemeente-de-schutse' ), esc_html( $dienst['spreker'] ) . Lijstafbeelding::html( $post_id, Sprekers::TAXONOMIE ) );
+			$zij .= Detailpagina::gegeven( __( 'Spreker', 'baptistengemeente-de-schutse' ), esc_html( $dienst['spreker'] ) . Lijstafbeelding::html( $post_id, Sprekers::TAXONOMIE ), 'spreker' );
 		}
 		if ( '' !== $dienst['medewerking'] ) {
-			$zij .= Detailpagina::gegeven( __( 'Medewerking', 'baptistengemeente-de-schutse' ), esc_html( $dienst['medewerking'] ) . Lijstafbeelding::html( $post_id, Medewerking::TAXONOMIE ) );
+			$zij .= Detailpagina::gegeven( __( 'Medewerking', 'baptistengemeente-de-schutse' ), esc_html( $dienst['medewerking'] ) . Lijstafbeelding::html( $post_id, Medewerking::TAXONOMIE ), 'medewerking' );
 		}
 		$zij .= Detailpagina::adres( '' !== $dienst['locatie'] ? $dienst['locatie'] : Algemeentab::locatie(), Lijstafbeelding::html( $post_id, Locaties::TAXONOMIE ) );
 		return Detailpagina::html( $post_id, $moment, $tekst, $zij );
@@ -122,13 +122,13 @@ final class Dienstblokken {
 
 		$regel = $this->thema_en_spreker( $dienst );
 		if ( '' !== $regel ) {
-			$html .= '<p class="bgds-dienst__gegevensregel">' . esc_html( $regel ) . '</p>';
+			$html .= '<p class="bgds-dienst__gegevensregel">' . $regel . '</p>';
 		}
 		if ( '' !== $dienst['medewerking'] ) {
-			$html .= '<p class="bgds-dienst__medewerking">' . esc_html( Diensten::met( $dienst ) ) . '</p>';
+			$html .= '<p class="bgds-dienst__medewerking">' . Icoon::html( 'medewerking' ) . esc_html( Diensten::met( $dienst ) ) . '</p>';
 		}
 		if ( '' !== $dienst['locatie'] ) {
-			$html .= '<p class="bgds-dienst__locatie">' . esc_html( Diensten::elders( $dienst ) ) . '</p>';
+			$html .= '<p class="bgds-dienst__locatie">' . Icoon::html( 'locatie' ) . esc_html( Diensten::elders( $dienst ) ) . '</p>';
 		}
 		if ( '' !== $dienst['bijzonderheden'] ) {
 			$html .= '<p class="bgds-dienst__bijzonderheden">' . nl2br( Opmaak::html( $dienst['bijzonderheden'] ) ) . '</p>';
@@ -148,7 +148,7 @@ final class Dienstblokken {
 	}
 
 	/**
-	 * "Thema: Hoop - Spreker: ds. Jansen"; wat niet is ingevuld, blijft weg.
+	 * "Thema: Hoop - Spreker: ds. Jansen", ge-escaped; wat niet is ingevuld, blijft weg.
 	 *
 	 * @param array<string,mixed> $dienst
 	 */
@@ -156,11 +156,11 @@ final class Dienstblokken {
 		$delen = array();
 		if ( '' !== $dienst['thema'] ) {
 			/* translators: %s: thema van de dienst. */
-			$delen[] = sprintf( __( 'Thema: %s', 'baptistengemeente-de-schutse' ), $dienst['thema'] );
+			$delen[] = esc_html( sprintf( __( 'Thema: %s', 'baptistengemeente-de-schutse' ), $dienst['thema'] ) );
 		}
 		if ( '' !== $dienst['spreker'] ) {
 			/* translators: %s: naam van de spreker. */
-			$delen[] = sprintf( __( 'Spreker: %s', 'baptistengemeente-de-schutse' ), $dienst['spreker'] );
+			$delen[] = Icoon::html( 'spreker' ) . esc_html( sprintf( __( 'Spreker: %s', 'baptistengemeente-de-schutse' ), $dienst['spreker'] ) );
 		}
 		return implode( ' - ', $delen );
 	}

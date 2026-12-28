@@ -11,7 +11,7 @@ $basis  = array( 'datum' => $dag, 'begintijd' => '10:00' );
 $pagina = static function ( int $id ): string {
 	$GLOBALS['post'] = get_post( $id );
 	setup_postdata( $GLOBALS['post'] );
-	return do_blocks( Diensten::TYPE === get_post_type( $id ) ? '<!-- wp:bgds/dienst-details /-->' : '<!-- wp:bgds/activiteit-details /-->' );
+	return zonder_icoon( do_blocks( Diensten::TYPE === get_post_type( $id ) ? '<!-- wp:bgds/dienst-details /-->' : '<!-- wp:bgds/activiteit-details /-->' ) );
 };
 $term_id = static fn( string $naam ): int => (int) ( term_exists( $naam, Locaties::TAXONOMIE )['term_id'] ?? 0 );
 update_option( Algemeentab::LOCATIE, "De Schutse\nKerkstraat 1" );
@@ -49,7 +49,7 @@ foreach ( array( 'dienst' => $d, 'activiteit' => $a ) as $naam => $id ) {
 }
 klopt( 'zaal zonder adres heeft geen kaart', array( true, false ), array( str_contains( $h = $pagina( $z ), '<dd>Grote zaal</dd>' ), str_contains( $h, 'google.com/maps' ) ) );
 klopt( 'iCal: naam en adres bij beide', 2, preg_match_all( '/LOCATION:Grote Kerk & toren\\\\, Markt 1 & 2\\\\, Hoogeveen/', str_replace( "\r\n ", '', Ical::kalender( 'alles' ) ) ) );
-klopt( 'lijst toont alleen de naam', array( true, false ), array( str_contains( $h = do_shortcode( '[bgds_activiteiten]' ), '>Grote Kerk &amp; toren<' ), str_contains( $h, 'Markt' ) ) );
+klopt( 'lijst toont alleen de naam', array( true, false ), array( str_contains( $h = zonder_icoon( do_shortcode( '[bgds_activiteiten]' ) ), '>Grote Kerk &amp; toren<' ), str_contains( $h, 'Markt' ) ) );
 $bewaar_adres( 'Plein 2', null, 'Oude Kerk' );
 klopt( 'andere naam en adres gelden overal', array( "Oude Kerk\nPlein 2", 'Oude Kerk', 'Plein 2' ), array( Diensten::gegevens( $d )['locatie'], Activiteiten::gegevens( $a )['locatie'], Activiteiten::gegevens( $a )['adres'] ) );
 

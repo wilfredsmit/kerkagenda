@@ -21,6 +21,10 @@
 	--bgds-ronding: 1;
 	--bgds-schaduw-rust: 9%;
 	--bgds-schaduw-zweef: 16%;
+
+	/* Rand om de kaarten, zie class-kleuren.php. */
+	--bgds-rand-dikte: 1px;
+	--bgds-activiteit-rand-dikte: 1px;
 }
 
 /* De eerste zeven zijn voor diensten; een activiteit gebruikt overal zijn eigen kleuren. */
@@ -34,7 +38,15 @@
 	--bgds-moment: var(--bgds-activiteit-moment);
 	--bgds-kaart: var(--bgds-activiteit-kaart);
 	--bgds-rand: var(--bgds-activiteit-rand);
+	--bgds-rand-dikte: var(--bgds-activiteit-rand-dikte);
 	--bgds-schaduw: var(--bgds-activiteit-schaduw);
+}
+
+/* Icoontje vóór een tekst; het thema kan afbeeldingen als blok tonen. */
+.bgds-icoon {
+	display: inline-block;
+	margin-inline-end: 0.15em;
+	vertical-align: -0.2em;
 }
 
 /* Ruimte om de detailpagina in een klassiek thema; een blokthema regelt dit zelf. */
@@ -173,6 +185,10 @@
 	font-weight: 600;
 	letter-spacing: 0.03em;
 	text-transform: uppercase;
+}
+
+.bgds-pagina__zij .bgds-icoon {
+	color: var(--bgds-accent);
 }
 
 .bgds-pagina__zij dd {

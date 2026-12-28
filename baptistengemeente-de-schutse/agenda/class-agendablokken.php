@@ -175,7 +175,9 @@ final class Agendablokken {
 			'activiteit'     => array(
 				'titel'        => $activiteit ? __( 'Koffieochtend', 'baptistengemeente-de-schutse' ) : __( 'Ochtenddienst', 'baptistengemeente-de-schutse' ),
 				'url'          => '#',
-				'extra'        => $activiteit ? __( 'Grote zaal', 'baptistengemeente-de-schutse' ) : __( 'Naam van de spreker', 'baptistengemeente-de-schutse' ),
+				'spreker'      => $activiteit ? '' : __( 'Naam van de spreker', 'baptistengemeente-de-schutse' ),
+				'locatie'      => $activiteit ? __( 'Grote zaal', 'baptistengemeente-de-schutse' ) : '',
+				'live'         => ! $activiteit,
 				'omschrijving' => $activiteit ? __( 'Iedereen is welkom', 'baptistengemeente-de-schutse' ) : __( 'Thema: voorbeeld', 'baptistengemeente-de-schutse' ),
 			),
 			'dienst'         => ! $activiteit,
@@ -195,20 +197,27 @@ final class Agendablokken {
 	 */
 	private function rij( array $moment ): string {
 		$activiteit = $moment['activiteit'];
-		$extra      = $activiteit['extra'] ?? $activiteit['locatie'];
 		$tekst      = $activiteit['html'] ?? esc_html( $activiteit['omschrijving'] ); // 'html' is al veilig, zie dienst_als_moment().
 		$start      = $moment['start'];
-		$klok       = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 		$pijl       = '<svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+		$extra      = '';
+		foreach ( array( 'spreker', 'locatie' ) as $soort ) {
+			if ( '' !== ( $activiteit[ $soort ] ?? '' ) ) {
+				$extra .= ' <span>' . Icoon::html( $soort ) . '<span>' . esc_html( $activiteit[ $soort ] ) . '</span></span>';
+			}
+		}
+		if ( ! empty( $activiteit['live'] ) ) {
+			$extra .= ' <span class="bgds-kaart__live">' . Icoon::html( 'live' ) . esc_html__( 'Live online', 'baptistengemeente-de-schutse' ) . '</span>';
+		}
 		// Zonder alternatieve tekst: de afbeelding is versiering, de titel staat ernaast.
 		$beeld = isset( $activiteit['id'] ) ? get_the_post_thumbnail( $activiteit['id'], 'medium_large', array( 'alt' => '', 'sizes' => '20rem' ) ) : '';
 		return '<li class="bgds-kaart' . ( empty( $moment['dienst'] ) ? ' is-activiteit' : '' ) . ( '' !== $beeld ? ' met-beeld' : '' ) . ( 'vervalt' === $moment['status'] ? ' is-vervallen' : '' ) . '">'
 			. '<time class="bgds-kaart__datum" datetime="' . esc_attr( $start->format( 'Y-m-d' ) ) . '"><span class="bgds-kaart__dag">' . esc_html( Tijd::toon( $start, 'd' ) ) . '</span> <span class="bgds-kaart__maand">' . esc_html( Tijd::toon( $start, 'M' ) ) . '</span></time>'
 			. '<div class="bgds-kaart__wat"><h3 class="bgds-kaart__titel"><a href="' . esc_url( $activiteit['url'] ) . '">' . esc_html( $activiteit['titel'] ) . '</a></h3>'
-			. '<p class="bgds-kaart__moment">' . $klok . '<span class="bgds-kaart__tijd">' . esc_html(
+			. '<p class="bgds-kaart__moment"><span>' . Icoon::html( 'tijd' ) . '<span class="bgds-kaart__tijd">' . esc_html(
 				/* translators: 1: dag van de week, 2: tijd. */
 				sprintf( __( '%1$s %2$s uur', 'baptistengemeente-de-schutse' ), Tijd::toon( $start, 'l' ), Tijd::tijden( $start, $moment['heeft_eindtijd'] ? $moment['einde'] : null ) )
-			) . '</span>' . ( '' !== $extra ? ' <span aria-hidden="true">·</span> <span>' . esc_html( $extra ) . '</span>' : '' ) . '</p>'
+			) . '</span></span>' . $extra . '</p>'
 			. self::status( $moment )
 			. ( '' !== $tekst ? '<p class="bgds-kaart__tekst">' . $tekst . '</p>' : '' )
 			. '</div>' . ( '' !== $beeld ? '<div class="bgds-kaart__beeld">' . $beeld . '</div>' : '' )
@@ -230,7 +239,7 @@ final class Agendablokken {
 	}
 
 	/**
-	 * Een dienst in dezelfde vorm als een activiteit, met de spreker op de plek van de locatie.
+	 * Een dienst in dezelfde vorm als een activiteit, met daarbij de spreker en of je live kunt meekijken.
 	 * De bijzonderheden staan bewust niet op de kaart; die lees je op de pagina van de dienst.
 	 *
 	 * @param array<string,mixed> $dienst
@@ -242,15 +251,17 @@ final class Agendablokken {
 				'titel'        => wp_strip_all_tags( $dienst['titel'] ),
 				'url'          => $dienst['url'],
 				'id'           => $dienst['id'],
-				'extra'        => $dienst['spreker'],
+				'spreker'      => $dienst['spreker'],
+				'locatie'      => Detailpagina::regel( $dienst['locatie'] ),
+				// Na afloop is er niets meer live te zien.
+				'live'         => $dienst['livestream'] && '' !== Dienstentab::livestream() && $dienst['einde'] > Tijd::nu(),
 				'html'         => implode(
 					"\n",
 					array_filter(
 						array(
-							esc_html( Diensten::elders( $dienst ) ),
 							/* translators: %s: thema van de dienst. */
 							'' !== $dienst['thema'] ? esc_html( sprintf( __( 'Thema: %s', 'baptistengemeente-de-schutse' ), $dienst['thema'] ) ) : '',
-							esc_html( Diensten::met( $dienst ) ),
+							'' !== $dienst['medewerking'] ? Icoon::html( 'medewerking' ) . esc_html( Diensten::met( $dienst ) ) : '',
 						)
 					)
 				),

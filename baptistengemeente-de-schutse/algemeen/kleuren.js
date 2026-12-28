@@ -31,6 +31,12 @@
 
 	$( '[data-vorm]' ).on( 'input', ( event ) => vorm( event.target ) ).each( ( nummer, schuif ) => vorm( schuif ) );
 
+	$( '[data-dikte]' ).on( 'input', ( event ) => {
+		const schuif = event.target;
+		schuif.parentNode.querySelector( 'output' ).textContent = schuif.value + ' px';
+		voorbeeld.style.setProperty( '--bgds-' + schuif.dataset.dikte + '-dikte', schuif.value + 'px' );
+	} );
+
 	$( '.bgds-kleur' ).each( function () {
 		const veld = this;
 		let kleur = veld.value;

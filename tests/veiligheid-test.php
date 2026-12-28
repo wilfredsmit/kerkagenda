@@ -46,7 +46,7 @@ klopt( 'bladerlinks blijven op de eigen site', array( 2, 0 ), array( count( $lin
 $e = bewaar( Diensten::TYPE, array( 'datum' => $dag, 'begintijd' => '08:00', 'locatie' => locatie( 'Grote Kerk', 'Markt 1' ) ), 'Elders' );
 foreach ( array( '[bgds_agenda]', '[bgds_overzicht]', '[bgds_eerstvolgende_dienst]' ) as $kort ) {
 	$_GET['bgds_maand'] = substr( $dag, 0, 7 );
-	klopt( "andere locatie in $kort", true, str_contains( do_shortcode( $kort ), 'Locatie: Grote Kerk, Markt 1' ) );
+	klopt( "andere locatie in $kort", true, str_contains( str_replace( 'Locatie: ', '', do_shortcode( $kort ) ), 'Grote Kerk, Markt 1</' ) );
 }
 klopt( 'andere locatie in iCal', true, str_contains( Ical::kalender( 'diensten' ), 'LOCATION:Grote Kerk\, Markt 1' ) );
 

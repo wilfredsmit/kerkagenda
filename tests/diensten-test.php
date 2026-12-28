@@ -92,7 +92,7 @@ klopt( 'lijst met onzin-instelling', true, str_contains( do_blocks( '<!-- wp:bgd
 $regel = static function ( array $velden ) use ( $a ): array {
 	dienst( $velden + array( 'datum' => '2027-03-28', 'begintijd' => '10:00' ), 'Ochtenddienst', 'redacteur', true, $a );
 	return array_map(
-		static fn( string $blok ): string => preg_match( '#bgds-(?:lijst__extra|dienst__gegevensregel)">([^<]*)<#', do_blocks( "<!-- wp:bgds/$blok /-->" ), $t ) ? $t[1] : '',
+		static fn( string $blok ): string => preg_match( '#bgds-(?:lijst__extra|dienst__gegevensregel)">([^<]*)<#', zonder_icoon( do_blocks( "<!-- wp:bgds/$blok /-->" ) ), $t ) ? $t[1] : '',
 		array( 'eerstvolgende-dienst', 'dienstenlijst {"aantal":1}' )
 	);
 };
@@ -123,7 +123,7 @@ klopt( 'vinkje weer uit', false, Diensten::gegevens( $a )['livestream'] );
 $pagina = static function ( int $id ): string {
 	$GLOBALS['post'] = get_post( $id );
 	setup_postdata( $GLOBALS['post'] );
-	return do_blocks( '<!-- wp:bgds/dienst-details /-->' );
+	return zonder_icoon( do_blocks( '<!-- wp:bgds/dienst-details /-->' ) );
 };
 $d = dienst( $basis, 'Kaal & <i>goed</i>' );
 klopt( 'kale pagina: titel veilig, geen lege onderdelen', array( true, false, false, false, false ), array( str_contains( $pagina( $d ), '<h1 class="bgds-pagina__titel">Kaal &#038; goed</h1>' ), str_contains( $pagina( $d ), '<h2>' ), str_contains( $pagina( $d ), 'Locatie' ), str_contains( $pagina( $d ), 'Spreker' ), str_contains( $pagina( $d ), 'pagina__beeld' ) ) );

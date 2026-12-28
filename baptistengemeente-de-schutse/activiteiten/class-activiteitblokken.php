@@ -41,7 +41,7 @@ final class Activiteitblokken {
 				esc_url( $activiteit['url'] ),
 				esc_html( $activiteit['titel'] ),
 				Agendablokken::status( $moment ),
-				'' !== $activiteit['locatie'] ? '<span class="bgds-lijst__extra">' . esc_html( $activiteit['locatie'] ) . '</span>' : ''
+				'' !== $activiteit['locatie'] ? '<span class="bgds-lijst__extra">' . Icoon::html( 'locatie' ) . esc_html( $activiteit['locatie'] ) . '</span>' : ''
 			);
 		}
 		return '<ul ' . get_block_wrapper_attributes( array( 'class' => 'bgds-lijst' ) ) . '>' . $items . '</ul>';
@@ -69,7 +69,7 @@ final class Activiteitblokken {
 		$foto = Lijstafbeelding::html( $post_id, Locaties::TAXONOMIE );
 		// Zonder adres is een locatie meestal een zaal in de kerk; daar heeft een kaart geen zin.
 		$zij .= '' !== $activiteit['locatie'] && '' === $activiteit['adres']
-			? Detailpagina::gegeven( __( 'Locatie', 'baptistengemeente-de-schutse' ), esc_html( $activiteit['locatie'] ) . $foto )
+			? Detailpagina::gegeven( __( 'Locatie', 'baptistengemeente-de-schutse' ), esc_html( $activiteit['locatie'] ) . $foto, 'locatie' )
 			: Detailpagina::adres( '' !== $activiteit['locatie'] ? $activiteit['locatie'] . "\n" . $activiteit['adres'] : Algemeentab::locatie(), $foto );
 
 		// Ook bij een eenmalige activiteit, want die kan vervallen of verplaatst zijn.

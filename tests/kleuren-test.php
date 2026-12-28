@@ -30,14 +30,24 @@ $bewaar( array( 'knop' => '#654321', 'knop-transparant' => '50', 'vlak-transpara
 klopt( 'transparante knop', '.bgds-abonneren .wp-element-button,.bgds-video .wp-element-button{background:#65432180}', Kleuren::css() );
 klopt( 'foute transparantie als array', array(), $bewaar( array( 'vlak-transparant' => array( '5' ) ) ) );
 
+// Dikte van de rand.
+klopt( 'dikte: alleen randen, begrensd, standaard niet bewaard', array( 'rand-dikte' => 10, 'activiteit-rand-dikte' => 0 ), $bewaar( array( 'rand' => '#e9e7e1', 'rand-dikte' => '99', 'activiteit-rand-dikte' => '-3', 'accent-dikte' => '5' ) ) );
+klopt( 'dikte in CSS', ':root{--bgds-rand-dikte:10px;--bgds-activiteit-rand-dikte:0px;}', Kleuren::css() );
+klopt( 'dikte 1 of onzin is de standaard', array(), $bewaar( array( 'rand-dikte' => '1', 'activiteit-rand-dikte' => array( '5' ) ) ) );
+$bewaar( array( 'rand-dikte' => '4', 'rand' => '#1e73be' ) );
+$bewaar( array( '_tab' => 'activiteiten', 'activiteit-rand-dikte' => '2' ) );
+klopt( 'elk tabblad zijn eigen dikte', array( 'rand' => '#1e73be', 'rand-dikte' => 4, 'activiteit-rand-dikte' => 2 ), get_option( Kleuren::OPTIE ) );
+klopt( 'dikte en kleur in CSS', ':root{--bgds-rand-dikte:4px;--bgds-rand:#1e73be;--bgds-activiteit-rand-dikte:2px;}', Kleuren::css() );
+
 // Ook als er buiten het formulier om iets fouts in de database staat.
 remove_all_filters( 'sanitize_option_' . Kleuren::OPTIE );
-update_option( Kleuren::OPTIE, array( 'accent' => '#fff}</style><script>', 'vlak' => array(), 'titel' => '#000000' ) );
+update_option( Kleuren::OPTIE, array( 'accent' => '#fff}</style><script>', 'vlak' => array(), 'titel' => '#000000', 'rand-dikte' => '3px;}</style>' ) );
 klopt( 'foute waarde in database komt niet in CSS', ':root{--bgds-titel:#000000;}', Kleuren::css() );
 
 // Standaardkleuren in PHP en CSS gelijk, en elke variabele heeft een instelling.
 $css = implode( "\n", array_map( 'file_get_contents', glob( WP_PLUGIN_DIR . '/baptistengemeente-de-schutse/*/stijl.css' ) ) );
 preg_match_all( '/^\t--bgds-([a-z-]+): (#[0-9a-f]{6});$/m', $css, $t );
+klopt( 'standaarddikte gelijk aan stijl.css', 2, preg_match_all( '/^\t--bgds-(activiteit-)?rand-dikte: ' . ( new ReflectionClass( Kleuren::class ) )->getConstant( 'DIKTE' ) . 'px;$/m', $css ) );
 $velden = array_filter( array_map( static fn( array $v ): string => $v[1], ( new ReflectionMethod( Kleuren::class, 'velden' ) )->invoke( null ) ) );
 klopt( 'standaardkleuren gelijk aan stijl.css', array_combine( $t[1], $t[2] ), $velden );
 klopt( 'geen vaste kleuren buiten de variabelen', 0, preg_match( '/#[0-9a-f]{3,8}\b|rgba?\(/', preg_replace( '/^\t--bgds-[a-z-]+: #[0-9a-f]{6};$/m', '', $css ) ) );
@@ -48,7 +58,7 @@ foreach ( array( 'agenda', 'algemeen', 'diensten', 'activiteiten' ) as $_GET['ta
 	Instellingen::pagina();
 }
 $html = ob_get_clean();
-klopt( 'redacteur ziet 19 kleurvelden en 8 schuiven', array( 19, 8 ), array( substr_count( $html, 'class="bgds-kleur"' ), substr_count( $html, 'type="range"' ) ) );
+klopt( 'redacteur ziet 19 kleurvelden en 10 schuiven', array( 19, 10 ), array( substr_count( $html, 'class="bgds-kleur"' ), substr_count( $html, 'type="range"' ) ) );
 $_GET['tab'] = 'agenda';
 ob_start();
 Instellingen::pagina();

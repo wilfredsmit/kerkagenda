@@ -60,9 +60,9 @@ final class Detailpagina {
 			. esc_html__( 'Terug', 'baptistengemeente-de-schutse' ) . '</a>';
 	}
 
-	/** Kopje met waarde in de zijkolom; de waarde is al ge-escaped. */
-	public static function gegeven( string $label, string $waarde ): string {
-		return '<div><dt>' . esc_html( $label ) . '</dt><dd>' . $waarde . '</dd></div>';
+	/** Kopje met waarde in de zijkolom, eventueel met een naam uit Icoon; de waarde is al ge-escaped. */
+	public static function gegeven( string $label, string $waarde, string $icoon = '' ): string {
+		return '<div><dt>' . ( '' !== $icoon ? Icoon::html( $icoon ) : '' ) . esc_html( $label ) . '</dt><dd>' . $waarde . '</dd></div>';
 	}
 
 	/** Datum met de tijden eronder. */
@@ -86,7 +86,8 @@ final class Detailpagina {
 			__( 'Locatie', 'baptistengemeente-de-schutse' ),
 			nl2br( esc_html( $adres ) ) . $beeld . '<span class="bgds-pagina__knoppen">'
 				. self::knop( 'https://www.google.com/maps/search/?api=1&query=' . $zoek, __( 'Toon kaart', 'baptistengemeente-de-schutse' ) )
-				. self::knop( 'https://www.google.com/maps/dir/?api=1&destination=' . $zoek, __( 'Route', 'baptistengemeente-de-schutse' ) ) . '</span>'
+				. self::knop( 'https://www.google.com/maps/dir/?api=1&destination=' . $zoek, __( 'Route', 'baptistengemeente-de-schutse' ) ) . '</span>',
+			'locatie'
 		);
 	}
 

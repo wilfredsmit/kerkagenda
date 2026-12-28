@@ -201,7 +201,7 @@ a.bgds-maand__knop:focus-visible {
 
 .bgds-leeg,
 .bgds-kaart {
-	border: 1px solid var(--bgds-rand);
+	border: var(--bgds-rand-dikte) solid var(--bgds-rand);
 	border-radius: calc(24px * var(--bgds-ronding));
 	background: var(--bgds-kaart);
 	box-shadow: 0 8px 20px color-mix(in srgb, var(--bgds-schaduw) var(--bgds-schaduw-rust), transparent);
@@ -313,15 +313,40 @@ a.bgds-maand__knop:focus-visible {
 }
 
 .bgds-kaart__moment {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.1em 1em;
+	align-items: center;
 	margin-block-start: 0.2em;
 	color: var(--bgds-moment);
 	font-size: 0.9375em;
 }
 
-.bgds-kaart__moment svg {
-	margin-inline-end: 0.4em;
+.bgds-kaart .bgds-icoon {
 	color: var(--bgds-accent);
-	vertical-align: -0.2em;
+}
+
+/* Een lang adres loopt naast het icoontje door, niet eronder. */
+.bgds-kaart__moment > span {
+	display: flex;
+	gap: 0.35em;
+	min-width: 0;
+}
+
+.bgds-kaart__moment .bgds-icoon {
+	flex: none;
+	margin: 0.1em 0 0;
+}
+
+/* Een dienst waarbij je online kunt meekijken. */
+.bgds-kaart__live {
+	padding: 0.1em 0.7em 0.1em 0.5em;
+	border-radius: calc(1em * var(--bgds-ronding));
+	background: var(--bgds-vlak);
+	color: var(--bgds-accent);
+	font-size: 0.875em;
+	font-weight: 700;
+	white-space: nowrap;
 }
 
 .bgds-kaart__tekst {

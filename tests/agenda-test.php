@@ -134,7 +134,7 @@ wp_update_post( array( 'ID' => $d1, 'post_status' => 'draft' ) );
 klopt( 'concept niet in de agenda', false, str_contains( $maand( '' ), 'Ochtenddienst' ) );
 $GLOBALS['post'] = get_post( $bid );
 setup_postdata( $GLOBALS['post'] );
-$html = do_blocks( '<!-- wp:bgds/activiteit-details /-->' );
+$html = zonder_icoon( do_blocks( '<!-- wp:bgds/activiteit-details /-->' ) );
 klopt( 'detailpagina: alleen de eerstvolgende keer', array( 1, true ), array( substr_count( $html, 'bgds-pagina__moment' ), str_contains( $html, '<dt>Eerstvolgende keer</dt>' ) ) );
 klopt( 'detailpagina: titel veilig', true, str_contains( $html, 'Bidstond &#038; meer</h1>' ) );
 klopt( 'detailpagina: zaal zonder kaart', array( true, false ), array( str_contains( $html, '<dt>Locatie</dt><dd>Zaal 1</dd>' ), str_contains( $html, 'google.com/maps' ) ) );
@@ -142,7 +142,7 @@ update_option( DeSchutse\Algemeentab::LOCATIE, "De Schutse\nHoogeveen" );
 $een = bewaar( Activiteiten::TYPE, array( 'datum' => '2027-01-15', 'begintijd' => '18:00', 'omschrijving' => "Neem & deel\n\nTot dan" ), 'Maaltijd' );
 $GLOBALS['post'] = get_post( $een );
 setup_postdata( $GLOBALS['post'] );
-$html = do_blocks( '<!-- wp:bgds/activiteit-details /-->' );
+$html = zonder_icoon( do_blocks( '<!-- wp:bgds/activiteit-details /-->' ) );
 klopt( 'eenmalig: kerkadres met kaart, alinea\'s, geen datalijst', array( true, 2, false ), array( str_contains( $html, 'maps/search/?api=1&#038;query=De%20Schutse%2C%20Hoogeveen"' ), substr_count( substr( $html, strpos( $html, '<h2>' ) ), '<p>' ), str_contains( $html, 'Eerstvolgende keer' ) ) );
 // Hier telt de echte datum van vandaag, dus rekenen we vooruit.
 $dag    = static fn( int $n ): string => Tijd::nu()->modify( "+$n days" )->format( 'Y-m-d' );

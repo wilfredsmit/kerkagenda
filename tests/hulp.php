@@ -7,6 +7,10 @@ function klopt( string $naam, $verwacht, $echt ): void {
 	$fout += $ok ? 0 : 1;
 	echo ( $ok ? 'ok    ' : 'FOUT  ' ) . $naam . ( $ok ? '' : ' verwacht ' . var_export( $verwacht, true ) . ' kreeg ' . var_export( $echt, true ) ) . "\n";
 }
+/** De tekst eromheen telt; de icoontjes zelf controleert icoon-test.php. */
+function zonder_icoon( string $html ): string {
+	return (string) preg_replace( '#<svg class="bgds-icoon".*?</svg> #s', '', $html );
+}
 function klaar(): void {
 	global $fout;
 	echo $fout ? "\n$fout test(s) mislukt\n" : "\nAlles geslaagd\n";

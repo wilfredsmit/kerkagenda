@@ -41,7 +41,7 @@ final class Activiteitentab extends Instellingentab {
 		return array(
 			__( 'Kaarten van activiteiten', 'baptistengemeente-de-schutse' ) => Kleuren::kaart( true ),
 			__( 'Activiteiten die vervallen', 'baptistengemeente-de-schutse' ) => array(
-				'vervallen-accent' => array( __( 'Datum, klokje en "Details"', 'baptistengemeente-de-schutse' ), '#5f6368' ),
+				'vervallen-accent' => array( __( 'Datum, icoontjes en "Details"', 'baptistengemeente-de-schutse' ), '#5f6368' ),
 				'vervallen-vlak'   => array( __( 'Vakje achter de datum', 'baptistengemeente-de-schutse' ), '#ececec' ),
 			),
 		);
