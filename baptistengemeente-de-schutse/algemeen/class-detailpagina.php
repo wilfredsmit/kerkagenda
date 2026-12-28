@@ -31,8 +31,9 @@ final class Detailpagina {
 	 * @param string $onder Datum en tijd onder de titel, nog niet ge-escaped.
 	 * @param string $tekst HTML, al ge-escaped.
 	 * @param string $zij   Uitkomsten van gegeven() en adres().
+	 * @param string $knop  Uitkomst van knop(), boven aan de zijkolom.
 	 */
-	public static function html( int $post_id, string $onder = '', string $tekst = '', string $zij = '' ): string {
+	public static function html( int $post_id, string $onder = '', string $tekst = '', string $zij = '', string $knop = '' ): string {
 		$html = '<h1 class="bgds-pagina__titel">' . esc_html( wp_strip_all_tags( get_the_title( $post_id ) ) ) . '</h1>';
 		// Alleen op de eigen pagina; met de code [bgds_details] op een andere pagina is er niets om naar terug te gaan.
 		if ( is_singular( array( Diensten::TYPE, Activiteiten::TYPE ) ) && get_queried_object_id() === $post_id ) {
@@ -44,6 +45,7 @@ final class Detailpagina {
 				. ( '' !== $beeld ? '<div class="bgds-pagina__beeld">' . $beeld . '</div>' : '' ) . '</header>';
 			$tekst = '' !== $tekst ? '<div class="bgds-pagina__tekst"><h2>' . esc_html__( 'Details', 'baptistengemeente-de-schutse' ) . '</h2>' . $tekst . '</div>' : '';
 			$zij   = '' !== $zij ? '<dl class="bgds-pagina__zij">' . $zij . '</dl>' : '';
+			$zij   = '' !== $knop . $zij ? '<div class="bgds-pagina__kolom">' . $knop . $zij . '</div>' : '';
 			$html .= '' !== $tekst . $zij ? '<div class="bgds-pagina__inhoud">' . $tekst . $zij . '</div>' : '';
 		}
 		if ( post_password_required( $post_id ) ) {
@@ -91,7 +93,9 @@ final class Detailpagina {
 		);
 	}
 
-	public static function knop( string $url, string $tekst ): string {
-		return '<a class="bgds-pagina__knop" href="' . esc_url( $url ) . '" rel="noopener">' . esc_html( $tekst ) . '</a>';
+	/** Knop, eventueel met een naam uit Icoon; die krijgt dan de kleuren van het label op de kaart. */
+	public static function knop( string $url, string $tekst, string $icoon = '' ): string {
+		return '<a class="bgds-pagina__knop' . ( '' !== $icoon ? ' is-' . $icoon : '' ) . '" href="' . esc_url( $url ) . '" rel="noopener">'
+			. ( '' !== $icoon ? Icoon::html( $icoon ) : '' ) . esc_html( $tekst ) . '</a>';
 	}
 }

@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.35.0
+Stable tag: 1.35.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,9 @@ Dat werkt met WP-Optimize, WP Super Cache, W3 Total Cache, WP Fastest Cache, Lit
 Een andere cacheplug-in, of een cache van de hosting zonder een van deze plug-ins, wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.35.1 =
+* Op de pagina van een dienst staat de knop "Bekijk de dienst online" nu rechts bovenaan, boven de spreker, met het icoontje van "Live online". Op een telefoon staat de knop onder de tekst.
 
 = 1.35.0 =
 * Bij de spreker, medewerking en locatie staat overal op de website een icoontje.

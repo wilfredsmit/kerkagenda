@@ -95,9 +95,6 @@ final class Dienstblokken {
 			$tekst .= '<p><strong>' . esc_html( sprintf( __( 'Thema: %s', 'baptistengemeente-de-schutse' ), $dienst['thema'] ) ) . '</strong></p>';
 		}
 		$tekst .= wpautop( Opmaak::html( $dienst['bijzonderheden'] ) );
-		if ( $dienst['livestream'] ) {
-			$tekst .= '<p>' . Detailpagina::knop( Dienstentab::livestream(), __( 'Bekijk de dienst online', 'baptistengemeente-de-schutse' ) ) . '</p>';
-		}
 		if ( '' !== $dienst['video'] ) {
 			/* translators: %s: naam van de dienst. */
 			$tekst .= Video::html( $dienst['video'], sprintf( __( 'Video van %s', 'baptistengemeente-de-schutse' ), wp_strip_all_tags( $dienst['titel'] ) ) );
@@ -113,7 +110,10 @@ final class Dienstblokken {
 			$zij .= Detailpagina::gegeven( __( 'Medewerking', 'baptistengemeente-de-schutse' ), esc_html( $dienst['medewerking'] ) . Lijstafbeelding::html( $post_id, Medewerking::TAXONOMIE ), 'medewerking' );
 		}
 		$zij .= Detailpagina::adres( '' !== $dienst['locatie'] ? $dienst['locatie'] : Algemeentab::locatie(), Lijstafbeelding::html( $post_id, Locaties::TAXONOMIE ) );
-		return Detailpagina::html( $post_id, $moment, $tekst, $zij );
+		$knop = $dienst['livestream'] && '' !== Dienstentab::livestream()
+			? Detailpagina::knop( Dienstentab::livestream(), __( 'Bekijk de dienst online', 'baptistengemeente-de-schutse' ), 'live' )
+			: '';
+		return Detailpagina::html( $post_id, $moment, $tekst, $zij, $knop );
 	}
 
 	/** @param array<string,mixed> $dienst */

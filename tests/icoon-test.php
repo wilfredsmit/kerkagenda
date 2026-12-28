@@ -31,17 +31,20 @@ klopt( 'kaart: teksten veilig', array( true, true, true, true ), array( str_cont
 klopt( 'icoontjes zijn verborgen voor schermlezers', substr_count( $kaart(), '<svg' ), substr_count( $kaart(), 'focusable="false"' ) );
 klopt( 'tekstblok', array( 'spreker', 'medewerking', 'locatie' ), $iconen( do_shortcode( '[bgds_eerstvolgende_dienst]' ) ) );
 klopt( 'lijst', array( 'spreker' ), $iconen( do_shortcode( '[bgds_diensten]' ) ) );
-klopt( 'detailpagina', array( 'spreker', 'medewerking', 'locatie' ), $iconen( $pagina( $id, 'dienst-details' ) ) );
+klopt( 'detailpagina', array( 'live', 'spreker', 'medewerking', 'locatie' ), $iconen( $pagina( $id, 'dienst-details' ) ) );
+klopt( 'detailpagina: knop boven de spreker, niet in de tekst', 1, preg_match( '#<strong>Thema: Licht</strong></p>\s*</div><div class="bgds-pagina__kolom"><a class="bgds-pagina__knop is-live" href="https://[^"]+" rel="noopener">Bekijk de dienst online</a><dl class="bgds-pagina__zij"><div><dt>Spreker</dt>#', zonder_icoon( $pagina( $id, 'dienst-details' ) ) ) );
 
 // Live alleen met het vinkje, met een adres en zolang de dienst niet voorbij is.
 bewaar( Diensten::TYPE, array( 'livestream' => '' ) + $velden, 'Dienst', 'redacteur', $id );
+klopt( 'detailpagina zonder vinkje: geen knop', false, str_contains( $pagina( $id, 'dienst-details' ), 'is-live' ) );
 klopt( 'zonder vinkje niet live', array( 'tijd', 'spreker', 'locatie', 'medewerking' ), $iconen( $kaart() ) );
 bewaar( Diensten::TYPE, array( 'livestream' => '', 'video' => 'https://youtu.be/abcdefghijk' ) + $velden, 'Dienst', 'redacteur', $id );
 klopt( 'alleen een opname is niet live', false, in_array( 'live', $iconen( $kaart() ), true ) );
 bewaar( Diensten::TYPE, $basis + array( 'livestream' => '1' ), 'Dienst', 'redacteur', $id );
+klopt( 'detailpagina met alleen de knop', array( true, false, false ), array( str_contains( $pagina( $id, 'dienst-details' ), 'is-live' ), str_contains( $pagina( $id, 'dienst-details' ), '<dl' ), str_contains( $pagina( $id, 'dienst-details' ), '<h2>' ) ) );
 klopt( 'zonder spreker en locatie wel live', array( 'tijd', 'live' ), $iconen( $kaart() ) );
 update_option( Dienstentab::LIVESTREAM, '' );
-klopt( 'zonder adres niet live', array( 'tijd' ), $iconen( $kaart() ) );
+klopt( 'zonder adres niet live', array( array( 'tijd' ), array() ), array( $iconen( $kaart() ), $iconen( $pagina( $id, 'dienst-details' ) ) ) );
 delete_option( Dienstentab::LIVESTREAM );
 wp_delete_post( $id, true );
 bewaar( Diensten::TYPE, array( 'datum' => $dag( -2 ), 'livestream' => '1', 'spreker' => 'ds. C' ) + $basis, 'Voorbij' );
