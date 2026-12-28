@@ -42,7 +42,7 @@ $echt = array_values( array_filter( array_keys( $shortcode_tags ), static fn( st
 $uitgelegd = array_values( array_unique( $namen[1] ) );
 sort( $echt );
 sort( $uitgelegd );
-klopt( 'elke code heeft uitleg en bestaat', array( 8, $echt ), array( count( $echt ), $uitgelegd ) );
+klopt( 'elke code heeft uitleg en bestaat', array( 7, $echt ), array( count( $echt ), $uitgelegd ) );
 foreach ( array( 'algemeen', 'diensten', 'activiteiten' ) as $tab ) {
 	klopt( "geen codes op tab $tab", false, str_contains( $toon( $tab ), '[bgds_' ) );
 }
@@ -100,19 +100,8 @@ klopt( 'activiteiten: aantal, volgorde, vervallen, geen diensten', array( 3, tru
 klopt( 'activiteiten: locatie ge-escaped of opgeschoond', false, str_contains( $html, '<b>' ) );
 klopt( 'activiteiten: standaard 10', 10, substr_count( do_shortcode( '[bgds_activiteiten]' ), '<li' ) );
 
-klopt( 'geen vakanties', true, str_contains( do_shortcode( '[bgds_vakanties]' ), 'nog geen vakanties' ) );
-$vak = static fn( int $van, int $tot, string $titel ): int => bewaar( Vakanties::TYPE, array( 'begindatum' => $dag( $van ), 'einddatum' => $dag( $tot ) ), $titel );
-$vak( 40, 50, 'Later &lt;script&gt;' );
-$vak( -5, 0, 'Vandaag laatste dag' );
-$vak( -9, -1, 'Voorbij' );
-$vak( 20, 20, 'Een dag' );
-wp_update_post( array( 'ID' => $vak( 21, 22, 'Concept' ), 'post_status' => 'draft' ) );
-$html = do_shortcode( '[bgds_vakanties]' );
-preg_match_all( '#</span>([^<]*)</li>#', $html, $namen );
-klopt( 'vakanties: lopend en komend, op volgorde', array( 'Vandaag laatste dag', 'Een dag' ), array_slice( $namen[1], 0, 2 ) );
-klopt( 'vakanties: drie, één zonder t/m, geen link of script', array( 3, 2, false ), array( substr_count( $html, '<li' ), substr_count( $html, ' t/m ' ), str_contains( $html, '<a ' ) || str_contains( $html, '<script' ) ) );
-klopt( 'vakanties: aantal', 1, substr_count( do_shortcode( '[bgds_vakanties aantal="1"]' ), '<li' ) );
-foreach ( array( 'bgds/activiteitenlijst', 'bgds/vakanties', 'bgds/agenda', 'bgds/abonneren', 'bgds/dienstenlijst', 'bgds/eerstvolgende-dienst', 'bgds/dienst-details', 'bgds/activiteit-details' ) as $naam ) {
+klopt( 'code en blok Vakanties zijn vervallen', array( false, false ), array( shortcode_exists( 'bgds_vakanties' ), WP_Block_Type_Registry::get_instance()->is_registered( 'bgds/vakanties' ) ) );
+foreach ( array( 'bgds/activiteitenlijst', 'bgds/agenda', 'bgds/abonneren', 'bgds/dienstenlijst', 'bgds/eerstvolgende-dienst', 'bgds/dienst-details', 'bgds/activiteit-details' ) as $naam ) {
 	$blok  = WP_Block_Type_Registry::get_instance()->get_registered( $naam );
 	$mist  = array_filter( $blok->editor_script_handles, static fn( string $h ): bool => ! wp_script_is( $h, 'registered' ) || ! is_file( WP_PLUGIN_DIR . explode( '/plugins', strtok( wp_scripts()->registered[ $h ]->src, '?' ) )[1] ) );
 	$mist += array_filter( $blok->style_handles, static fn( string $h ): bool => ! wp_style_is( $h, 'registered' ) || ! is_file( WP_PLUGIN_DIR . explode( '/plugins', strtok( wp_styles()->registered[ $h ]->src, '?' ) )[1] ) );

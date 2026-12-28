@@ -80,7 +80,6 @@ Voor elk onderdeel is er een blok in de editor. Op plekken waar dat niet kan, ge
 | `[bgds_diensten]` | De komende diensten als lijst |
 | `[bgds_diensten weergave="kaart"]` | De komende diensten als kaarten |
 | `[bgds_activiteiten]` | De komende activiteiten |
-| `[bgds_vakanties]` | De lopende en komende vakanties |
 | `[bgds_abonneren]` | Knop om op de agenda te abonneren |
 
 Alle codes met hun mogelijkheden staan in het beheer bij **Kerkagenda → Instellingen**.

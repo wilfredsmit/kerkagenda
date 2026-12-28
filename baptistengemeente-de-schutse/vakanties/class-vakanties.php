@@ -120,46 +120,4 @@ final class Vakanties extends Inhoudstype {
 		}
 		return $periodes;
 	}
-
-	/**
-	 * Gepubliceerde vakanties die nog niet voorbij zijn, de eerste bovenaan.
-	 *
-	 * @return array<int,array{titel:string,van:\DateTimeImmutable,tot:\DateTimeImmutable}>
-	 */
-	public static function komend( int $aantal, ?\DateTimeImmutable $nu = null ): array {
-		$ids       = get_posts(
-			array(
-				'post_type'      => self::TYPE,
-				'post_status'    => 'publish',
-				'has_password'   => false,
-				'posts_per_page' => $aantal,
-				'fields'         => 'ids',
-				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- klein aantal vakanties.
-					'start' => array(
-						'key'     => self::META_START,
-						'compare' => 'EXISTS',
-					),
-					'einde' => array(
-						'key'     => self::META['einddatum'],
-						'value'   => ( $nu ?? Tijd::nu() )->setTimezone( Tijd::zone() )->format( 'Y-m-d' ),
-						'compare' => '>=',
-					),
-				),
-				'orderby'        => array( 'start' => 'ASC' ),
-			)
-		);
-		$vakanties = array();
-		foreach ( self::laad( $ids ) as $id ) {
-			$van = Tijd::lees( get_post_meta( $id, self::META['begindatum'], true ) . ' 00:00' );
-			$tot = Tijd::lees( get_post_meta( $id, self::META['einddatum'], true ) . ' 00:00' );
-			if ( $van && $tot ) {
-				$vakanties[] = array(
-					'titel' => wp_strip_all_tags( get_the_title( $id ) ),
-					'van'   => $van,
-					'tot'   => $tot,
-				);
-			}
-		}
-		return $vakanties;
-	}
 }

@@ -3,6 +3,7 @@
 	--bgds-accent: #8a5d22;
 	--bgds-vlak: #f4e9da;
 	--bgds-titel: #1a1a1a;
+	--bgds-tekst: #1a1a1a;
 	--bgds-moment: #50504c;
 	--bgds-kaart: #ffffff;
 	--bgds-rand: #e9e7e1;
@@ -10,6 +11,7 @@
 	--bgds-activiteit-accent: #8a5d22;
 	--bgds-activiteit-vlak: #f4e9da;
 	--bgds-activiteit-titel: #1a1a1a;
+	--bgds-activiteit-tekst: #1a1a1a;
 	--bgds-activiteit-moment: #50504c;
 	--bgds-activiteit-kaart: #ffffff;
 	--bgds-activiteit-rand: #e9e7e1;
@@ -27,7 +29,7 @@
 	--bgds-activiteit-rand-dikte: 1px;
 }
 
-/* De eerste zeven zijn voor diensten; een activiteit gebruikt overal zijn eigen kleuren. */
+/* De eerste acht zijn voor diensten; een activiteit gebruikt overal zijn eigen kleuren. */
 .bgds-kaart.is-activiteit,
 .bgds-pagina.is-activiteit,
 .bgds-mini.is-activiteit,
@@ -35,6 +37,7 @@
 	--bgds-accent: var(--bgds-activiteit-accent);
 	--bgds-vlak: var(--bgds-activiteit-vlak);
 	--bgds-titel: var(--bgds-activiteit-titel);
+	--bgds-tekst: var(--bgds-activiteit-tekst);
 	--bgds-moment: var(--bgds-activiteit-moment);
 	--bgds-kaart: var(--bgds-activiteit-kaart);
 	--bgds-rand: var(--bgds-activiteit-rand);

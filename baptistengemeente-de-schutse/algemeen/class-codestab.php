@@ -44,10 +44,6 @@ final class Codestab extends Instellingentab {
 				'[bgds_details id="123"]'        => __( 'Hetzelfde voor één vaste dienst of activiteit. De juiste code staat bij het bewerken in het vak Publiceren.', 'baptistengemeente-de-schutse' ),
 				'[bgds_details breedte="breed"]' => __( 'Breder dan de tekst eromheen, als het thema dat ondersteunt. Kan ook samen met een nummer.', 'baptistengemeente-de-schutse' ),
 			),
-			__( 'Vakanties', 'baptistengemeente-de-schutse' ) => array(
-				'[bgds_vakanties]'            => __( 'De lopende en komende vakanties, met de eerste en laatste dag', 'baptistengemeente-de-schutse' ),
-				'[bgds_vakanties aantal="1"]' => __( 'Alleen de lopende of eerstvolgende vakantie', 'baptistengemeente-de-schutse' ),
-			),
 		);
 	}
 

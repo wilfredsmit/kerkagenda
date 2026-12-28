@@ -39,6 +39,11 @@ $bewaar( array( '_tab' => 'activiteiten', 'activiteit-rand-dikte' => '2' ) );
 klopt( 'elk tabblad zijn eigen dikte', array( 'rand' => '#1e73be', 'rand-dikte' => 4, 'activiteit-rand-dikte' => 2 ), get_option( Kleuren::OPTIE ) );
 klopt( 'dikte en kleur in CSS', ':root{--bgds-rand-dikte:4px;--bgds-rand:#1e73be;--bgds-activiteit-rand-dikte:2px;}', Kleuren::css() );
 
+// Titel: op de kaart, op de detailpagina en los van de omschrijving.
+$bewaar( array( 'titel' => '#aa0000', 'paginatitel' => '#bb0000', 'activiteit-titel' => '#00aa00', 'activiteit-paginatitel' => '#00bb00', 'activiteit-tekst' => '#0000aa' ) );
+klopt( 'titelkleuren in CSS', ':root{--bgds-titel:#aa0000;--bgds-activiteit-titel:#00aa00;--bgds-activiteit-tekst:#0000aa;}.bgds-pagina:not(.is-activiteit) .bgds-pagina__titel{color:#bb0000}.bgds-pagina.is-activiteit .bgds-pagina__titel{color:#00bb00}', Kleuren::css() );
+klopt( 'titel detailpagina leeg: geen regel, dus het thema', array(), $bewaar( array( 'paginatitel' => '', 'activiteit-paginatitel' => '' ) ) );
+
 // Ook als er buiten het formulier om iets fouts in de database staat.
 remove_all_filters( 'sanitize_option_' . Kleuren::OPTIE );
 update_option( Kleuren::OPTIE, array( 'accent' => '#fff}</style><script>', 'vlak' => array(), 'titel' => '#000000', 'rand-dikte' => '3px;}</style>' ) );
@@ -49,7 +54,11 @@ $css = implode( "\n", array_map( 'file_get_contents', glob( WP_PLUGIN_DIR . '/ba
 preg_match_all( '/^\t--bgds-([a-z-]+): (#[0-9a-f]{6});$/m', $css, $t );
 klopt( 'standaarddikte gelijk aan stijl.css', 2, preg_match_all( '/^\t--bgds-(activiteit-)?rand-dikte: ' . ( new ReflectionClass( Kleuren::class ) )->getConstant( 'DIKTE' ) . 'px;$/m', $css ) );
 $velden = array_filter( array_map( static fn( array $v ): string => $v[1], ( new ReflectionMethod( Kleuren::class, 'velden' ) )->invoke( null ) ) );
-klopt( 'standaardkleuren gelijk aan stijl.css', array_combine( $t[1], $t[2] ), $velden );
+$gelijk = array_combine( $t[1], $t[2] );
+ksort( $gelijk );
+ksort( $velden );
+klopt( 'standaardkleuren gelijk aan stijl.css', $gelijk, $velden );
+klopt( 'kaarttitel heeft zelf een kleur, sterker dan de koppen van een thema', true, str_contains( $css, ".bgds-kaart .bgds-kaart__titel {\n\tcolor: var(--bgds-titel);" ) );
 klopt( 'geen vaste kleuren buiten de variabelen', 0, preg_match( '/#[0-9a-f]{3,8}\b|rgba?\(/', preg_replace( '/^\t--bgds-[a-z-]+: #[0-9a-f]{6};$/m', '', $css ) ) );
 
 ob_start();
@@ -58,7 +67,7 @@ foreach ( array( 'codes', 'algemeen', 'diensten', 'activiteiten' ) as $_GET['tab
 	Instellingen::pagina();
 }
 $html = ob_get_clean();
-klopt( 'redacteur ziet 19 kleurvelden en 10 schuiven', array( 19, 10 ), array( substr_count( $html, 'class="bgds-kleur"' ), substr_count( $html, 'type="range"' ) ) );
+klopt( 'redacteur ziet 23 kleurvelden en 10 schuiven', array( 23, 10 ), array( substr_count( $html, 'class="bgds-kleur"' ), substr_count( $html, 'type="range"' ) ) );
 $_GET['tab'] = 'codes';
 ob_start();
 Instellingen::pagina();
@@ -75,6 +84,8 @@ $start = static function ( string $van, array $kleuren ): array {
 	return get_option( Kleuren::OPTIE );
 };
 klopt( 'update vanaf 1.32.0 neemt over', array( 'accent' => '#1e73be', 'activiteit-accent' => '#1e73be' ), $start( '1.32.0', array( 'accent' => '#1e73be' ) ) );
+klopt( 'update vanaf 1.36.0: omschrijving houdt de kleur van de titel, een eigen kleur blijft', array( 'titel' => '#aa0000', 'activiteit-titel' => '#00aa00', 'activiteit-tekst' => '#0000aa', 'tekst' => '#aa0000' ), $start( '1.36.0', array( 'titel' => '#aa0000', 'activiteit-titel' => '#00aa00', 'activiteit-tekst' => '#0000aa' ) ) );
+klopt( 'na 1.37.0 verandert de omschrijving niet meer mee', array( 'titel' => '#aa0000' ), $start( '1.37.0.0', array( 'titel' => '#aa0000' ) ) );
 klopt( 'latere update laat kleuren met rust', array( 'accent' => '#1e73be' ), $start( '1.33.0.1', array( 'accent' => '#1e73be' ) ) );
 do_action( 'deactivate_baptistengemeente-de-schutse/kerkagenda.php' );
 klopt( 'uit- en aanzetten ook', array( 'accent' => '#1e73be' ), $start( get_option( 'bgds_versie' ), array( 'accent' => '#1e73be' ) ) );

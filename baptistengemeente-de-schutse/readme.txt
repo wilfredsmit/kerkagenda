@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.36.0
+Stable tag: 1.37.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,6 @@ Alle tijden zijn Nederlandse tijd (Europe/Amsterdam), ook als de website anders 
 * Eerstvolgende dienst
 * Dienstenlijst: komende of afgelopen diensten, eventueel van één spreker
 * Activiteitenlijst: de komende activiteiten
-* Vakanties: lopende en komende vakanties
 * Agenda: per maand de diensten en activiteiten samen
 * Komende diensten en activiteiten: één overzicht, zonder bladeren
 * Abonneer op agenda
@@ -40,7 +39,6 @@ Voor plekken waar je geen blok kunt gebruiken:
 * [bgds_eerstvolgende_dienst weergave="tekst"], weergave is tekst of kaart
 * [bgds_diensten periode="komend" aantal="10" spreker="" weergave="lijst"], periode is komend of afgelopen; weergave is lijst of kaart
 * [bgds_activiteiten aantal="10"]
-* [bgds_vakanties aantal="10"]
 * [bgds_details id="123" breedte="normaal"], zonder id de eerstvolgende dienst; breedte is normaal of breed
 * [bgds_abonneren feed="alles" uitlijning="links"], feed is alles, diensten of agenda; uitlijning is links, midden of rechts
 
@@ -90,6 +88,12 @@ Dat werkt met WP-Optimize, WP Super Cache, W3 Total Cache, WP Fastest Cache, Lit
 Een andere cacheplug-in, of een cache van de hosting zonder een van deze plug-ins, wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.37.0 =
+* De kleur van de titel op de kaart werkt nu ook als het thema koppen een eigen kleur geeft, zoals Divi. Voorheen won de kleur van het thema.
+* Nieuw: een eigen kleur voor de titel op de detailpagina, apart voor diensten en activiteiten. Laat je die leeg, dan geldt de kleur van het thema.
+* De omschrijving op de kaart heeft een eigen kleur en verandert dus niet meer mee met de titel. Een kleur die je al had gekozen, blijft voor beide gelden.
+* De code [bgds_vakanties] en het blok Vakanties zijn vervallen. Vakanties zelf blijven: wekelijkse activiteiten gaan dan niet door.
 
 = 1.36.0 =
 * Alle codes staan bij elkaar op een nieuw tabblad Codes bij Kerkagenda > Instellingen. De tabbladen Agenda en Vakanties zijn vervallen; daar was niets in te stellen.

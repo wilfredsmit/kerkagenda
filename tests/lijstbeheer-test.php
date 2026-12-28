@@ -59,7 +59,6 @@ $tel = static function () use ( $dag ): array {
 		'agenda'             => static fn() => do_shortcode( '[bgds_agenda]' ),
 		'diensten'           => static fn() => do_shortcode( '[bgds_diensten aantal="50"]' ),
 		'activiteiten'       => static fn() => do_shortcode( '[bgds_activiteiten aantal="50"]' ),
-		'vakanties'          => static fn() => do_shortcode( '[bgds_vakanties aantal="50"]' ),
 		'agenda-app'         => static fn() => Ical::kalender( 'alles' ),
 		'tabblad Verlopen'   => static fn() => ( new ReflectionMethod( Activiteiten::class, 'verlopen' ) )->invoke( new Activiteiten() ),
 	) as $naam => $toon ) {

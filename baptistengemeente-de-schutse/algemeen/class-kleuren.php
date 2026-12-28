@@ -22,15 +22,17 @@ final class Kleuren {
 	private const DIKTE     = 1;
 	private const MAX_DIKTE = 10;
 
-	/** Kleuren van een kaart: naam => standaardkleur, gelijk aan die bovenaan algemeen/stijl.css. */
+	/** Kleuren van een kaart en de detailpagina: naam => standaardkleur, gelijk aan die bovenaan algemeen/stijl.css; leeg is de kleur van het thema. */
 	private const KAART = array(
-		'accent'  => '#8a5d22',
-		'vlak'    => '#f4e9da',
-		'titel'   => '#1a1a1a',
-		'moment'  => '#50504c',
-		'kaart'   => '#ffffff',
-		'rand'    => '#e9e7e1',
-		'schaduw' => '#3c3214',
+		'titel'       => '#1a1a1a',
+		'paginatitel' => '',
+		'tekst'       => '#1a1a1a',
+		'moment'      => '#50504c',
+		'accent'      => '#8a5d22',
+		'vlak'        => '#f4e9da',
+		'kaart'       => '#ffffff',
+		'rand'        => '#e9e7e1',
+		'schaduw'     => '#3c3214',
 	);
 
 	/** Activiteiten hebben dezelfde kleuren als diensten, met dit ervoor. */
@@ -60,22 +62,26 @@ final class Kleuren {
 	/**
 	 * De kleurvelden voor de kaarten van diensten of activiteiten.
 	 *
-	 * @return array<string,array{0:string,1:string}>
+	 * @return array<string,array{0:string,1:string,2?:string}>
 	 */
 	public static function kaart( bool $activiteit ): array {
 		$labels = array(
-			'accent'  => __( 'Datum, icoontjes en "Details"', 'baptistengemeente-de-schutse' ),
-			'vlak'    => __( 'Vakje achter de datum', 'baptistengemeente-de-schutse' ),
-			'titel'   => __( 'Titel en omschrijving', 'baptistengemeente-de-schutse' ),
-			'moment'  => $activiteit ? __( 'Tijd en locatie', 'baptistengemeente-de-schutse' ) : __( 'Tijd en spreker', 'baptistengemeente-de-schutse' ),
-			'kaart'   => __( 'Achtergrond van de kaart', 'baptistengemeente-de-schutse' ),
-			'rand'    => __( 'Rand van de kaart', 'baptistengemeente-de-schutse' ),
-			'schaduw' => __( 'Schaduw onder de kaart', 'baptistengemeente-de-schutse' ),
+			'titel'       => __( 'Titel op de kaart', 'baptistengemeente-de-schutse' ),
+			'paginatitel' => __( 'Titel op de detailpagina (leeg is de kleur van het thema)', 'baptistengemeente-de-schutse' ),
+			'tekst'       => __( 'Omschrijving', 'baptistengemeente-de-schutse' ),
+			'moment'      => $activiteit ? __( 'Tijd en locatie', 'baptistengemeente-de-schutse' ) : __( 'Tijd en spreker', 'baptistengemeente-de-schutse' ),
+			'accent'      => __( 'Datum, icoontjes en "Details"', 'baptistengemeente-de-schutse' ),
+			'vlak'        => __( 'Vakje achter de datum', 'baptistengemeente-de-schutse' ),
+			'kaart'       => __( 'Achtergrond van de kaart', 'baptistengemeente-de-schutse' ),
+			'rand'        => __( 'Rand van de kaart', 'baptistengemeente-de-schutse' ),
+			'schaduw'     => __( 'Schaduw onder de kaart', 'baptistengemeente-de-schutse' ),
 		);
 		$velden = array();
 		foreach ( self::KAART as $naam => $standaard ) {
 			$velden[ ( $activiteit ? self::ACTIVITEIT : '' ) . $naam ] = array( $labels[ $naam ], $standaard );
 		}
+		// Een eigen regel, zodat zonder keuze de kleur van het thema blijft.
+		$velden[ ( $activiteit ? self::ACTIVITEIT : '' ) . 'paginatitel' ][] = '.bgds-pagina' . ( $activiteit ? '.is-activiteit' : ':not(.is-activiteit)' ) . ' .bgds-pagina__titel{color:%s}';
 		return $velden;
 	}
 
@@ -96,11 +102,30 @@ final class Kleuren {
 		return $kleuren;
 	}
 
-	/** Eén keer, na de update naar 1.33.0. */
-	public static function neem_over(): void {
+	/**
+	 * Tot 1.37.0 hadden titel en omschrijving dezelfde kleur. Geeft de omschrijving die kleur ook, zodat die niet verandert.
+	 *
+	 * @param array<string,mixed> $kleuren
+	 * @return array<string,mixed>
+	 */
+	public static function splits_tekst( array $kleuren ): array {
+		foreach ( array( '', self::ACTIVITEIT ) as $soort ) {
+			if ( isset( $kleuren[ $soort . 'titel' ] ) ) {
+				$kleuren += array( $soort . 'tekst' => $kleuren[ $soort . 'titel' ] );
+			}
+		}
+		return $kleuren;
+	}
+
+	/**
+	 * Eén keer, na een update.
+	 *
+	 * @param callable(array<string,mixed>):array<string,mixed> $splits splits() of splits_tekst().
+	 */
+	public static function neem_over( callable $splits ): void {
 		$kleuren = self::gekozen();
 		if ( $kleuren ) {
-			update_option( self::OPTIE, self::splits( $kleuren ) );
+			update_option( self::OPTIE, $splits( $kleuren ) );
 		}
 	}
 

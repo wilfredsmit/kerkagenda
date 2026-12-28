@@ -3,7 +3,7 @@
  * Plugin Name:       Kerkagenda
  * Plugin URI:        https://github.com/wilfredsmit/kerkagenda
  * Description:       Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
- * Version:           1.36.0
+ * Version:           1.37.0
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Baptistengemeente de Schutse
@@ -21,7 +21,7 @@ namespace DeSchutse;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '1.36.0';
+const VERSIE = '1.37.0';
 const BESTAND = __FILE__;
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
@@ -31,7 +31,7 @@ foreach ( array(
 	'medewerking'  => array( 'medewerking' ),
 	'locaties'     => array( 'locaties' ),
 	'diensten'     => array( 'dienstentab', 'diensten', 'dienstblokken', 'rooster', 'dienstimport' ),
-	'vakanties'    => array( 'vakanties', 'vakantieblokken' ),
+	'vakanties'    => array( 'vakanties' ),
 	'activiteiten' => array( 'activiteitentab', 'activiteiten', 'activiteitblokken' ),
 	'agenda'       => array( 'agenda', 'agendablokken', 'ical', 'cache' ),
 	'reservekopie' => array( 'reservekopie', 'reservekopiescherm' ),
@@ -63,7 +63,6 @@ Lijstbeheer::start();
 ( new Activiteiten() )->start();
 ( new Activiteitblokken() )->start();
 ( new Vakanties() )->start();
-( new Vakantieblokken() )->start();
 ( new Agendablokken() )->start();
 ( new Ical() )->start();
 Cache::start();
@@ -80,7 +79,10 @@ add_action(
 				Diensten::neem_medewerking_over();
 			}
 			if ( version_compare( (string) get_option( 'bgds_versie' ), '1.33.0', '<' ) ) {
-				Kleuren::neem_over();
+				Kleuren::neem_over( Kleuren::splits( ... ) );
+			}
+			if ( version_compare( (string) get_option( 'bgds_versie' ), '1.37.0', '<' ) ) {
+				Kleuren::neem_over( Kleuren::splits_tekst( ... ) );
 			}
 			update_option( 'bgds_versie', VERSIE );
 			Cache::leeg();

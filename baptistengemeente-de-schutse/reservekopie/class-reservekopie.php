@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class Reservekopie {
 
 	private const FORMAAT  = 'kerkagenda';
-	private const VERSIE   = 3; // Opzet van het bestand. Ophogen als die verandert, met een stap in zet_om().
+	private const VERSIE   = 4; // Opzet van het bestand. Ophogen als die verandert, met een stap in zet_om().
 	private const GEGEVENS = 'kerkagenda.json';
 	private const MAP      = 'afbeeldingen/';
 
@@ -274,6 +274,10 @@ final class Reservekopie {
 		if ( $gegevens['versie'] < 3 && is_array( $gegevens['instellingen'][ Kleuren::OPTIE ] ?? null ) ) {
 			// Tot 1.33.0 hadden diensten en activiteiten dezelfde kleuren.
 			$gegevens['instellingen'][ Kleuren::OPTIE ] = Kleuren::splits( $gegevens['instellingen'][ Kleuren::OPTIE ] );
+		}
+		if ( $gegevens['versie'] < 4 && is_array( $gegevens['instellingen'][ Kleuren::OPTIE ] ?? null ) ) {
+			// Tot 1.37.0 hadden titel en omschrijving dezelfde kleur.
+			$gegevens['instellingen'][ Kleuren::OPTIE ] = Kleuren::splits_tekst( $gegevens['instellingen'][ Kleuren::OPTIE ] );
 		}
 		return $gegevens;
 	}

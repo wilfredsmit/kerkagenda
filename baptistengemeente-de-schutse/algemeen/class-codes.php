@@ -30,7 +30,6 @@ final class Codes {
 		),
 		'bgds_eerstvolgende_dienst' => array( 'bgds/eerstvolgende-dienst', array( 'weergave' => 'tekst' ) ),
 		'bgds_activiteiten'         => array( 'bgds/activiteitenlijst', array( 'aantal' => 10 ) ),
-		'bgds_vakanties'            => array( 'bgds/vakanties', array( 'aantal' => 10 ) ),
 	);
 
 	public static function start(): void {
