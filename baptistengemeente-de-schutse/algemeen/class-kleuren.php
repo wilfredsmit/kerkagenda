@@ -26,6 +26,7 @@ final class Kleuren {
 	private const KAART = array(
 		'titel'       => '#1a1a1a',
 		'paginatitel' => '',
+		'paginaicoon' => '',
 		'tekst'       => '#1a1a1a',
 		'moment'      => '#50504c',
 		'accent'      => '#8a5d22',
@@ -68,9 +69,10 @@ final class Kleuren {
 		$labels = array(
 			'titel'       => __( 'Titel op de kaart', 'baptistengemeente-de-schutse' ),
 			'paginatitel' => __( 'Titel op de detailpagina (leeg is de kleur van het thema)', 'baptistengemeente-de-schutse' ),
+			'paginaicoon' => __( 'Icoontjes op de detailpagina (leeg is de kleur van de tekst)', 'baptistengemeente-de-schutse' ),
 			'tekst'       => __( 'Omschrijving', 'baptistengemeente-de-schutse' ),
 			'moment'      => $activiteit ? __( 'Tijd en locatie', 'baptistengemeente-de-schutse' ) : __( 'Tijd en spreker', 'baptistengemeente-de-schutse' ),
-			'accent'      => __( 'Datum, icoontjes en "Details"', 'baptistengemeente-de-schutse' ),
+			'accent'      => __( 'Datum, icoontjes en "Details" op de kaart', 'baptistengemeente-de-schutse' ),
 			'vlak'        => __( 'Vakje achter de datum', 'baptistengemeente-de-schutse' ),
 			'kaart'       => __( 'Achtergrond van de kaart', 'baptistengemeente-de-schutse' ),
 			'rand'        => __( 'Rand van de kaart', 'baptistengemeente-de-schutse' ),
@@ -80,8 +82,10 @@ final class Kleuren {
 		foreach ( self::KAART as $naam => $standaard ) {
 			$velden[ ( $activiteit ? self::ACTIVITEIT : '' ) . $naam ] = array( $labels[ $naam ], $standaard );
 		}
-		// Een eigen regel, zodat zonder keuze de kleur van het thema blijft.
-		$velden[ ( $activiteit ? self::ACTIVITEIT : '' ) . 'paginatitel' ][] = '.bgds-pagina' . ( $activiteit ? '.is-activiteit' : ':not(.is-activiteit)' ) . ' .bgds-pagina__titel{color:%s}';
+		// Een eigen regel, zodat zonder keuze de kleur van het thema blijft. De pagina heeft een andere achtergrond dan de kaart.
+		$pagina = '.bgds-pagina' . ( $activiteit ? '.is-activiteit' : ':not(.is-activiteit)' );
+		$velden[ ( $activiteit ? self::ACTIVITEIT : '' ) . 'paginatitel' ][] = $pagina . ' .bgds-pagina__titel{color:%s}';
+		$velden[ ( $activiteit ? self::ACTIVITEIT : '' ) . 'paginaicoon' ][] = $pagina . ' .bgds-pagina__zij .bgds-icoon{color:%s}';
 		return $velden;
 	}
 

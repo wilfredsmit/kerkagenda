@@ -42,6 +42,8 @@ klopt( 'dikte en kleur in CSS', ':root{--bgds-rand-dikte:4px;--bgds-rand:#1e73be
 // Titel: op de kaart, op de detailpagina en los van de omschrijving.
 $bewaar( array( 'titel' => '#aa0000', 'paginatitel' => '#bb0000', 'activiteit-titel' => '#00aa00', 'activiteit-paginatitel' => '#00bb00', 'activiteit-tekst' => '#0000aa' ) );
 klopt( 'titelkleuren in CSS', ':root{--bgds-titel:#aa0000;--bgds-activiteit-titel:#00aa00;--bgds-activiteit-tekst:#0000aa;}.bgds-pagina:not(.is-activiteit) .bgds-pagina__titel{color:#bb0000}.bgds-pagina.is-activiteit .bgds-pagina__titel{color:#00bb00}', Kleuren::css() );
+$bewaar( array( 'accent' => '#ffffff', 'paginaicoon' => '#cc0000', 'activiteit-paginaicoon' => '#00cc00' ) );
+klopt( 'icoontjes op de detailpagina los van de kaart', ':root{--bgds-accent:#ffffff;}.bgds-pagina:not(.is-activiteit) .bgds-pagina__zij .bgds-icoon{color:#cc0000}.bgds-pagina.is-activiteit .bgds-pagina__zij .bgds-icoon{color:#00cc00}', Kleuren::css() );
 klopt( 'titel detailpagina leeg: geen regel, dus het thema', array(), $bewaar( array( 'paginatitel' => '', 'activiteit-paginatitel' => '' ) ) );
 
 // Ook als er buiten het formulier om iets fouts in de database staat.
@@ -58,6 +60,7 @@ $gelijk = array_combine( $t[1], $t[2] );
 ksort( $gelijk );
 ksort( $velden );
 klopt( 'standaardkleuren gelijk aan stijl.css', $gelijk, $velden );
+klopt( 'icoontjes op de detailpagina volgen standaard de tekst', 0, preg_match( '/\.bgds-pagina__zij \.bgds-icoon \{[^}]*color/', $css ) );
 klopt( 'kaarttitel heeft zelf een kleur, sterker dan de koppen van een thema', true, str_contains( $css, ".bgds-kaart .bgds-kaart__titel {\n\tcolor: var(--bgds-titel);" ) );
 klopt( 'geen vaste kleuren buiten de variabelen', 0, preg_match( '/#[0-9a-f]{3,8}\b|rgba?\(/', preg_replace( '/^\t--bgds-[a-z-]+: #[0-9a-f]{6};$/m', '', $css ) ) );
 
@@ -67,7 +70,7 @@ foreach ( array( 'codes', 'algemeen', 'diensten', 'activiteiten' ) as $_GET['tab
 	Instellingen::pagina();
 }
 $html = ob_get_clean();
-klopt( 'redacteur ziet 23 kleurvelden en 10 schuiven', array( 23, 10 ), array( substr_count( $html, 'class="bgds-kleur"' ), substr_count( $html, 'type="range"' ) ) );
+klopt( 'redacteur ziet 25 kleurvelden en 10 schuiven', array( 25, 10 ), array( substr_count( $html, 'class="bgds-kleur"' ), substr_count( $html, 'type="range"' ) ) );
 $_GET['tab'] = 'codes';
 ob_start();
 Instellingen::pagina();

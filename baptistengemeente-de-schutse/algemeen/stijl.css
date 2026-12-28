@@ -199,10 +199,6 @@
 	text-transform: uppercase;
 }
 
-.bgds-pagina__zij .bgds-icoon {
-	color: var(--bgds-accent);
-}
-
 .bgds-pagina__zij dd {
 	margin: 0;
 	line-height: 1.6;
@@ -250,17 +246,20 @@
 	background: color-mix(in srgb, currentcolor 10%, transparent);
 }
 
+/* Onder het vakje ligt de kleur van de kaart, zodat de tekst net zo leesbaar is als op de kaart. */
 .bgds-pagina__knop.is-live {
-	background: var(--bgds-vlak);
+	--bgds-knopvlak: var(--bgds-vlak);
+
+	background: linear-gradient(var(--bgds-knopvlak), var(--bgds-knopvlak)), var(--bgds-kaart);
 	color: var(--bgds-accent);
 }
 
 .bgds-pagina__knop.is-live:hover {
-	background: color-mix(in srgb, var(--bgds-accent) 12%, var(--bgds-vlak));
+	--bgds-knopvlak: color-mix(in srgb, var(--bgds-accent) 12%, var(--bgds-vlak));
 }
 
 .bgds-pagina__knop:focus-visible {
-	outline: 3px solid var(--bgds-accent);
+	outline: 3px solid currentcolor;
 	outline-offset: 2px;
 }
 
