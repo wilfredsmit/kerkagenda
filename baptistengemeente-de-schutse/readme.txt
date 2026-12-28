@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.32.0
+Stable tag: 1.33.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,12 @@ Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan le
 Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.33.0 =
+* Diensten en activiteiten hebben elk hun eigen kleuren. Je stelt ze in bij Kerkagenda > Instellingen, op de tabbladen Diensten en Activiteiten. Bij de update krijgen activiteiten de kleuren die ze al hadden.
+* Het tabblad Agenda heeft geen kleuren meer. De kleur van de maandtitel staat nu op het tabblad Algemeen.
+* Bij de kleuren staat duidelijker waar ze voor gelden.
+* Na het opslaan van instellingen wordt de paginacache van WP-Optimize vanzelf geleegd.
 
 = 1.32.0 =
 * Op de kaarten van diensten staat de tekst uit Bijzonderheden niet meer. Die staat nog wel op de pagina van de dienst zelf.

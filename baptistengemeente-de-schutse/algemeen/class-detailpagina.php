@@ -49,7 +49,7 @@ final class Detailpagina {
 		if ( post_password_required( $post_id ) ) {
 			$html .= get_the_password_form( $post_id );
 		}
-		return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bgds-pagina' ) ) . '>' . $html . '</div>';
+		return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bgds-pagina' . ( Activiteiten::TYPE === get_post_type( $post_id ) ? ' is-activiteit' : '' ) ) ) . '>' . $html . '</div>';
 	}
 
 	/** Naar de vorige pagina via terug.js; zonder vorige pagina op deze website naar de startpagina. */

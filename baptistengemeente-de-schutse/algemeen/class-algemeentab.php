@@ -44,10 +44,17 @@ final class Algemeentab extends Instellingentab {
 	public function kleuren(): array {
 		$knop = '.bgds-abonneren .wp-element-button,.bgds-video .wp-element-button';
 		return array(
-			__( 'Knoppen bij abonneren en video (leeg is de kleur van het thema)', 'baptistengemeente-de-schutse' ) => array(
+			__( 'Maandtitel (leeg is de kleur van het thema)', 'baptistengemeente-de-schutse' ) => array(
+				'kop' => array( __( 'Maand en tussenkop in de agenda', 'baptistengemeente-de-schutse' ), '', '.bgds-maand__kop,.bgds-maand__eerder{color:%s}' ),
+			),
+			__( 'Knoppen in het abonneervenster en bij video (leeg is de kleur van het thema)', 'baptistengemeente-de-schutse' ) => array(
 				'knop'      => array( __( 'Achtergrond van de knop', 'baptistengemeente-de-schutse' ), '', $knop . '{background:%s}' ),
 				'knoptekst' => array( __( 'Tekst op de knop', 'baptistengemeente-de-schutse' ), '', $knop . '{color:%s}' ),
 			),
 		);
+	}
+
+	public function kleuruitleg(): string {
+		return __( 'De kleuren van de kaarten staan op de tabbladen Diensten en Activiteiten. De knoppen hieronder zijn "Apple Agenda of Outlook" en "Google Agenda" in het venster na een klik op Abonneren, en de videoknop bij een dienst.', 'baptistengemeente-de-schutse' );
 	}
 }

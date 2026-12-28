@@ -180,13 +180,13 @@ file_put_contents( $tekst, 'geen zip' );
 klopt( 'geen zip', true, str_contains( $mis( $tekst ), 'geen zip-bestand' ) );
 klopt( 'andere zip', true, str_contains( $mis( $maak( array( 'iets.txt' => 'x' ) ) ), 'geen reservekopie' ) );
 klopt( 'kapotte gegevens', true, str_contains( $mis( $maak( array( 'kerkagenda.json' => '{"formaat":' ) ) ), 'geen reservekopie' ) );
-$met = static fn( mixed $versie, mixed $opzet = 2 ): string => $mis( $maak( array( 'kerkagenda.json' => array( 'formaat' => 'kerkagenda', 'versie' => $opzet, 'kerkagenda' => $versie, 'items' => array( array( 'type' => 'bgds_dienst', 'titel' => 'Nieuw', 'velden' => array() ) ) ) ) ) );
-klopt( 'export noemt de versie', array( 2, DeSchutse\VERSIE ), array( $inhoud['versie'], $inhoud['kerkagenda'] ) );
+$met = static fn( mixed $versie, mixed $opzet = 3 ): string => $mis( $maak( array( 'kerkagenda.json' => array( 'formaat' => 'kerkagenda', 'versie' => $opzet, 'kerkagenda' => $versie, 'items' => array( array( 'type' => 'bgds_dienst', 'titel' => 'Nieuw', 'velden' => array() ) ) ) ) ) );
+klopt( 'export noemt de versie', array( 3, DeSchutse\VERSIE ), array( $inhoud['versie'], $inhoud['kerkagenda'] ) );
 foreach ( array( '99.0.0', preg_replace( '/\d+$/', '99', DeSchutse\VERSIE ) ) as $nieuwer ) {
 	$tekst = $met( $nieuwer );
 	klopt( "nieuwere versie $nieuwer geweigerd, met beide nummers", array( true, true ), array( str_contains( $tekst, "Kerkagenda $nieuwer," ), str_contains( $tekst, 'oudere versie ' . DeSchutse\VERSIE ) ) );
 }
-klopt( 'nieuwere opzet geweigerd', true, str_contains( $met( DeSchutse\VERSIE, 3 ), 'nieuwere' ) );
+klopt( 'nieuwere opzet geweigerd', true, str_contains( $met( DeSchutse\VERSIE, 4 ), 'nieuwere' ) );
 foreach ( array( null, '', 'x', '1', 1.28, array( '1.28.0' ), "1.28.0\n", '1.28.0<b>' ) as $onjuist ) {
 	klopt( 'geen geldig versienummer', true, str_contains( $met( $onjuist ), 'geen geldig versienummer' ) );
 }
@@ -201,6 +201,10 @@ $velden = static function ( string $titel ): array {
 	$g = DeSchutse\Diensten::gegevens( get_posts( array( 'post_type' => 'bgds_dienst', 'title' => $titel ) )[0]->ID );
 	return array( $g['medewerking'], $g['bijzonderheden'] );
 };
+foreach ( array( 2 => array( 'accent' => '#123456', 'activiteit-accent' => '#123456' ), 3 => array( 'accent' => '#123456' ) ) as $opzet => $kleuren ) {
+	Reservekopie::importeer( $maak( array( 'kerkagenda.json' => array( 'formaat' => 'kerkagenda', 'versie' => $opzet, 'kerkagenda' => '1.32.0', 'instellingen' => array( 'bgds_kleuren' => array( 'accent' => '#123456' ) ), 'items' => array() ) ) ), true );
+	klopt( "opzet $opzet: kleuren van activiteiten", $kleuren, get_option( 'bgds_kleuren' ) );
+}
 klopt( 'oude opzet: medewerking naar het eigen veld', array( 'Combo', 'Welkom' ), $velden( 'Opzet 1' ) );
 klopt( 'nieuwe opzet: tekst blijft zoals die is', array( '', "Medewerking: Combo\n\nWelkom" ), $velden( 'Opzet 2' ) );
 

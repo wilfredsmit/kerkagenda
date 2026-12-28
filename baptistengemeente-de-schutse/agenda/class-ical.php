@@ -218,6 +218,7 @@ final class Ical {
 		$feed   = in_array( $attributen['feed'] ?? '', self::FEEDS, true ) ? $attributen['feed'] : 'alles';
 		// Op de knop zelf, zodat de keuze blijft gelden als naast_elkaar() rijen samenvoegt.
 		$plek   = in_array( $attributen['uitlijning'] ?? '', array( 'midden', 'rechts' ), true ) ? ' is-' . $attributen['uitlijning'] : '';
+		$soort  = 'agenda' === $feed ? ' is-activiteit' : '';
 		$url    = self::url( $feed );
 		$webcal = (string) preg_replace( '#^https?:#', 'webcal:', $url );
 		$id     = wp_unique_prefixed_id( 'bgds-abonneren-' );
@@ -234,11 +235,11 @@ final class Ical {
 		$lijn   = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 
 		return '<div ' . get_block_wrapper_attributes( array( 'class' => 'bgds-abonneren' ) ) . '>' . self::BEGIN
-			. '<button type="button" class="bgds-mini' . $plek . '" popovertarget="' . esc_attr( $id ) . '" aria-haspopup="dialog" aria-label="' . esc_attr( $titels[ $feed ] ) . '">'
+			. '<button type="button" class="bgds-mini' . $plek . $soort . '" popovertarget="' . esc_attr( $id ) . '" aria-haspopup="dialog" aria-label="' . esc_attr( $titels[ $feed ] ) . '">'
 			. '<span class="bgds-mini__vak"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-1 5h16M8 3v4m8-4v4m-4 6v4m-2-2h4" ' . $lijn . '/></svg></span>'
 			. '<span class="bgds-mini__tekst"><span class="bgds-mini__titel">' . esc_html( $namen[ $feed ] ) . '</span><span class="bgds-mini__sub">' . esc_html__( 'Abonneren', 'baptistengemeente-de-schutse' ) . '</span></span>'
 			. '<svg class="bgds-mini__pijl" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6" ' . $lijn . '/></svg></button>'
-			. '<div class="bgds-venster" id="' . esc_attr( $id ) . '" popover role="dialog" aria-labelledby="' . esc_attr( $id ) . '-titel">'
+			. '<div class="bgds-venster' . $soort . '" id="' . esc_attr( $id ) . '" popover role="dialog" aria-labelledby="' . esc_attr( $id ) . '-titel">'
 			. '<p class="bgds-venster__titel" id="' . esc_attr( $id ) . '-titel">' . esc_html( $titels[ $feed ] ) . '</p>'
 			. '<p>' . esc_html__( 'Kies je agenda-app. Wijzigingen komen daarna vanzelf mee.', 'baptistengemeente-de-schutse' ) . '</p>'
 			. '<p class="bgds-venster__knoppen"><a class="wp-element-button" href="' . esc_url( $webcal ) . '">' . esc_html__( 'Apple Agenda of Outlook', 'baptistengemeente-de-schutse' ) . '</a> '

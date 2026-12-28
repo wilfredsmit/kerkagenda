@@ -27,6 +27,11 @@ abstract class Instellingentab {
 		return array();
 	}
 
+	/** Uitleg boven de kleuren: waar ze wel en niet voor gelden. */
+	public function kleuruitleg(): string {
+		return '';
+	}
+
 	/** Voorbeeld naast de kleuren, al ge-escaped. */
 	public function kleurvoorbeeld(): string {
 		return '';

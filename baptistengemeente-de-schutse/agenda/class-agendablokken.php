@@ -168,23 +168,24 @@ final class Agendablokken {
 		return $diensten ? $this->kaarten( array_map( array( $this, 'dienst_als_moment' ), $diensten ) ) : $this->leeg( $leeg );
 	}
 
-	/** Twee kaarten om de kleuren op de instellingenpagina te laten zien. */
-	public function voorbeeld(): string {
+	/** Kaarten om de kleuren op de instellingenpagina te laten zien: een dienst, of een activiteit die doorgaat en een die vervalt. */
+	public function voorbeeld( bool $activiteit ): string {
 		$start  = Tijd::nu()->modify( 'next sunday 10:00' );
 		$moment = array(
 			'activiteit'     => array(
-				'titel'        => __( 'Ochtenddienst', 'baptistengemeente-de-schutse' ),
+				'titel'        => $activiteit ? __( 'Koffieochtend', 'baptistengemeente-de-schutse' ) : __( 'Ochtenddienst', 'baptistengemeente-de-schutse' ),
 				'url'          => '#',
-				'extra'        => __( 'Naam van de spreker', 'baptistengemeente-de-schutse' ),
-				'omschrijving' => __( 'Thema: voorbeeld', 'baptistengemeente-de-schutse' ),
+				'extra'        => $activiteit ? __( 'Grote zaal', 'baptistengemeente-de-schutse' ) : __( 'Naam van de spreker', 'baptistengemeente-de-schutse' ),
+				'omschrijving' => $activiteit ? __( 'Iedereen is welkom', 'baptistengemeente-de-schutse' ) : __( 'Thema: voorbeeld', 'baptistengemeente-de-schutse' ),
 			),
+			'dienst'         => ! $activiteit,
 			'gepland'        => $start,
 			'start'          => $start,
 			'einde'          => $start->modify( '+75 minutes' ),
 			'heeft_eindtijd' => true,
 			'status'         => 'normaal',
 		);
-		return '<ul class="bgds-kaarten">' . $this->rij( $moment ) . $this->rij( array( 'status' => 'vervalt' ) + $moment ) . '</ul>';
+		return '<ul class="bgds-kaarten">' . $this->rij( $moment ) . ( $activiteit ? $this->rij( array( 'status' => 'vervalt' ) + $moment ) : '' ) . '</ul>';
 	}
 
 	/**
@@ -201,7 +202,7 @@ final class Agendablokken {
 		$pijl       = '<svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 		// Zonder alternatieve tekst: de afbeelding is versiering, de titel staat ernaast.
 		$beeld = isset( $activiteit['id'] ) ? get_the_post_thumbnail( $activiteit['id'], 'medium_large', array( 'alt' => '', 'sizes' => '20rem' ) ) : '';
-		return '<li class="bgds-kaart' . ( '' !== $beeld ? ' met-beeld' : '' ) . ( 'vervalt' === $moment['status'] ? ' is-vervallen' : '' ) . '">'
+		return '<li class="bgds-kaart' . ( empty( $moment['dienst'] ) ? ' is-activiteit' : '' ) . ( '' !== $beeld ? ' met-beeld' : '' ) . ( 'vervalt' === $moment['status'] ? ' is-vervallen' : '' ) . '">'
 			. '<time class="bgds-kaart__datum" datetime="' . esc_attr( $start->format( 'Y-m-d' ) ) . '"><span class="bgds-kaart__dag">' . esc_html( Tijd::toon( $start, 'd' ) ) . '</span> <span class="bgds-kaart__maand">' . esc_html( Tijd::toon( $start, 'M' ) ) . '</span></time>'
 			. '<div class="bgds-kaart__wat"><h3 class="bgds-kaart__titel"><a href="' . esc_url( $activiteit['url'] ) . '">' . esc_html( $activiteit['titel'] ) . '</a></h3>'
 			. '<p class="bgds-kaart__moment">' . $klok . '<span class="bgds-kaart__tijd">' . esc_html(
@@ -254,6 +255,7 @@ final class Agendablokken {
 					)
 				),
 			),
+			'dienst'         => true,
 			'gepland'        => $dienst['start'],
 			'start'          => $dienst['start'],
 			'einde'          => $dienst['einde'],

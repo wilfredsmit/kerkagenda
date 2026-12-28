@@ -13,7 +13,21 @@ final class Kleuren {
 	public const OPTIE = 'bgds_kleuren';
 
 	/** Achtergronden; hiervan is ook de transparantie instelbaar, bewaard als {naam}-transparant in procenten. */
-	private const ACHTERGRONDEN = array( 'vlak', 'kaart', 'vervallen-vlak', 'knop' );
+	private const ACHTERGRONDEN = array( 'vlak', 'kaart', 'activiteit-vlak', 'activiteit-kaart', 'vervallen-vlak', 'knop' );
+
+	/** Kleuren van een kaart: naam => standaardkleur, gelijk aan die bovenaan algemeen/stijl.css. */
+	private const KAART = array(
+		'accent'  => '#8a5d22',
+		'vlak'    => '#f4e9da',
+		'titel'   => '#1a1a1a',
+		'moment'  => '#50504c',
+		'kaart'   => '#ffffff',
+		'rand'    => '#e9e7e1',
+		'schaduw' => '#3c3214',
+	);
+
+	/** Activiteiten hebben dezelfde kleuren als diensten, met dit ervoor. */
+	private const ACTIVITEIT = 'activiteit-';
 
 	public static function start(): void {
 		add_action( 'init', array( self::class, 'stijl' ), 12 );
@@ -34,6 +48,53 @@ final class Kleuren {
 			}
 		}
 		return $velden;
+	}
+
+	/**
+	 * De kleurvelden voor de kaarten van diensten of activiteiten.
+	 *
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	public static function kaart( bool $activiteit ): array {
+		$labels = array(
+			'accent'  => __( 'Datum, klokje en "Details"', 'baptistengemeente-de-schutse' ),
+			'vlak'    => __( 'Vakje achter de datum', 'baptistengemeente-de-schutse' ),
+			'titel'   => __( 'Titel en omschrijving', 'baptistengemeente-de-schutse' ),
+			'moment'  => $activiteit ? __( 'Tijd en locatie', 'baptistengemeente-de-schutse' ) : __( 'Tijd en spreker', 'baptistengemeente-de-schutse' ),
+			'kaart'   => __( 'Achtergrond van de kaart', 'baptistengemeente-de-schutse' ),
+			'rand'    => __( 'Rand van de kaart', 'baptistengemeente-de-schutse' ),
+			'schaduw' => __( 'Schaduw onder de kaart', 'baptistengemeente-de-schutse' ),
+		);
+		$velden = array();
+		foreach ( self::KAART as $naam => $standaard ) {
+			$velden[ ( $activiteit ? self::ACTIVITEIT : '' ) . $naam ] = array( $labels[ $naam ], $standaard );
+		}
+		return $velden;
+	}
+
+	/**
+	 * Tot 1.33.0 hadden diensten en activiteiten dezelfde kleuren. Geeft de activiteiten die kleuren ook, zodat er niets verandert.
+	 *
+	 * @param array<string,mixed> $kleuren
+	 * @return array<string,mixed>
+	 */
+	public static function splits( array $kleuren ): array {
+		foreach ( array_keys( self::KAART ) as $naam ) {
+			foreach ( array( $naam, $naam . '-transparant' ) as $sleutel ) {
+				if ( isset( $kleuren[ $sleutel ] ) ) {
+					$kleuren += array( self::ACTIVITEIT . $sleutel => $kleuren[ $sleutel ] );
+				}
+			}
+		}
+		return $kleuren;
+	}
+
+	/** Eén keer, na de update naar 1.33.0. */
+	public static function neem_over(): void {
+		$kleuren = self::gekozen();
+		if ( $kleuren ) {
+			update_option( self::OPTIE, self::splits( $kleuren ) );
+		}
 	}
 
 	/** @return array<string,string> */
@@ -153,6 +214,7 @@ final class Kleuren {
 		echo '<h2>' . esc_html__( 'Kleuren', 'baptistengemeente-de-schutse' ) . '</h2><p>' . esc_html__( 'Kies kleuren die genoeg van elkaar verschillen, zodat de tekst goed leesbaar blijft.', 'baptistengemeente-de-schutse' );
 		echo '' !== $voorbeeld ? ' ' . esc_html__( 'Het voorbeeld verandert mee; de website pas na opslaan.', 'baptistengemeente-de-schutse' ) : '';
 		printf( '</p><input type="hidden" name="%1$s[_tab]" value="%2$s">', esc_attr( self::OPTIE ), esc_attr( $tab->sleutel() ) );
+		echo '' !== $tab->kleuruitleg() ? '<p>' . esc_html( $tab->kleuruitleg() ) . '</p>' : '';
 		echo '' !== $voorbeeld ? '<div class="bgds-kleuren"><div>' : '<div><div>';
 		foreach ( $tab->kleuren() as $titel => $velden ) {
 			echo '<h3>' . esc_html( $titel ) . '</h3><table class="form-table" role="presentation">';

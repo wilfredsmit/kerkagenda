@@ -168,4 +168,23 @@ set_post_thumbnail( $groep, $foto );
 $kaarten = array_filter( explode( '<li ', $maand( '2027-08' ) ), static fn( string $k ): bool => str_contains( $k, '>Groep</a>' ) );
 klopt( 'afbeelding op elke kaart van een activiteit', array( 2, 2 ), array( count( $kaarten ), count( preg_grep( '/met-beeld.*foto-768x432/s', $kaarten ) ) ) );
 
+// Kleuren: een activiteit is overal te herkennen aan zijn eigen klasse.
+$kaart = static fn( bool $activiteit ): string => ( new DeSchutse\Agendablokken() )->voorbeeld( $activiteit );
+klopt( 'kaart van dienst en activiteit', array( 0, 2, 1 ), array( substr_count( $kaart( false ), 'is-activiteit' ), substr_count( $kaart( true ), 'is-activiteit' ), substr_count( $kaart( true ), 'is-vervallen' ) ) );
+klopt( 'abonneerknop en venster', array( 2, 0, 0 ), array_map( static fn( string $feed ): int => substr_count( do_shortcode( "[bgds_abonneren feed=\"$feed\"]" ), 'is-activiteit' ), array( 'agenda', 'diensten', 'alles' ) ) );
+klopt( 'agenda: alleen activiteiten met eigen klasse', array( 'dienst' => false, 'activiteit' => true ), ( static function (): array {
+	$dag = DeSchutse\Tijd::nu()->modify( '+1 day' )->format( 'Y-m-d' );
+	bewaar( 'bgds_dienst', array( 'datum' => $dag, 'begintijd' => '10:00' ), 'Kleurdienst' );
+	bewaar( 'bgds_activiteit', array( 'datum' => $dag, 'begintijd' => '12:00' ), 'Kleuractiviteit' );
+	preg_match_all( '#<li class="([^"]*)".*?</li>#s', do_shortcode( '[bgds_overzicht aantal="50"]' ), $m );
+	$uit = array();
+	foreach ( $m[0] as $i => $li ) {
+		foreach ( array( 'dienst', 'activiteit' ) as $soort ) {
+			if ( str_contains( $li, "Kleur$soort<" ) ) {
+				$uit[ $soort ] = str_contains( $m[1][ $i ], 'is-activiteit' );
+			}
+		}
+	}
+	return $uit;
+} )() );
 klaar();

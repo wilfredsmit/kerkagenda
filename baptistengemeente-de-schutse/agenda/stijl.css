@@ -375,7 +375,7 @@ a.bgds-maand__knop:focus-visible {
 	text-transform: uppercase;
 }
 
-.bgds-kaart.is-vervallen {
+.bgds-kaart.is-activiteit.is-vervallen {
 	--bgds-accent: var(--bgds-vervallen-accent);
 	--bgds-vlak: var(--bgds-vervallen-vlak);
 }

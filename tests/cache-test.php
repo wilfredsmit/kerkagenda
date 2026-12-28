@@ -5,7 +5,7 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Activiteiten, Activiteitentab, Cache, Diensten, Tijd, Vakanties};
+use DeSchutse\{Activiteiten, Activiteitentab, Algemeentab, Cache, Diensten, Kleuren, Tijd, Vakanties};
 
 require '/tests/hulp.php';
 update_option( 'timezone_string', 'America/New_York' );
@@ -90,7 +90,7 @@ $eigen = 0;
 add_action( 'bgds_paginacache_legen', static function () use ( &$eigen ): void {
 	++$eigen;
 } );
-klopt( 'nog niet geleegd', 0, $nep->keer );
+$nep->keer = $eigen = 0;
 foreach ( wp_get_ready_cron_jobs() as $tijd => $taken ) {
 	if ( isset( $taken[ Cache::TAAK ] ) ) {
 		wp_unschedule_event( $tijd, Cache::TAAK );
@@ -99,6 +99,18 @@ foreach ( wp_get_ready_cron_jobs() as $tijd => $taken ) {
 }
 klopt( 'cache van WP-Optimize één keer geleegd', 1, $nep->keer );
 klopt( 'actie voor andere cacheplug-ins', 1, $eigen );
+// Instellingen opslaan leegt de cache, één keer per verzoek.
+$nep->keer = 0;
+update_option( Kleuren::OPTIE, array( 'accent' => '#123456' ) );
+update_option( Algemeentab::LOCATIE, 'Kerkstraat 1' );
+Cache::na_wijziging();
+klopt( 'andere kleur en adres: één keer geleegd', 1, $nep->keer );
+update_option( Kleuren::OPTIE, array( 'accent' => '#123456' ) );
+Cache::na_wijziging();
+klopt( 'zonder wijziging niet geleegd', 1, $nep->keer );
+delete_option( Kleuren::OPTIE );
+Cache::na_wijziging();
+klopt( 'terug naar de standaard: geleegd', 2, $nep->keer );
 klopt( 'volgende taak staat klaar', true, wp_next_scheduled( Cache::TAAK ) > time() );
 do_action( 'deactivate_baptistengemeente-de-schutse/kerkagenda.php' );
 klopt( 'uitzetten ruimt de taak op', '', gepland() );

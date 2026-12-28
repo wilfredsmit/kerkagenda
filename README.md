@@ -16,7 +16,7 @@ Gemaakt voor [Baptistengemeente de Schutse](#gemaakt-voor-de-schutse) in Hoogeve
 - **Agenda-abonnement** (iCal) voor onder meer Apple Agenda, Google Agenda en Outlook.
 - **Export en import**: een reservekopie van alles, met afbeeldingen, ook om te verhuizen naar een andere website. Alleen voor beheerders.
 - **Altijd actueel**: is een dienst voorbij, dan wordt de paginacache van WP-Optimize vanzelf geleegd.
-- **Kleuren** van de kaarten en knoppen zijn zelf in te stellen.
+- **Kleuren** zijn zelf in te stellen, apart voor diensten en activiteiten.
 - **Privacy**: geen openbare formulieren en geen ledengegevens. Een YouTube-video laadt pas na een klik.
 
 ## Schermafbeeldingen
@@ -45,7 +45,7 @@ De gegevens en namen op deze afbeeldingen zijn verzonnen.
 
 **Kleuren instellen**, met een voorbeeld dat meteen meeverandert
 
-![Tabblad Agenda van de instellingen met kleurkiezers](schermafbeeldingen/instellingen.png)
+![Tabblad Activiteiten van de instellingen met kleurkiezers](schermafbeeldingen/instellingen.png)
 
 ## Wat is ervoor nodig
 

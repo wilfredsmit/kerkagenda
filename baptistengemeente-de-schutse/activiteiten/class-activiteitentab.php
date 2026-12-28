@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Tabblad Activiteiten: standaardduur en de codes voor activiteiten.
+ * Tabblad Activiteiten: standaardduur, kleuren en de codes voor activiteiten.
  */
 final class Activiteitentab extends Instellingentab {
 
@@ -35,6 +35,24 @@ final class Activiteitentab extends Instellingentab {
 
 	public function velden(): void {
 		self::rij_duur( 'bgds-activiteit-duur', self::DUUR, self::duur(), __( 'Zo lang duurt een activiteit als er geen eindtijd is ingevuld. Geldt meteen voor alle activiteiten zonder eindtijd.', 'baptistengemeente-de-schutse' ) );
+	}
+
+	public function kleuren(): array {
+		return array(
+			__( 'Kaarten van activiteiten', 'baptistengemeente-de-schutse' ) => Kleuren::kaart( true ),
+			__( 'Activiteiten die vervallen', 'baptistengemeente-de-schutse' ) => array(
+				'vervallen-accent' => array( __( 'Datum, klokje en "Details"', 'baptistengemeente-de-schutse' ), '#5f6368' ),
+				'vervallen-vlak'   => array( __( 'Vakje achter de datum', 'baptistengemeente-de-schutse' ), '#ececec' ),
+			),
+		);
+	}
+
+	public function kleuruitleg(): string {
+		return __( 'Deze kleuren gelden ook voor de knop Terug bij een activiteit en de abonneerknop voor alleen activiteiten. Diensten hebben eigen kleuren op het tabblad Diensten.', 'baptistengemeente-de-schutse' );
+	}
+
+	public function kleurvoorbeeld(): string {
+		return ( new Agendablokken() )->voorbeeld( true );
 	}
 
 	public function codes(): array {

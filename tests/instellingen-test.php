@@ -34,7 +34,7 @@ foreach ( array( 'algemeen', 'agenda', 'diensten', 'activiteiten', 'vakanties' )
 	klopt( "tab $tab: redacteur mag opslaan", $groep ? 'edit_others_pages' : 'manage_options', apply_filters( "option_page_capability_bgds_instellingen_$tab", 'manage_options' ) === 'edit_others_pages' && $groep ? 'edit_others_pages' : 'manage_options' );
 	$opties = array_merge( $opties, $groep );
 }
-klopt( 'alleen de kleuren staan op twee tabbladen', array( 'bgds_kleuren' ), array_values( array_diff_assoc( $opties, array_unique( $opties ) ) ) );
+klopt( 'alleen de kleuren staan op drie tabbladen', array( 'bgds_kleuren', 'bgds_kleuren' ), array_values( array_diff_assoc( $opties, array_unique( $opties ) ) ) );
 klopt( 'zonder iets in te stellen geen formulier', array( false, true ), array( str_contains( $toon( 'vakanties' ), '<form' ), str_contains( $toon( 'vakanties' ), '[bgds_vakanties]' ) ) );
 foreach ( array( '', 'x', '"><script>', array( 'x' ) ) as $vreemd ) {
 	klopt( 'onbekend tabblad geeft Algemeen', array( true, false ), array( str_contains( $h = $toon( $vreemd ), 'tab=algemeen" aria-current' ), str_contains( $h, '"><script>' ) ) );
@@ -42,14 +42,13 @@ foreach ( array( '', 'x', '"><script>', array( 'x' ) ) as $vreemd ) {
 
 // Opslaan op het ene tabblad laat de andere met rust.
 $opslaan( 'algemeen', array( Algemeentab::LOCATIE => 'Kerkstraat 1', Kleuren::OPTIE => array( '_tab' => 'algemeen', 'knop' => '#111111', 'knop-transparant' => '20' ) ) );
-$opslaan( 'agenda', array( Kleuren::OPTIE => array( '_tab' => 'agenda', 'accent' => '#222222', 'kaart-transparant' => '30' ) ) );
-$opslaan( 'diensten', array( Dienstentab::LIVESTREAM => 'https://vimeo.com/x', Dienstentab::BEGINTIJD => '09:30', Dienstentab::DUUR => '80' ) );
-$opslaan( 'activiteiten', array( Activiteitentab::DUUR => '60' ) );
-$kleuren = array( 'knop' => '#111111', 'knop-transparant' => 20, 'accent' => '#222222', 'kaart-transparant' => 30 );
+$opslaan( 'diensten', array( Dienstentab::LIVESTREAM => 'https://vimeo.com/x', Dienstentab::BEGINTIJD => '09:30', Dienstentab::DUUR => '80', Kleuren::OPTIE => array( '_tab' => 'diensten', 'accent' => '#222222', 'kaart-transparant' => '30' ) ) );
+$opslaan( 'activiteiten', array( Activiteitentab::DUUR => '60', Kleuren::OPTIE => array( '_tab' => 'activiteiten', 'activiteit-accent' => '#555555' ) ) );
+$kleuren = array( 'knop' => '#111111', 'knop-transparant' => 20, 'accent' => '#222222', 'kaart-transparant' => 30, 'activiteit-accent' => '#555555' );
 klopt( 'alle tabbladen bewaard', array( 'Kerkstraat 1', 'https://vimeo.com/x', '09:30', 80, 60, $kleuren ), $alles() );
-$opslaan( 'agenda', array( Kleuren::OPTIE => array( '_tab' => 'agenda', 'accent' => '', 'vlak' => '#333333' ) ) );
-klopt( 'kleur gewist op eigen tabblad, andere blijft', array( 'knop' => '#111111', 'knop-transparant' => 20, 'vlak' => '#333333' ), get_option( Kleuren::OPTIE ) );
-$opslaan( 'agenda', array( Kleuren::OPTIE => array( '_tab' => 'onzin', 'vlak' => '#444444' ) ) );
+$opslaan( 'diensten', array( Dienstentab::LIVESTREAM => 'https://vimeo.com/x', Dienstentab::BEGINTIJD => '09:30', Dienstentab::DUUR => '80', Kleuren::OPTIE => array( '_tab' => 'diensten', 'accent' => '', 'vlak' => '#333333' ) ) );
+klopt( 'kleur gewist op eigen tabblad, andere blijft', array( 'knop' => '#111111', 'knop-transparant' => 20, 'activiteit-accent' => '#555555', 'vlak' => '#333333' ), get_option( Kleuren::OPTIE ) );
+$opslaan( 'diensten', array( Dienstentab::LIVESTREAM => 'https://vimeo.com/x', Dienstentab::BEGINTIJD => '09:30', Dienstentab::DUUR => '80', Kleuren::OPTIE => array( '_tab' => 'onzin', 'vlak' => '#444444' ) ) );
 klopt( 'onbekend tabblad wijzigt geen kleuren', '#333333', get_option( Kleuren::OPTIE )['vlak'] );
 foreach ( array( '', '4', '601', '-5', '7.5', 'x', array( '90' ) ) as $ongeldig ) {
 	update_option( Dienstentab::DUUR, $ongeldig );

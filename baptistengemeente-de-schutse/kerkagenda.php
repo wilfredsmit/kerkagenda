@@ -3,7 +3,7 @@
  * Plugin Name:       Kerkagenda
  * Plugin URI:        https://github.com/wilfredsmit/kerkagenda
  * Description:       Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
- * Version:           1.32.0
+ * Version:           1.33.0
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Baptistengemeente de Schutse
@@ -21,7 +21,7 @@ namespace DeSchutse;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '1.32.0';
+const VERSIE = '1.33.0';
 const BESTAND = __FILE__;
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
@@ -67,7 +67,7 @@ Lijstafbeelding::start();
 Cache::start();
 ( new Reservekopiescherm() )->start();
 
-// Na installatie of update één keer de webadressen verversen, oude locaties en medewerking overnemen en de paginacache legen.
+// Na installatie of update één keer de webadressen verversen, oude locaties, medewerking en kleuren overnemen en de paginacache legen.
 add_action(
 	'init',
 	static function (): void {
@@ -76,6 +76,9 @@ add_action(
 			Locaties::neem_over();
 			if ( version_compare( (string) get_option( 'bgds_versie' ), '1.29.0', '<' ) ) {
 				Diensten::neem_medewerking_over();
+			}
+			if ( version_compare( (string) get_option( 'bgds_versie' ), '1.33.0', '<' ) ) {
+				Kleuren::neem_over();
 			}
 			update_option( 'bgds_versie', VERSIE );
 			Cache::leeg();
@@ -90,6 +93,6 @@ register_deactivation_hook(
 		unregister_post_type( Diensten::TYPE );
 		unregister_post_type( Activiteiten::TYPE );
 		flush_rewrite_rules();
-		delete_option( 'bgds_versie' );
+		update_option( 'bgds_versie', VERSIE . '.0' ); // Bij aanzetten weer de webadressen verversen, maar niets opnieuw overnemen.
 	}
 );

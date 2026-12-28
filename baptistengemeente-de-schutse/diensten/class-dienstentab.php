@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Tabblad Diensten: online kijken, standaardtijden en de codes voor diensten.
+ * Tabblad Diensten: online kijken, standaardtijden, kleuren en de codes voor diensten.
  */
 final class Dienstentab extends Instellingentab {
 
@@ -90,6 +90,18 @@ final class Dienstentab extends Instellingentab {
 			__( 'Staat alvast ingevuld en is per dienst te wijzigen. Bestaande diensten veranderen niet mee.', 'baptistengemeente-de-schutse' )
 		);
 		self::rij_duur( 'bgds-dienst-duur', self::DUUR, self::duur(), __( 'Zo lang duurt een dienst als er geen eindtijd is ingevuld. Geldt meteen voor alle komende diensten zonder eindtijd.', 'baptistengemeente-de-schutse' ) );
+	}
+
+	public function kleuren(): array {
+		return array( __( 'Kaarten van diensten', 'baptistengemeente-de-schutse' ) => Kleuren::kaart( false ) );
+	}
+
+	public function kleuruitleg(): string {
+		return __( 'Deze kleuren gelden ook voor de pijlknoppen in de agenda, de knop Terug bij een dienst en de abonneerknoppen voor diensten en de hele agenda. Activiteiten hebben eigen kleuren op het tabblad Activiteiten.', 'baptistengemeente-de-schutse' );
+	}
+
+	public function kleurvoorbeeld(): string {
+		return ( new Agendablokken() )->voorbeeld( false );
 	}
 
 	public function codes(): array {

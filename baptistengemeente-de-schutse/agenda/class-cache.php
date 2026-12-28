@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Leegt de paginacache zodra een dienst, activiteit, vakantie of maand voorbij is, en na een update van de plug-in.
+ * Leegt de paginacache zodra een dienst, activiteit, vakantie of maand voorbij is, na het wijzigen van een instelling en na een update van de plug-in.
  *
  * Een bewaarde pagina weet niet hoe laat het is en zou de afgelopen dienst blijven tonen.
  * Er staat steeds één geplande taak klaar: voor het eerstvolgende moment waarop de website verandert.
@@ -18,13 +18,23 @@ final class Cache {
 
 	private static bool $gewijzigd = false;
 
+	private static bool $instelling = false;
+
 	public static function start(): void {
 		add_action( self::TAAK, array( self::class, 'uitvoeren' ) );
 		add_action( 'init', array( self::class, 'controleer_planning' ), 99 );
 		// Elke wijziging, ook publiceren op tijd en de prullenbak. De velden worden pas daarna bewaard, dus plannen gebeurt aan het eind.
 		add_action( 'clean_post_cache', array( self::class, 'gewijzigd' ), 10, 2 );
-		add_action( 'add_option_' . Activiteitentab::DUUR, array( self::class, 'markeer' ) );
-		add_action( 'update_option_' . Activiteitentab::DUUR, array( self::class, 'markeer' ) );
+		// Kleuren, adres en dergelijke staan op veel pagina's tegelijk. Op één tabblad kunnen er meer wijzigen, dus legen gebeurt ook aan het eind.
+		$opties = array( Kleuren::OPTIE );
+		foreach ( Instellingen::tabs() as $tab ) {
+			array_push( $opties, ...array_keys( $tab->opties() ) );
+		}
+		foreach ( $opties as $optie ) {
+			foreach ( array( 'add', 'update', 'delete' ) as $actie ) {
+				add_action( $actie . '_option_' . $optie, array( self::class, 'instelling' ), 10, 0 );
+			}
+		}
 		add_action( 'shutdown', array( self::class, 'na_wijziging' ), 5 );
 		add_action( 'wp_footer', array( self::class, 'script' ), 99 );
 	}
@@ -50,7 +60,16 @@ final class Cache {
 		self::$gewijzigd = true;
 	}
 
+	public static function instelling(): void {
+		self::$instelling = true;
+		self::markeer();
+	}
+
 	public static function na_wijziging(): void {
+		if ( self::$instelling ) {
+			self::$instelling = false;
+			self::leeg();
+		}
 		if ( self::$gewijzigd ) {
 			self::$gewijzigd = false;
 			self::plan();
