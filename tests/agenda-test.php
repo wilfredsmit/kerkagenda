@@ -115,7 +115,7 @@ klopt( 'opmaak uit locatie verwijderd', true, str_contains( $html, '>Zaal 1<' ) 
 klopt( 'op tijd gesorteerd', array( 'Ochtenddienst', 'Bidstond', 'Avonddienst' ), array_map( static fn( string $li ): string => preg_match( '/Ochtenddienst|Avonddienst|Bidstond/', $li, $t ) ? $t[0] : $li, array_slice( $rijen( $html ), 2, 3 ) ) );
 $rij = $rijen( $html )[2];
 klopt( 'dienst met datum, standaardduur, link en spreker', array( true, true, true, true ), array( (bool) preg_match( '#>23</span> <span[^>]*>jun<#', $rij ), str_contains( $rij, '>woensdag 10:00–11:15 uur<' ), str_contains( $rij, 'href="' . esc_url( get_permalink( $d1 ) ) . '"' ), str_contains( $rij, '>ds. Jansen &amp; zn.<' ) ) );
-klopt( 'thema en bijzonderheden op de kaart', true, str_contains( $rij, ">Thema: Hoop nu\nKoffie na afloop</p>" ) );
+klopt( 'thema op de kaart, bijzonderheden niet', array( true, false ), array( str_contains( $rij, '>Thema: Hoop nu</p>' ), str_contains( $rij, 'Koffie' ) ) );
 $leeg = static fn( string $html ): string => preg_match( '#class="bgds-leeg">.*<span>([^<]*)</span></div>#', $html, $t ) ? $t[1] : '';
 klopt( 'lege maand: tekst per tijdvak', array( 'Er stond in deze maand niets gepland.', 'Er staat in deze maand nog niets gepland.', 'Er staat deze maand niets meer gepland.' ), array( $leeg( $maand( '2026-10', '2026-11-03 12:00' ) ), $leeg( $maand( '2026-12', '2026-11-03 12:00' ) ), $leeg( $maand( '2026-11', '2026-11-03 12:00' ) ) ) );
 klopt( 'pijlen naar vorige en volgende maand', array( true, true ), array( str_contains( $html, 'bgds_maand=2027-05"' ), str_contains( $html, 'bgds_maand=2027-07"' ) ) );

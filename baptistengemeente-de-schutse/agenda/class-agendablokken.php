@@ -230,6 +230,7 @@ final class Agendablokken {
 
 	/**
 	 * Een dienst in dezelfde vorm als een activiteit, met de spreker op de plek van de locatie.
+	 * De bijzonderheden staan bewust niet op de kaart; die lees je op de pagina van de dienst.
 	 *
 	 * @param array<string,mixed> $dienst
 	 * @return array<string,mixed>
@@ -249,7 +250,6 @@ final class Agendablokken {
 							/* translators: %s: thema van de dienst. */
 							'' !== $dienst['thema'] ? esc_html( sprintf( __( 'Thema: %s', 'baptistengemeente-de-schutse' ), $dienst['thema'] ) ) : '',
 							esc_html( Diensten::met( $dienst ) ),
-							Opmaak::html( $dienst['bijzonderheden'] ),
 						)
 					)
 				),

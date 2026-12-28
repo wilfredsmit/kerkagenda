@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.31.0
+Stable tag: 1.32.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,9 @@ Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan le
 Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.32.0 =
+* Op de kaarten van diensten staat de tekst uit Bijzonderheden niet meer. Die staat nog wel op de pagina van de dienst zelf.
 
 = 1.31.0 =
 * Bij Kerkagenda > Medewerking wordt de slug vanzelf gemaakt uit de naam, ook als je de naam later wijzigt. Het invulveld voor de slug is weg.

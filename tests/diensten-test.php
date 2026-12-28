@@ -147,7 +147,8 @@ klopt( 'vet en cursief per alinea', 1, preg_match( '#<p><strong>Welkom</strong> 
 $ical = str_replace( "\r\n ", '', Ical::kalender( 'diensten' ) );
 klopt( 'agenda-app zonder tags', array( true, false ), array( str_contains( $ical, 'koor\nWelkom allen & meer' ), str_contains( $ical, '<strong>' ) ) );
 klopt( 'agenda-app met medewerking', 1, preg_match( '/^DESCRIPTION.*Medewerking: Combo & koor/m', $ical ) );
-klopt( 'kaart met medewerking en opmaak', 1, preg_match( '#Medewerking: Combo &(amp|\#038); koor\n<strong>Welkom</strong> <em>allen</em>#', do_shortcode( '[bgds_diensten weergave="kaart"]' ) ) );
+$kaart = do_shortcode( '[bgds_diensten weergave="kaart"]' );
+klopt( 'kaart met medewerking, zonder bijzonderheden', array( 1, false ), array( preg_match( '#Medewerking: Combo &(amp|\#038); koor</p>#', $kaart ), str_contains( $kaart, 'Welkom' ) ) );
 ob_start();
 ( new Diensten() )->formulier( get_post( $d ) );
 $formulier = ob_get_clean();
