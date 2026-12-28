@@ -1,0 +1,58 @@
+<?php
+/** Tests voor de ronding van de hoeken en de sterkte van de schaduw. Draait in WordPress Playground, zie tests/test.sh. */
+require '/wordpress/wp-load.php';
+require_once ABSPATH . 'wp-admin/includes/admin.php';
+
+use DeSchutse\{Algemeentab, Instellingen, Vorm};
+
+require '/tests/hulp.php';
+do_action( 'admin_init' );
+$bewaar = static function ( string $optie, mixed $waarde ): mixed {
+	update_option( $optie, $waarde );
+	return get_option( $optie );
+};
+
+klopt( 'zonder keuze geen extra CSS', '', Vorm::css() );
+klopt( 'rechte hoeken', ':root{--bgds-ronding:0;}', $bewaar( Vorm::RONDING, '0' ) === 0 ? Vorm::css() : 'niet bewaard' );
+klopt( 'half rond', ':root{--bgds-ronding:0.5;}', $bewaar( Vorm::RONDING, '50' ) === 50 ? Vorm::css() : 'niet bewaard' );
+klopt( 'begrensd', array( 100, 0, 300, 0 ), array( $bewaar( Vorm::RONDING, '900' ), $bewaar( Vorm::RONDING, '-5' ), $bewaar( Vorm::SCHADUW, '900' ), $bewaar( Vorm::SCHADUW, '-5' ) ) );
+klopt( 'recht en geen schaduw', ':root{--bgds-ronding:0;--bgds-schaduw-rust:0%;--bgds-schaduw-zweef:0%;}', Vorm::css() );
+$bewaar( Vorm::RONDING, 100 );
+$bewaar( Vorm::SCHADUW, 110 );
+klopt( 'schaduw 110%', ':root{--bgds-schaduw-rust:9.9%;--bgds-schaduw-zweef:17.6%;}', Vorm::css() );
+foreach ( array( '', 'x', '5;}</style>', array( '5' ), null ) as $fout_in ) {
+	klopt( 'ongeldig, oude waarde blijft: ' . wp_json_encode( $fout_in ), 110, $bewaar( Vorm::SCHADUW, $fout_in ) );
+}
+
+// Zo komt het op de website, ook in een taal met een komma in getallen.
+remove_all_actions( 'wp_enqueue_scripts' );
+wp_styles()->registered['bgds-stijl']->extra = array();
+Vorm::stijl();
+klopt( 'achter de stylesheet', array( ':root{--bgds-schaduw-rust:9.9%;--bgds-schaduw-zweef:17.6%;}' ), wp_styles()->get_data( 'bgds-stijl', 'after' ) );
+
+$_GET['tab'] = 'algemeen';
+wp_set_current_user( get_user_by( 'login', 'redacteur' )->ID );
+ob_start();
+Instellingen::pagina();
+$html = ob_get_clean();
+klopt( 'schuiven met de gekozen waarde', array( 1, 1 ), array( preg_match( '/max="100"[^>]*name="bgds_ronding" value="100"/', $html ), preg_match( '/max="300"[^>]*name="bgds_schaduw" value="110"/', $html ) ) );
+klopt( 'voorbeeld met een dienst en activiteiten', array( 1, 3, 2 ), array( substr_count( $html, 'id="bgds-voorbeeld"' ), substr_count( $html, '<li class="bgds-kaart' ), substr_count( $html, 'is-activiteit' ) ) );
+
+// Buiten het formulier om iets fouts in de database.
+remove_all_filters( 'sanitize_option_' . Vorm::RONDING );
+remove_all_filters( 'sanitize_option_' . Vorm::SCHADUW );
+update_option( Vorm::RONDING, '0}</style><script>' );
+update_option( Vorm::SCHADUW, array( 5 ) );
+klopt( 'foute waarde in database komt niet in CSS', '', Vorm::css() );
+
+// Standaard in PHP, CSS en JavaScript gelijk; geen vaste ronding of schaduw buiten de variabelen.
+$map = WP_PLUGIN_DIR . '/baptistengemeente-de-schutse';
+$css = implode( "\n", array_map( 'file_get_contents', glob( "$map/*/stijl.css" ) ) );
+$js  = file_get_contents( "$map/algemeen/kleuren.js" );
+$c   = ( new ReflectionClass( Vorm::class ) )->getConstants();
+klopt( 'standaard gelijk aan stijl.css', array( 1, 1, 1 ), array( preg_match( '/^\t--bgds-ronding: 1;$/m', $css ), preg_match( "/^\t--bgds-schaduw-rust: {$c['RUST']}%;$/m", $css ), preg_match( "/^\t--bgds-schaduw-zweef: {$c['ZWEEF']}%;$/m", $css ) ) );
+klopt( 'standaard gelijk aan kleuren.js', array( true, true ), array( str_contains( $js, "rust', {$c['RUST']} * deel" ), str_contains( $js, "zweef', {$c['ZWEEF']} * deel" ) ) );
+klopt( 'elke ronding volgt de instelling', 0, preg_match( '/border-radius: (?!calc\([\d.]+(px|em) \* var\(--bgds-ronding\)\);)/', $css ) );
+klopt( 'elke schaduw volgt de instelling', 0, preg_match( '/box-shadow: (?!.*var\(--bgds-schaduw-(rust|zweef)\))/', $css ) );
+klopt( 'in de lijst van instellingen, dus ook in reservekopie en cache', array( Algemeentab::LOCATIE, Vorm::RONDING, Vorm::SCHADUW ), array_keys( ( new Algemeentab() )->opties() ) );
+klaar();

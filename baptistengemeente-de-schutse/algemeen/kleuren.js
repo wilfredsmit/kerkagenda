@@ -17,6 +17,20 @@
 		}
 	}
 
+	// Hoeken en schaduw. De getallen zijn gelijk aan die in class-vorm.php.
+	function vorm( schuif ) {
+		const deel = schuif.value / 100;
+		schuif.parentNode.querySelector( 'output' ).textContent = schuif.value + '%';
+		if ( schuif.dataset.vorm === 'ronding' ) {
+			voorbeeld.style.setProperty( '--bgds-ronding', deel );
+		} else {
+			voorbeeld.style.setProperty( '--bgds-schaduw-rust', 9 * deel + '%' );
+			voorbeeld.style.setProperty( '--bgds-schaduw-zweef', 16 * deel + '%' );
+		}
+	}
+
+	$( '[data-vorm]' ).on( 'input', ( event ) => vorm( event.target ) ).each( ( nummer, schuif ) => vorm( schuif ) );
+
 	$( '.bgds-kleur' ).each( function () {
 		const veld = this;
 		let kleur = veld.value;

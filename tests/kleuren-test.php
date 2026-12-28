@@ -48,7 +48,7 @@ foreach ( array( 'agenda', 'algemeen', 'diensten', 'activiteiten' ) as $_GET['ta
 	Instellingen::pagina();
 }
 $html = ob_get_clean();
-klopt( 'redacteur ziet 19 kleurvelden en 6 schuiven', array( 19, 6 ), array( substr_count( $html, 'class="bgds-kleur"' ), substr_count( $html, 'type="range"' ) ) );
+klopt( 'redacteur ziet 19 kleurvelden en 8 schuiven', array( 19, 8 ), array( substr_count( $html, 'class="bgds-kleur"' ), substr_count( $html, 'type="range"' ) ) );
 $_GET['tab'] = 'agenda';
 ob_start();
 Instellingen::pagina();

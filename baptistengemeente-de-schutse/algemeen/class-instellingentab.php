@@ -22,6 +22,9 @@ abstract class Instellingentab {
 	/** Toont de rijen van het formulier, zie rij(). */
 	public function velden(): void {}
 
+	/** Eigen deel van het formulier, tussen de rijen en de kleuren. */
+	public function extra(): void {}
+
 	/** @return array<string,array<string,array{0:string,1:string,2?:string}>> Kleuren per groep, zie Kleuren. */
 	public function kleuren(): array {
 		return array();

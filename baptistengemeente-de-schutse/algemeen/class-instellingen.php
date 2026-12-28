@@ -120,6 +120,7 @@ final class Instellingen {
 				$gekozen->velden();
 				echo '</table>';
 			}
+			$gekozen->extra();
 			if ( $gekozen->kleuren() ) {
 				Kleuren::formulier( $gekozen );
 			}

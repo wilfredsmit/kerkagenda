@@ -24,7 +24,7 @@ final class Algemeentab extends Instellingentab {
 	}
 
 	public function opties(): array {
-		return array( self::LOCATIE => array( self::class, 'controleer_locatie' ) );
+		return array( self::LOCATIE => array( self::class, 'controleer_locatie' ) ) + Vorm::opties();
 	}
 
 	/** Adres zonder opmaak en lege regels. */
@@ -39,6 +39,10 @@ final class Algemeentab extends Instellingentab {
 			sprintf( '<textarea class="large-text" rows="3" id="bgds-locatie" name="%1$s" aria-describedby="bgds-locatie-uitleg">%2$s</textarea>', esc_attr( self::LOCATIE ), esc_textarea( self::locatie() ) ),
 			__( 'Naam, straat en plaats onder elkaar. Staat op de pagina van elke dienst of activiteit zonder eigen locatie, met knoppen voor kaart en route. Leeg laten kan ook.', 'baptistengemeente-de-schutse' )
 		);
+	}
+
+	public function extra(): void {
+		Vorm::formulier();
 	}
 
 	public function kleuren(): array {

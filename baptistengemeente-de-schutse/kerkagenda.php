@@ -3,7 +3,7 @@
  * Plugin Name:       Kerkagenda
  * Plugin URI:        https://github.com/wilfredsmit/kerkagenda
  * Description:       Diensten en agenda van Baptistengemeente de Schutse in Hoogeveen beheren en tonen.
- * Version:           1.33.0
+ * Version:           1.34.0
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Baptistengemeente de Schutse
@@ -21,12 +21,12 @@ namespace DeSchutse;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '1.33.0';
+const VERSIE = '1.34.0';
 const BESTAND = __FILE__;
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
 foreach ( array(
-	'algemeen'     => array( 'tijd', 'opmaak', 'video', 'instellingentab', 'algemeentab', 'instellingen', 'kleuren', 'inhoudstype', 'detailpagina', 'lijstafbeelding', 'blokken', 'codes', 'beheermenu', 'bijwerken' ),
+	'algemeen'     => array( 'tijd', 'opmaak', 'video', 'instellingentab', 'algemeentab', 'instellingen', 'kleuren', 'vorm', 'inhoudstype', 'detailpagina', 'lijstafbeelding', 'blokken', 'codes', 'beheermenu', 'bijwerken' ),
 	'sprekers'     => array( 'sprekers' ),
 	'medewerking'  => array( 'medewerking' ),
 	'locaties'     => array( 'locaties' ),
@@ -45,6 +45,7 @@ unset( $bgds_map, $bgds_klassen, $bgds_klasse );
 // De tabbladen staan op deze volgorde bij Kerkagenda > Instellingen.
 Instellingen::start( new Algemeentab(), new Agendatab(), new Dienstentab(), new Activiteitentab(), new Vakantietab() );
 Kleuren::start();
+Vorm::start();
 Blokken::start();
 Codes::start();
 Detailpagina::start();

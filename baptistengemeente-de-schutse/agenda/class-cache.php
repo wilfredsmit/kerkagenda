@@ -4,7 +4,7 @@ namespace DeSchutse;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Leegt de paginacache zodra een dienst, activiteit, vakantie of maand voorbij is, na het wijzigen van een instelling en na een update van de plug-in.
+ * Leegt de paginacache zodra een dienst, activiteit, vakantie of maand voorbij is, na het wijzigen daarvan of van een instelling, en na een update van de plug-in.
  *
  * Een bewaarde pagina weet niet hoe laat het is en zou de afgelopen dienst blijven tonen.
  * Er staat steeds één geplande taak klaar: voor het eerstvolgende moment waarop de website verandert.
@@ -16,15 +16,35 @@ final class Cache {
 	/** Even wachten, zodat een pagina die net vóór het einde is opgebouwd ook wordt gewist. */
 	private const MARGE = MINUTE_IN_SECONDS;
 
+	/** Een cacheplug-in luistert naar een van deze acties; is die er niet, dan gebeurt er niets. */
+	private const ACTIES = array(
+		'litespeed_purge_all',             // LiteSpeed Cache.
+		'wpfc_clear_all_cache',            // WP Fastest Cache.
+		'cache_enabler_clear_site_cache',  // Cache Enabler.
+		'breeze_clear_all_cache',          // Breeze.
+		'wphb_clear_page_cache',           // Hummingbird.
+		'rt_nginx_helper_purge_all',       // Nginx Helper.
+		'bgds_paginacache_legen',          // Voor elke andere cache: haak hier zelf op in.
+	);
+
+	/** Of heeft hiervoor een eigen functie. */
+	private const FUNCTIES = array(
+		'wp_cache_clear_cache',      // WP Super Cache.
+		'w3tc_flush_posts',          // W3 Total Cache.
+		'rocket_clean_domain',       // WP Rocket.
+		'sg_cachepress_purge_cache', // SiteGround Speed Optimizer.
+	);
+
 	private static bool $gewijzigd = false;
 
-	private static bool $instelling = false;
+	private static bool $legen = false;
 
 	public static function start(): void {
 		add_action( self::TAAK, array( self::class, 'uitvoeren' ) );
 		add_action( 'init', array( self::class, 'controleer_planning' ), 99 );
 		// Elke wijziging, ook publiceren op tijd en de prullenbak. De velden worden pas daarna bewaard, dus plannen gebeurt aan het eind.
 		add_action( 'clean_post_cache', array( self::class, 'gewijzigd' ), 10, 2 );
+		add_action( 'transition_post_status', array( self::class, 'status' ), 10, 3 );
 		// Kleuren, adres en dergelijke staan op veel pagina's tegelijk. Op één tabblad kunnen er meer wijzigen, dus legen gebeurt ook aan het eind.
 		$opties = array( Kleuren::OPTIE );
 		foreach ( Instellingen::tabs() as $tab ) {
@@ -36,6 +56,8 @@ final class Cache {
 			}
 		}
 		add_action( 'shutdown', array( self::class, 'na_wijziging' ), 5 );
+		// Na opslaan volgt meestal een doorverwijzing. Dan kan het nog met een header, zoals LiteSpeed dat doet.
+		add_filter( 'wp_redirect', array( self::class, 'bij_doorverwijzing' ), 5 );
 		add_action( 'wp_footer', array( self::class, 'script' ), 99 );
 	}
 
@@ -50,10 +72,23 @@ final class Cache {
 	}
 
 	public static function gewijzigd( int $post_id, mixed $post = null ): void {
-		$type = $post instanceof \WP_Post ? $post->post_type : get_post_type( $post_id );
-		if ( in_array( $type, array( Diensten::TYPE, Activiteiten::TYPE, Vakanties::TYPE ), true ) ) {
+		$post = $post instanceof \WP_Post ? $post : get_post( $post_id );
+		if ( $post && self::van_ons( $post ) ) {
 			self::markeer();
+			self::$legen = self::$legen || 'publish' === $post->post_status;
 		}
+	}
+
+	/**
+	 * Publiceren, wijzigen en weghalen; gewijzigd() krijgt bij publiceren nog de oude status, maar ziet wel het direct wissen.
+	 * Een cacheplug-in wist zelf alleen de startpagina en de eigen pagina van een dienst, niet die met de agenda.
+	 */
+	public static function status( string $nieuw, string $oud, \WP_Post $post ): void {
+		self::$legen = self::$legen || ( in_array( 'publish', array( $nieuw, $oud ), true ) && self::van_ons( $post ) );
+	}
+
+	private static function van_ons( \WP_Post $post ): bool {
+		return in_array( $post->post_type, array( Diensten::TYPE, Activiteiten::TYPE, Vakanties::TYPE ), true );
 	}
 
 	public static function markeer(): void {
@@ -61,19 +96,24 @@ final class Cache {
 	}
 
 	public static function instelling(): void {
-		self::$instelling = true;
+		self::$legen = true;
 		self::markeer();
 	}
 
 	public static function na_wijziging(): void {
-		if ( self::$instelling ) {
-			self::$instelling = false;
+		if ( self::$legen ) {
+			self::$legen = false;
 			self::leeg();
 		}
 		if ( self::$gewijzigd ) {
 			self::$gewijzigd = false;
 			self::plan();
 		}
+	}
+
+	public static function bij_doorverwijzing( mixed $adres ): mixed {
+		self::na_wijziging();
+		return $adres;
 	}
 
 	public static function uitvoeren(): void {
@@ -108,12 +148,36 @@ final class Cache {
 		return min( array_filter( $momenten, static fn( \DateTimeImmutable $m ): bool => $m > $na ) );
 	}
 
+	/** Leegt de paginacache van elke bekende cacheplug-in die aanstaat. Zonder cacheplug-in gebeurt er niets. */
 	public static function leeg(): void {
-		if ( function_exists( 'WP_Optimize' ) && is_callable( array( WP_Optimize(), 'get_page_cache' ) ) ) {
-			WP_Optimize()->get_page_cache()->purge();
+		self::probeer(
+			static function (): void {
+				if ( function_exists( 'WP_Optimize' ) && is_callable( array( WP_Optimize(), 'get_page_cache' ) ) ) {
+					WP_Optimize()->get_page_cache()->purge();
+				}
+			}
+		);
+		foreach ( self::FUNCTIES as $functie ) {
+			if ( function_exists( $functie ) ) {
+				self::probeer( $functie );
+			}
 		}
-		/** Voor een andere cacheplug-in: leeg hier de paginacache. */
-		do_action( 'bgds_paginacache_legen' );
+		// Proxy Cache Purge, voor Varnish en nginx; zo wist die plug-in zelf ook alles.
+		if ( is_callable( array( 'VarnishPurger', 'purge_url' ) ) ) {
+			self::probeer( static fn() => \VarnishPurger::purge_url( home_url( '/?vhp-regex' ) ) );
+		}
+		foreach ( self::ACTIES as $actie ) {
+			self::probeer( static fn() => do_action( $actie ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- acties van andere plug-ins.
+		}
+	}
+
+	/** Een fout in een andere plug-in mag het opslaan van een dienst niet laten mislukken. */
+	private static function probeer( callable $legen ): void {
+		try {
+			$legen();
+		} catch ( \Throwable $fout ) {
+			wp_trigger_error( __METHOD__, $fout->getMessage() );
+		}
 	}
 
 	/**

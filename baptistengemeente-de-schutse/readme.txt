@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.33.0
+Stable tag: 1.34.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,11 +63,11 @@ Een video op de website laadt pas nadat de bezoeker erop klikt, via youtube-noco
 
 1. Ga als beheerder naar Plugins > Nieuwe plugin > Plugin uploaden.
 2. Kies kerkagenda.zip, installeer en activeer. In de lijst met plug-ins staat hij als Kerkagenda.
-3. Loop de tabbladen bij Kerkagenda > Instellingen na: adres, kleuren, link naar de online diensten en standaardtijden.
+3. Loop de tabbladen bij Kerkagenda > Instellingen na: adres, hoeken en schaduw, kleuren, link naar de online diensten en standaardtijden.
 4. Zet de blokken op de gewenste pagina's.
 
 Vanaf versie 1.25.0 meldt WordPress nieuwe versies zelf. Een beheerder klikt op Bijwerken bij Plugins, of op de knop bij Kerkagenda > Instellingen.
-WordPress controleert dit twee keer per dag; met Zoeken naar updates kan het meteen. Na het bijwerken wordt de paginacache van WP-Optimize geleegd.
+WordPress controleert dit twee keer per dag; met Zoeken naar updates kan het meteen. Na het bijwerken wordt de paginacache geleegd.
 Bijwerken met een zip kan ook: upload de nieuwe zip en kies voor vervangen.
 Kom je van versie 1.22.0 of ouder, klik daarna op Plugin activeren. Tot dan is de agenda niet zichtbaar op de website.
 
@@ -85,10 +85,16 @@ Ga naar Instellingen > Permalinks en klik op Wijzigingen opslaan.
 
 = De website toont nog een dienst die al voorbij is =
 
-Dan toont de website een bewaarde pagina (cache). Gebruik je WP-Optimize, dan leegt Kerkagenda de paginacache zelf, een minuut nadat een dienst, activiteit of vakantie voorbij is en bij een nieuwe maand. De eerste bezoeker daarna kan nog één keer de oude pagina zien.
-Een andere cacheplug-in of een cache van de hosting wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
+Dan toont de website een bewaarde pagina (cache). Kerkagenda leegt de paginacache zelf, een minuut nadat een dienst, activiteit of vakantie voorbij is en bij een nieuwe maand. De eerste bezoeker daarna kan nog één keer de oude pagina zien.
+Dat werkt met WP-Optimize, WP Super Cache, W3 Total Cache, WP Fastest Cache, LiteSpeed Cache, WP Rocket, Cache Enabler, Breeze, Hummingbird, SiteGround Speed Optimizer, Nginx Helper en Proxy Cache Purge. Zonder cacheplug-in hoeft er niets geleegd te worden.
+Een andere cacheplug-in, of een cache van de hosting zonder een van deze plug-ins, wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie bgds_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 1.34.0 =
+* Bij Kerkagenda > Instellingen > Algemeen stel je de ronding van de hoeken in, van recht tot de ronding die je gewend bent, en de sterkte van de schaduw. Zonder aanpassing verandert er niets.
+* De paginacache wordt nu ook geleegd bij elf andere cacheplug-ins, waaronder WP Super Cache, W3 Total Cache, LiteSpeed Cache en WP Rocket.
+* Na het toevoegen, wijzigen of weghalen van een dienst, activiteit of vakantie wordt de hele paginacache geleegd. Voorheen kon een aparte pagina met de agenda nog de oude gegevens tonen.
 
 = 1.33.0 =
 * Diensten en activiteiten hebben elk hun eigen kleuren. Je stelt ze in bij Kerkagenda > Instellingen, op de tabbladen Diensten en Activiteiten. Bij de update krijgen activiteiten de kleuren die ze al hadden.

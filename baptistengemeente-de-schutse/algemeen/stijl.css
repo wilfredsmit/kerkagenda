@@ -16,6 +16,11 @@
 	--bgds-activiteit-schaduw: #3c3214;
 	--bgds-vervallen-accent: #5f6368;
 	--bgds-vervallen-vlak: #ececec;
+
+	/* Vorm, zie class-vorm.php: ronding van 0 (recht) tot 1, en hoe zichtbaar de schaduw is in rust en onder de muis. */
+	--bgds-ronding: 1;
+	--bgds-schaduw-rust: 9%;
+	--bgds-schaduw-zweef: 16%;
 }
 
 /* De eerste zeven zijn voor diensten; een activiteit gebruikt overal zijn eigen kleuren. */
@@ -81,9 +86,9 @@
 	margin-inline-start: auto;
 	padding-inline: 0.8rem 1.1rem;
 	border: 1px solid var(--bgds-rand);
-	border-radius: 14px;
+	border-radius: calc(14px * var(--bgds-ronding));
 	background: var(--bgds-kaart);
-	box-shadow: 0 4px 10px color-mix(in srgb, var(--bgds-schaduw) 9%, transparent);
+	box-shadow: 0 4px 10px color-mix(in srgb, var(--bgds-schaduw) var(--bgds-schaduw-rust), transparent);
 	color: var(--bgds-accent);
 	font-size: 1rem;
 	font-weight: 600;
@@ -100,7 +105,7 @@
 @media (hover: hover) {
 	.bgds-pagina__terug:hover {
 		transform: translateY(-2px) scale(1.02);
-		box-shadow: 0 7px 16px color-mix(in srgb, var(--bgds-schaduw) 16%, transparent);
+		box-shadow: 0 7px 16px color-mix(in srgb, var(--bgds-schaduw) var(--bgds-schaduw-zweef), transparent);
 	}
 }
 
@@ -131,7 +136,7 @@
 	height: auto;
 	max-height: 48rem;
 	margin-inline: auto;
-	border-radius: 14px;
+	border-radius: calc(14px * var(--bgds-ronding));
 }
 
 .bgds-pagina__inhoud {
@@ -187,7 +192,7 @@
 	max-width: min(100%, 18rem);
 	height: auto;
 	max-height: 18rem;
-	border-radius: 14px;
+	border-radius: calc(14px * var(--bgds-ronding));
 }
 
 .bgds-pagina__moment.is-vervallen {
@@ -205,7 +210,7 @@
 	display: inline-block;
 	padding: 0.4rem 1.1rem;
 	border: 1px solid currentcolor;
-	border-radius: 14px;
+	border-radius: calc(14px * var(--bgds-ronding));
 	color: inherit;
 	font-size: 1rem;
 	font-weight: 600;

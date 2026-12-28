@@ -26,7 +26,8 @@ Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`
 | Vet en cursief in de bijzonderheden | `algemeen/class-opmaak.php` |
 | De versiecontrole bij importeren | `reservekopie/class-reservekopie.php`, `lees()` en `zet_om()` |
 | Bijwerken via GitHub | `algemeen/class-bijwerken.php` |
-| Wanneer de paginacache wordt geleegd | `agenda/class-cache.php` |
+| Wanneer de paginacache wordt geleegd, en bij welke cacheplug-ins | `agenda/class-cache.php` |
+| De ronding van de hoeken en de sterkte van de schaduw | `algemeen/class-vorm.php` |
 | De opmaak op de website | `stijl.css`; gedeeld en standaardkleuren: `algemeen/stijl.css` |
 | Een blok in de editor | `blokken.js` en `blokken/<naam>/block.json` |
 | De opmaak van de pagina van een dienst of activiteit | `algemeen/class-detailpagina.php` en `algemeen/stijl.css` |
