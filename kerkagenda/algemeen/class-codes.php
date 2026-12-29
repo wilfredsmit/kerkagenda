@@ -43,7 +43,7 @@ final class Codes {
 	}
 
 	/** @return string[] Alle codes. */
-	public static function namen(): array {
+	private static function namen(): array {
 		return array( ...array_keys( self::CODES ), self::DETAILS );
 	}
 

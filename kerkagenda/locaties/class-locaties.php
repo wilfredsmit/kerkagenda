@@ -13,7 +13,7 @@ final class Locaties {
 	/** Adres bij een locatie, met regeleinden. */
 	public const ADRES = 'kagenda_adres';
 
-	/** Tot versie 1.21.0 stond de locatie als losse tekst bij elke dienst of activiteit. */
+	/** Losse tekst uit een heel oude versie, te lang voor de lijst. Blijft zichtbaar tot er een locatie wordt gekozen. */
 	private const OUD = '_kagenda_locatie';
 
 	private const NONCE = 'kagenda_adres_nonce';
@@ -109,39 +109,6 @@ final class Locaties {
 	/** WordPress bewaart "&" in een naam als "&amp;". */
 	private static function naam( \WP_Term $term ): string {
 		return html_entity_decode( $term->name, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-	}
-
-	/** Zet losse teksten van vóór 1.21.0 in de lijst. Wat niet lukt, blijft als tekst staan en zichtbaar. */
-	public static function neem_over(): void {
-		$ids = get_posts(
-			array(
-				'post_type'      => array( Diensten::TYPE, Activiteiten::TYPE ),
-				'post_status'    => array_keys( get_post_stati() ),
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'orderby'        => 'ID',
-				'order'          => 'ASC',
-				'meta_key'       => self::OUD, // phpcs:ignore WordPress.DB.SlowDBQuery -- alleen na een update.
-			)
-		);
-		foreach ( $ids as $id ) {
-			$tekst = Algemeentab::controleer_locatie( get_post_meta( $id, self::OUD, true ) );
-			// De eerste regel is de naam, de rest het adres.
-			list( $naam, $adres ) = explode( "\n", $tekst, 2 ) + array( '', '' );
-			$bekend = '' !== $naam ? term_exists( $naam, self::TAXONOMIE ) : null;
-			if ( $bekend && '' !== $adres && ! in_array( (string) get_term_meta( (int) $bekend['term_id'], self::ADRES, true ), array( '', $adres ), true ) ) {
-				// Zelfde naam op een ander adres: apart houden.
-				$naam  = Detailpagina::regel( $tekst );
-				$adres = '';
-			}
-			if ( '' === $naam || mb_strlen( $naam ) > 200 || ! self::koppel( $id, $naam ) ) {
-				continue;
-			}
-			$term = self::term( $id );
-			if ( $term && '' !== $adres ) {
-				update_term_meta( $term->term_id, self::ADRES, wp_slash( $adres ) );
-			}
-		}
 	}
 
 	public static function veld_nieuw(): void {

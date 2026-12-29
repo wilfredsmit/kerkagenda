@@ -88,8 +88,12 @@ $stap = static function (): void {
 };
 $stap();
 klopt( 'zelfde versie: cache blijft', 0, $geleegd );
-update_option( 'kagenda_versie', '1.24.0' );
+update_option( 'kagenda_versie', '2.0.0' );
+// Van 2.0.0 is nog een oud adres van een abonnement bewaard.
+update_option( 'rewrite_rules', array( '^kalender/oud\.ics$' => 'index.php?kagenda_ical=alles' ) + (array) get_option( 'rewrite_rules' ) );
 $stap();
 $stap();
 klopt( 'na een update één keer geleegd', array( 1, Kerkagenda\VERSIE ), array( $geleegd, get_option( 'kagenda_versie' ) ) );
+$regels = array_keys( (array) get_option( 'rewrite_rules' ) );
+klopt( 'na een update alleen de huidige adressen', array( false, 3 ), array( in_array( '^kalender/oud\.ics$', $regels, true ), count( preg_grep( '/^\^kalender/', $regels ) ) ) );
 klaar();

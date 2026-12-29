@@ -192,25 +192,13 @@ foreach ( array( null, '', 'x', '1', 1.28, array( '1.28.0' ), "1.28.0\n", '1.28.
 }
 klopt( 'na fouten niets veranderd', $voor, alles() );
 
-// Een bestand uit een oudere versie wordt omgezet.
-$oud = static fn( int $opzet, string $versie ): array => Reservekopie::importeer( $maak( array( 'kerkagenda.json' => array( 'formaat' => 'kerkagenda', 'versie' => $opzet, 'kerkagenda' => $versie, 'items' => array( array( 'type' => 'kagenda_dienst', 'titel' => "Opzet $opzet", 'status' => 'publish', 'velden' => array( 'datum' => '2028-03-05', 'begintijd' => '10:00', 'bijzonderheden' => "Medewerking: Combo\n\nWelkom" ) ) ) ) ) ), false );
-$r   = $oud( 1, '1.28.0' );
-klopt( 'oudere versie toegestaan', array( '1.28.0', 1 ), array( $r['versie'], $r['toegevoegd'] ) );
-$oud( 2, Kerkagenda\VERSIE );
-$velden = static function ( string $titel ): array {
-	$g = Kerkagenda\Diensten::gegevens( get_posts( array( 'post_type' => 'kagenda_dienst', 'title' => $titel ) )[0]->ID );
-	return array( $g['medewerking'], $g['bijzonderheden'] );
-};
-foreach ( array( 2 => array( 'accent' => '#123456', 'activiteit-accent' => '#123456' ), 3 => array( 'accent' => '#123456' ) ) as $opzet => $kleuren ) {
-	Reservekopie::importeer( $maak( array( 'kerkagenda.json' => array( 'formaat' => 'kerkagenda', 'versie' => $opzet, 'kerkagenda' => '1.32.0', 'instellingen' => array( 'kagenda_kleuren' => array( 'accent' => '#123456' ) ), 'items' => array() ) ) ), true );
-	klopt( "opzet $opzet: kleuren van activiteiten", $kleuren, get_option( 'kagenda_kleuren' ) );
+// Versie 2.0.0 heeft dezelfde opzet; 1.x wordt geweigerd, zonder iets te veranderen.
+foreach ( array( 1, 4 ) as $opzet ) {
+	klopt( "opzet $opzet uit 1.x geweigerd", true, str_contains( $met( '1.39.0', $opzet ), 'Kerkagenda 1.x' ) );
 }
-foreach ( array( 3 => array( 'titel' => '#aa0000', 'tekst' => '#aa0000' ), 4 => array( 'titel' => '#aa0000' ) ) as $opzet => $kleuren ) {
-	Reservekopie::importeer( $maak( array( 'kerkagenda.json' => array( 'formaat' => 'kerkagenda', 'versie' => $opzet, 'kerkagenda' => '1.36.0', 'instellingen' => array( 'kagenda_kleuren' => array( 'titel' => '#aa0000' ) ), 'items' => array() ) ) ), true );
-	klopt( "opzet $opzet: kleur van de omschrijving", $kleuren, get_option( 'kagenda_kleuren' ) );
-}
-klopt( 'oude opzet: medewerking naar het eigen veld', array( 'Combo', 'Welkom' ), $velden( 'Opzet 1' ) );
-klopt( 'nieuwe opzet: tekst blijft zoals die is', array( '', "Medewerking: Combo\n\nWelkom" ), $velden( 'Opzet 2' ) );
+klopt( 'na weigeren niets veranderd', $voor, alles() );
+$r = Reservekopie::importeer( $maak( array( 'kerkagenda.json' => array( 'formaat' => 'kerkagenda', 'versie' => 5, 'kerkagenda' => '2.0.0', 'items' => array( array( 'type' => 'kagenda_dienst', 'titel' => 'Uit 2.0.0', 'status' => 'publish', 'velden' => array( 'datum' => '2028-03-05', 'begintijd' => '10:00' ) ) ) ) ) ), false );
+klopt( 'reservekopie uit 2.0.0 toegestaan', array( '2.0.0', 1 ), array( $r['versie'], $r['toegevoegd'] ) );
 
 // Kwaadaardige of kapotte inhoud.
 $php = '<?php echo 1;';
@@ -221,8 +209,8 @@ $r = Reservekopie::importeer(
 		array(
 			'kerkagenda.json'            => array(
 				'formaat'      => 'kerkagenda',
-				'versie'       => 1,
-				'kerkagenda'   => '1.28.0',
+				'versie'       => 5,
+				'kerkagenda'   => '2.0.0',
 				'instellingen' => array( 'kagenda_dienst_duur' => 'x', 'kagenda_kleuren' => array( 'accent' => 'red;}body{' ), 'kagenda_livestream_url' => 'javascript:alert(1)', 'siteurl' => 'https://ander.test', 'users_can_register' => 1 ),
 				'sprekers'     => array( '<script>alert(1)</script>ds. Q', array( 1 ), '' ),
 				'locaties'     => array( 'x', array( 'naam' => array() ), array( 'naam' => 'Plek <b>1</b>', 'adres' => '<script>x</script>Straat' ) ),

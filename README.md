@@ -69,13 +69,7 @@ Bijwerken gaat met de gewone updateknop van WordPress, bij **Plugins** of bij **
 
 ### Overstappen van versie 1.x
 
-Sinds 2.0.0 staat de plug-in in een andere map. Daarom gaat het deze ene keer anders:
-
-1. Maak een reservekopie van de hele website, met de database. Terug naar 1.x kan alleen daarmee.
-2. Upload `kerkagenda.zip` bij **Plugins → Nieuwe plugin → Plugin uploaden** en klik op **Plugin activeren**. De oude versie gaat vanzelf uit en alle gegevens gaan over.
-3. Bekijk de website en verwijder daarna de oude Kerkagenda. Dat wist geen gegevens.
-
-Bestaande codes, blokken en agenda-abonnementen blijven werken. Eigen CSS met `.bgds-` pas je zelf aan naar `.kagenda-`. Meer hierover staat in [readme.txt](kerkagenda/readme.txt).
+Dat kan alleen via [versie 2.0.0](https://github.com/wilfredsmit/kerkagenda/releases/tag/v2.0.0). Volg de stappen die daar staan en vervang op je pagina's codes die met `bgds_` beginnen door `kerkagenda_`. Werk daarna pas bij naar een nieuwere versie.
 
 Zelf de zip maken uit de code kan met `./maak-zip.sh`.
 

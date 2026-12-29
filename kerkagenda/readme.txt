@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,16 +71,8 @@ Bijwerken met een zip kan ook: upload de nieuwe zip en kies voor vervangen.
 
 = Overstappen van versie 1.x =
 
-Sinds versie 2.0.0 staat de plug-in in een andere map. Daarom gaat deze ene keer anders:
-
-1. Maak een reservekopie van de hele website, met de database. Terug naar 1.x kan alleen daarmee.
-2. Ga naar Plugins > Nieuwe plugin > Plugin uploaden, kies kerkagenda.zip, installeer en klik op Plugin activeren.
-3. De oude versie gaat vanzelf uit en alle gegevens gaan over. Bekijk de website.
-4. Verwijder bij Plugins de oude Kerkagenda, met het versienummer dat met 1 begint. Dat wist geen gegevens.
-
-Gebruik je de knop Bijwerken, dan zet WordPress de plug-in uit. Klik daarna bij Plugins op Activeren; tot dan is de agenda niet zichtbaar.
-Codes en blokken met de oude naam, zoals [bgds_agenda], en bestaande agenda-abonnementen blijven werken.
-Eigen CSS met .bgds- of --bgds- pas je zelf aan naar .kagenda- en --kagenda-. Een eigen themabestand single-bgds_dienst.php heet nu single-kagenda_dienst.php. Een sjabloon in Divi of een andere plug-in dat alleen voor diensten of activiteiten geldt, stel je daar opnieuw in.
+Dat kan alleen via versie 2.0.0. Werk vanaf 1.x dus niet meteen bij naar een nieuwere versie, want dan zijn de gegevens niet zichtbaar.
+Haal 2.0.0 op bij https://github.com/wilfredsmit/kerkagenda/releases/tag/v2.0.0 en volg de stappen die daar staan. Vervang daarna op de pagina's codes die met bgds_ beginnen door kerkagenda_, voeg oude blokken opnieuw toe, en werk dan bij.
 
 == Frequently Asked Questions ==
 
@@ -102,10 +94,14 @@ Een andere cacheplug-in, of een cache van de hosting zonder een van deze plug-in
 
 == Changelog ==
 
+= 2.0.1 =
+* Opgeruimd: alles voor versie 1.x is weg. Codes en blokken met de oude naam bgds en de oude adressen van de agenda-abonnementen werken niet meer. Vervang [bgds_...] eerst door [kerkagenda_...]. Abonnees met een oud adres abonneren zich opnieuw.
+* Overstappen vanaf 1.x kan alleen nog via 2.0.0. Een reservekopie uit 1.x is niet meer te importeren; een uit 2.0.0 wel.
+
 = 2.0.0 =
 * Kerkagenda is nu geschikt voor elke kerk. De naam van de kerk staat bij Kerkagenda > Instellingen > Algemeen en komt in de naam van de agenda-abonnementen. Vul je niets in, dan is het de naam van de website.
 * De link naar de online diensten is op een nieuwe website leeg en mag leeg blijven. Dan staat er nergens een link of "Live online".
-* De plug-in staat in de map kerkagenda en alle namen beginnen met kagenda. Bestaande diensten, activiteiten, lijsten en instellingen gaan bij het activeren vanzelf over. Lees eerst Overstappen van versie 1.x hierboven.
+* De plug-in staat in de map kerkagenda en alle namen beginnen met kagenda. Bestaande diensten, activiteiten, lijsten en instellingen gaan bij het activeren vanzelf over. Volg de stappen bij de release van 2.0.0.
 * De codes heten nu [kerkagenda_agenda], [kerkagenda_diensten] enzovoort. Codes en blokken met de oude naam blijven werken.
 * Nieuwe abonnees krijgen een algemeen adres, zoals /kalender/agenda.ics. De oude adressen blijven werken.
 * Reservekopieën uit 1.x zijn gewoon te importeren.

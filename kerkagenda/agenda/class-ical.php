@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Ical {
 
-	public const VAR     = 'kagenda_ical';
+	private const VAR    = 'kagenda_ical';
 	private const FEEDS  = array( 'alles', 'diensten', 'agenda' );
 	/** Bestandsnaam per feed; niet wijzigen na ingebruikname, want abonnees gebruiken dit adres. */
 	private const BESTANDEN = array(

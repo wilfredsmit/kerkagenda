@@ -3,7 +3,7 @@
  * Plugin Name:       Kerkagenda
  * Plugin URI:        https://github.com/wilfredsmit/kerkagenda
  * Description:       Diensten, activiteiten en agenda van een kerk beheren en tonen.
- * Version:           2.0.0
+ * Version:           2.0.1
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Kerkagenda
@@ -21,14 +21,8 @@ namespace Kerkagenda;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '2.0.0';
+const VERSIE = '2.0.1';
 const BESTAND = __FILE__;
-
-// Staat Kerkagenda 1.x nog aan, dan gaat die eerst uit; vanaf het volgende verzoek start deze.
-require_once __DIR__ . '/overstap/class-overstap.php';
-if ( Overstap::zet_oude_uit() ) {
-	return;
-}
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
 foreach ( array(
@@ -50,7 +44,6 @@ unset( $kagenda_map, $kagenda_klassen, $kagenda_klasse );
 
 // De tabbladen staan op deze volgorde bij Kerkagenda > Instellingen.
 Instellingen::start( new Algemeentab(), new Dienstentab(), new Activiteitentab(), new Codestab() );
-Overstap::start();
 Kleuren::start();
 Vorm::start();
 Blokken::start();
@@ -76,22 +69,12 @@ Lijstbeheer::start();
 Cache::start();
 ( new Reservekopiescherm() )->start();
 
-// Na installatie of update één keer de webadressen verversen, oude locaties, medewerking en kleuren overnemen en de paginacache legen.
+// Na installatie of update één keer de webadressen verversen en de paginacache legen.
 add_action(
 	'init',
 	static function (): void {
-		if ( VERSIE !== get_option( 'kagenda_versie' ) && Overstap::gelukt() ) {
+		if ( VERSIE !== get_option( 'kagenda_versie' ) ) {
 			flush_rewrite_rules();
-			Locaties::neem_over();
-			if ( version_compare( (string) get_option( 'kagenda_versie' ), '1.29.0', '<' ) ) {
-				Diensten::neem_medewerking_over();
-			}
-			if ( version_compare( (string) get_option( 'kagenda_versie' ), '1.33.0', '<' ) ) {
-				Kleuren::neem_over( Kleuren::splits( ... ) );
-			}
-			if ( version_compare( (string) get_option( 'kagenda_versie' ), '1.37.0', '<' ) ) {
-				Kleuren::neem_over( Kleuren::splits_tekst( ... ) );
-			}
 			update_option( 'kagenda_versie', VERSIE );
 			Cache::leeg();
 		}
@@ -105,6 +88,6 @@ register_deactivation_hook(
 		unregister_post_type( Diensten::TYPE );
 		unregister_post_type( Activiteiten::TYPE );
 		flush_rewrite_rules();
-		update_option( 'kagenda_versie', VERSIE . '.0' ); // Bij aanzetten weer de webadressen verversen, maar niets opnieuw overnemen.
+		update_option( 'kagenda_versie', VERSIE . '.0' ); // Bij aanzetten weer de webadressen verversen.
 	}
 );

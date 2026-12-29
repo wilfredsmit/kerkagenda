@@ -76,20 +76,13 @@ ob_start();
 Instellingen::pagina();
 klopt( 'tabblad Codes heeft geen kleuren', array( false, false, true ), array( str_contains( $h = ob_get_clean(), 'kagenda-kleur' ), str_contains( $h, '<form' ), str_contains( $h, '[kerkagenda_agenda]' ) ) );
 
-// Overnemen: activiteiten krijgen één keer de kleuren die ze al hadden.
-$splits = array( 'accent' => '#1e73be', 'vlak-transparant' => 90, 'kop' => '#112233', 'knop' => '#445566', 'vervallen-vlak' => '#eeeeee' );
-klopt( 'kleuren splitsen', $splits + array( 'activiteit-accent' => '#1e73be', 'activiteit-vlak-transparant' => 90 ), Kleuren::splits( $splits ) );
-klopt( 'eigen kleur van activiteiten blijft', '#000000', Kleuren::splits( array( 'accent' => '#1e73be', 'activiteit-accent' => '#000000' ) )['activiteit-accent'] );
 $start = static function ( string $van, array $kleuren ): array {
 	update_option( Kleuren::OPTIE, $kleuren );
 	update_option( 'kagenda_versie', $van );
 	do_action( 'init' );
 	return get_option( Kleuren::OPTIE );
 };
-klopt( 'update vanaf 1.32.0 neemt over', array( 'accent' => '#1e73be', 'activiteit-accent' => '#1e73be' ), $start( '1.32.0', array( 'accent' => '#1e73be' ) ) );
-klopt( 'update vanaf 1.36.0: omschrijving houdt de kleur van de titel, een eigen kleur blijft', array( 'titel' => '#aa0000', 'activiteit-titel' => '#00aa00', 'activiteit-tekst' => '#0000aa', 'tekst' => '#aa0000' ), $start( '1.36.0', array( 'titel' => '#aa0000', 'activiteit-titel' => '#00aa00', 'activiteit-tekst' => '#0000aa' ) ) );
-klopt( 'na 1.37.0 verandert de omschrijving niet meer mee', array( 'titel' => '#aa0000' ), $start( '1.37.0.0', array( 'titel' => '#aa0000' ) ) );
-klopt( 'latere update laat kleuren met rust', array( 'accent' => '#1e73be' ), $start( '1.33.0.1', array( 'accent' => '#1e73be' ) ) );
+klopt( 'een update laat kleuren met rust', array( 'accent' => '#1e73be' ), $start( '2.0.0', array( 'accent' => '#1e73be' ) ) );
 do_action( 'deactivate_kerkagenda/kerkagenda.php' );
 klopt( 'uit- en aanzetten ook', array( 'accent' => '#1e73be' ), $start( get_option( 'kagenda_versie' ), array( 'accent' => '#1e73be' ) ) );
 

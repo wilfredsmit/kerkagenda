@@ -110,33 +110,10 @@ klopt( 'afbeelding weghalen', 0, $zet( 'kagenda_spreker', '' ) );
 wp_delete_post( $fd, true );
 wp_delete_post( $fa, true );
 
-// Overnemen van losse teksten uit eerdere versies.
-$oud = static function ( string $type, string $tekst, string $status = 'publish' ) use ( $basis ): int {
-	$id = bewaar( $type, $basis, 'Oud' );
-	update_post_meta( $id, '_kagenda_locatie', $tekst );
-	if ( 'publish' !== $status ) {
-		wp_update_post( array( 'ID' => $id, 'post_status' => $status ) );
-	}
-	return $id;
-};
-$lang  = str_repeat( 'Lange tekst ', 20 );
-$items = array(
-	$oud( Diensten::TYPE, "Goede Herderkerk\r\nLomanlaan 1\r\nVoorbeeldstad" ),
-	$oud( Diensten::TYPE, "Goede Herderkerk\nLomanlaan 1\nVoorbeeldstad", 'draft' ),
-	$oud( Diensten::TYPE, "Goede Herderkerk\nElders 9" ),
-	$oud( Diensten::TYPE, 'de Kapel aan het Plein in Voorbeeldstad.', 'trash' ),
-	$oud( Activiteiten::TYPE, 'Zaal 1, boven' ),
-	$oud( Activiteiten::TYPE, $lang ),
-);
-$tekst = static fn(): array => array_map( static fn( int $id ): string => Algemeentab::controleer_locatie( Locaties::volledig( $id ) ), $items );
-$voor  = $tekst();
-Locaties::neem_over();
-$na = $tekst();
-klopt( 'overnemen: niets verandert op de website', array( 0, 1, 3, 4, 5 ), array_keys( array_intersect_assoc( $voor, $na ) ) );
-klopt( 'zelfde naam, ander adres blijft apart', 'Goede Herderkerk, Elders 9', $na[2] );
-klopt( 'naam en adres gesplitst', "Lomanlaan 1\nVoorbeeldstad", get_term_meta( $term_id( 'Goede Herderkerk' ), Locaties::ADRES, true ) );
-klopt( 'alleen te lange tekst blijft los staan', array( false, false, false, false, false, true ), array_map( static fn( int $id ): bool => metadata_exists( 'post', $id, '_kagenda_locatie' ), $items ) );
-$namen = Locaties::namen();
-Locaties::neem_over();
-klopt( 'nog een keer overnemen verandert niets', array( $namen, $na ), array( Locaties::namen(), $tekst() ) );
+// Een losse tekst uit een heel oude versie blijft zichtbaar tot er een locatie wordt gekozen.
+$los = bewaar( Diensten::TYPE, $basis, 'Los' );
+update_post_meta( $los, '_kagenda_locatie', "Oude zaal\nMarkt 1" );
+klopt( 'losse tekst zichtbaar', array( 'Oude zaal, Markt 1', "Oude zaal\nMarkt 1" ), array( Locaties::van( $los ), Locaties::volledig( $los ) ) );
+Locaties::koppel( $los, 'Nieuwe zaal' );
+klopt( 'gekozen locatie vervangt losse tekst', array( 'Nieuwe zaal', false ), array( Locaties::van( $los ), metadata_exists( 'post', $los, '_kagenda_locatie' ) ) );
 klaar();

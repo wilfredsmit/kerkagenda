@@ -65,19 +65,4 @@ final class Medewerking {
 		);
 		return is_array( $termen ) ? $termen : array();
 	}
-
-	/**
-	 * Haalt regels als "Medewerking: Combo" uit een tekst. Tot versie 1.29.0 stond medewerking bij de bijzonderheden.
-	 *
-	 * @return array{0:string,1:string} De medewerking zonder het woord ervoor, en de overige tekst.
-	 */
-	public static function uit_tekst( string $tekst ): array {
-		$regel = '/^\h*Medewerking\h*:\h*(\S.*?)\h*$\R?/miu';
-		$namen = preg_match_all( $regel, $tekst, $treffers ) ? implode( ', ', $treffers[1] ) : '';
-		// Een lange tekst is geen naam; die blijft staan.
-		if ( '' === $namen || mb_strlen( $namen ) > 200 ) {
-			return array( '', $tekst );
-		}
-		return array( $namen, trim( (string) preg_replace( $regel, '', $tekst ) ) );
-	}
 }

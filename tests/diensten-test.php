@@ -171,19 +171,6 @@ foreach ( array(
 }
 klopt( 'opmaak: nog een keer opslaan verandert niets', Opmaak::schoon( $tekst ), Opmaak::schoon( Opmaak::schoon( $tekst ) ) );
 
-// Na de update: medewerking uit de bijzonderheden naar het eigen veld, één keer.
-$over = static function ( string $tekst, string $al = '' ) use ( $basis, $d ): array {
-	dienst( $basis + array( 'bijzonderheden' => $tekst, 'medewerking' => $al ), 'Kaal', 'redacteur', true, $d );
-	Diensten::neem_medewerking_over();
-	$g = Diensten::gegevens( $d );
-	return array( html_entity_decode( $g['medewerking'] ), $g['bijzonderheden'] );
-};
-klopt( 'overnemen: alleen medewerking', array( 'Combo', '' ), $over( 'Medewerking: Combo' ) );
-klopt( 'overnemen: rest blijft', array( 'Combo & zn., Orgel', "Welkom \\ allen\nTot dan" ), $over( "Medewerking: Combo & zn.\n\nWelkom \\ allen\nmedewerking : Orgel\nTot dan" ) );
-klopt( 'overnemen: ingevuld veld blijft', array( 'Koor', 'Medewerking: Combo' ), $over( 'Medewerking: Combo', 'Koor' ) );
-foreach ( array( 'Medewerking:', 'Met medewerking: Combo', "Medewerking:\nWelkom", 'Medewerking: ' . str_repeat( 'x', 201 ) ) as $gewoon ) {
-	klopt( 'overnemen: geen medewerking herkend', array( '', $gewoon ), $over( $gewoon ) );
-}
 $bestand = wp_upload_bits( 'proef.png', null, base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' ) )['file'];
 $beeld   = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'Proef' ), $bestand );
 wp_update_attachment_metadata( $beeld, wp_generate_attachment_metadata( $beeld, $bestand ) );

@@ -412,37 +412,6 @@ final class Diensten extends Inhoudstype {
 		return '' !== $dienst['medewerking'] ? sprintf( __( 'Medewerking: %s', 'kerkagenda' ), $dienst['medewerking'] ) : '';
 	}
 
-	/** Zet na de update naar 1.29.0 eenmalig regels als "Medewerking: Combo" uit de bijzonderheden in het eigen veld. */
-	public static function neem_medewerking_over(): void {
-		$ids = get_posts(
-			array(
-				'post_type'      => self::TYPE,
-				'post_status'    => array_keys( get_post_stati() ),
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- eenmalig na een update.
-					array(
-						'key'     => self::META['bijzonderheden'],
-						'value'   => 'Medewerking',
-						'compare' => 'LIKE',
-					),
-				),
-			)
-		);
-		foreach ( $ids as $id ) {
-			list( $medewerking, $tekst ) = Medewerking::uit_tekst( (string) get_post_meta( $id, self::META['bijzonderheden'], true ) );
-			// Pas uit de tekst halen als het echt in het nieuwe veld staat.
-			if ( '' === $medewerking || '' !== Medewerking::van( $id ) || ! is_array( wp_set_object_terms( $id, array( $medewerking ), Medewerking::TAXONOMIE ) ) || '' === Medewerking::van( $id ) ) {
-				continue;
-			}
-			if ( '' === $tekst ) {
-				delete_post_meta( $id, self::META['bijzonderheden'] );
-			} else {
-				update_post_meta( $id, self::META['bijzonderheden'], wp_slash( $tekst ) );
-			}
-		}
-	}
-
 	protected function verlopen(): array {
 		return $this->beheerde_ids(
 			array(

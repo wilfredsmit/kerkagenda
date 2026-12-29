@@ -9,13 +9,13 @@ defined( 'ABSPATH' ) || exit;
  * In de zip zit kerkagenda.json met de gegevens, en een map met afbeeldingen. Terugzetten voegt alleen toe:
  * wat er al staat, blijft zoals het is. Daardoor kan het zonder gevaar opnieuw als het halverwege stopt.
  *
- * In het bestand staat met welke versie van Kerkagenda het is gemaakt. Uit een nieuwere versie wordt niets teruggezet;
- * een bestand uit een oudere versie wordt eerst omgezet, zie zet_om().
+ * In het bestand staat met welke versie van Kerkagenda het is gemaakt. Uit een nieuwere versie wordt niets teruggezet,
+ * en ook niet uit 1.x: die had andere namen.
  */
 final class Reservekopie {
 
 	private const FORMAAT  = 'kerkagenda';
-	private const VERSIE   = 5; // Opzet van het bestand. Ophogen als die verandert, met een stap in zet_om().
+	private const VERSIE   = 5; // Opzet van het bestand. Ophogen als die verandert, en een ouder bestand dan omzetten in lees().
 	private const GEGEVENS = 'kerkagenda.json';
 	private const MAP      = 'afbeeldingen/';
 
@@ -249,38 +249,11 @@ final class Reservekopie {
 			/* translators: 1: versie waarmee het bestand is gemaakt, 2: versie op deze website. */
 			throw new \RuntimeException( sprintf( __( 'Er is niets geïmporteerd: deze reservekopie is gemaakt met Kerkagenda %1$s, en op deze website staat de oudere versie %2$s. Werk Kerkagenda hier eerst bij en probeer het dan opnieuw.', 'kerkagenda' ), $versie, \Kerkagenda\VERSIE ) );
 		}
+		if ( $gegevens['versie'] < self::VERSIE ) {
+			throw new \RuntimeException( __( 'Er is niets geïmporteerd: deze reservekopie komt uit Kerkagenda 1.x. Importeer hem op een website met Kerkagenda 2.0.0 en maak daar een nieuwe.', 'kerkagenda' ) );
+		}
 		if ( $gegevens['versie'] > self::VERSIE ) {
 			throw new \RuntimeException( __( 'Er is niets geïmporteerd: deze reservekopie heeft een nieuwere opzet dan Kerkagenda op deze website kent. Werk Kerkagenda hier eerst bij.', 'kerkagenda' ) );
-		}
-		return self::zet_om( $gegevens );
-	}
-
-	/**
-	 * Zet een bestand uit een oudere versie stap voor stap om naar de huidige opzet.
-	 *
-	 * @param array<string,mixed> $gegevens
-	 * @return array<string,mixed>
-	 */
-	private static function zet_om( array $gegevens ): array {
-		if ( $gegevens['versie'] < 5 ) {
-			$gegevens = Overstap::reservekopie( $gegevens ); // Eerst, want de stappen hieronder kennen alleen de nieuwe namen.
-		}
-		if ( $gegevens['versie'] < 2 ) {
-			// Tot 1.29.0 stond medewerking als regel bij de bijzonderheden.
-			foreach ( $gegevens['items'] as &$item ) {
-				if ( is_array( $item ) && Diensten::TYPE === ( $item['type'] ?? '' ) && is_array( $item['velden'] ?? null ) && is_string( $item['velden']['bijzonderheden'] ?? null ) ) {
-					list( $item['velden']['medewerking'], $item['velden']['bijzonderheden'] ) = Medewerking::uit_tekst( $item['velden']['bijzonderheden'] );
-				}
-			}
-			unset( $item );
-		}
-		if ( $gegevens['versie'] < 3 && is_array( $gegevens['instellingen'][ Kleuren::OPTIE ] ?? null ) ) {
-			// Tot 1.33.0 hadden diensten en activiteiten dezelfde kleuren.
-			$gegevens['instellingen'][ Kleuren::OPTIE ] = Kleuren::splits( $gegevens['instellingen'][ Kleuren::OPTIE ] );
-		}
-		if ( $gegevens['versie'] < 4 && is_array( $gegevens['instellingen'][ Kleuren::OPTIE ] ?? null ) ) {
-			// Tot 1.37.0 hadden titel en omschrijving dezelfde kleur.
-			$gegevens['instellingen'][ Kleuren::OPTIE ] = Kleuren::splits_tekst( $gegevens['instellingen'][ Kleuren::OPTIE ] );
 		}
 		return $gegevens;
 	}

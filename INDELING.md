@@ -12,7 +12,6 @@ Alles van één onderdeel staat in één map van `kerkagenda/`.
 | `medewerking` | De lijst met medewerking, zoals koren en combo's |
 | `locaties` | De lijst met locaties en hun adres |
 | `reservekopie` | Exporteren, importeren en alles verwijderen |
-| `overstap` | Overzetten van gegevens uit versie 1.x, en oude codes, blokken en adressen laten werken. Alleen hier staan nog oude namen |
 | `agenda` | Kaarten per maand, het overzicht van diensten en activiteiten samen, abonneerknoppen, iCal en het berekenen van data |
 
 ## Wat staat waar
@@ -28,7 +27,7 @@ Alles van één onderdeel staat in één map van `kerkagenda/`.
 | De afbeelding bij een spreker, medewerking of locatie | `algemeen/class-lijstafbeelding.php` en `algemeen/lijstafbeelding.js` |
 | Slug, kolommen en verwijderen in de lijsten met namen | `algemeen/class-lijstbeheer.php` |
 | Vet en cursief in de bijzonderheden | `algemeen/class-opmaak.php` |
-| De versiecontrole bij importeren | `reservekopie/class-reservekopie.php`, `lees()` en `zet_om()` |
+| De versiecontrole bij importeren | `reservekopie/class-reservekopie.php`, `lees()` |
 | Bijwerken via GitHub | `algemeen/class-bijwerken.php` |
 | Wanneer de paginacache wordt geleegd, en bij welke cacheplug-ins | `agenda/class-cache.php` |
 | De icoontjes bij spreker, medewerking, locatie en tijd | `algemeen/class-icoon.php` |
@@ -50,5 +49,5 @@ Namen die met `kagenda_` beginnen, zoals inhoudstypen, velden en opties, de code
 
 1. Versie ophogen: twee keer in het hoofdbestand, en in `readme.txt`.
 2. `tests/test.sh 7.2` en `tests/test.sh 7.1`
-3. `./maak-zip.sh`, daarna `tests/zip-test.sh 7.2` en `tests/zip-test.sh 7.1`. Test ook de overstap vanaf 1.39.0: `tests/overstap.sh 7.2`, en met de updateknop `tests/overstap.sh 7.2 8.3 knop`; hetzelfde voor 7.1
+3. `./maak-zip.sh`, daarna `tests/zip-test.sh 7.2` en `tests/zip-test.sh 7.1`.
 4. Vastleggen en uploaden, en daarna op GitHub een release maken met de tag `v1.2.3` (gelijk aan de versie) en `kerkagenda.zip` als bijlage. Pas dan bieden websites de nieuwe versie aan. Een conceptrelease of pre-release telt niet mee.

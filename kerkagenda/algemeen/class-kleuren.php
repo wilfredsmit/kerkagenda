@@ -89,50 +89,6 @@ final class Kleuren {
 		return $velden;
 	}
 
-	/**
-	 * Tot 1.33.0 hadden diensten en activiteiten dezelfde kleuren. Geeft de activiteiten die kleuren ook, zodat er niets verandert.
-	 *
-	 * @param array<string,mixed> $kleuren
-	 * @return array<string,mixed>
-	 */
-	public static function splits( array $kleuren ): array {
-		foreach ( array_keys( self::KAART ) as $naam ) {
-			foreach ( array( $naam, $naam . '-transparant' ) as $sleutel ) {
-				if ( isset( $kleuren[ $sleutel ] ) ) {
-					$kleuren += array( self::ACTIVITEIT . $sleutel => $kleuren[ $sleutel ] );
-				}
-			}
-		}
-		return $kleuren;
-	}
-
-	/**
-	 * Tot 1.37.0 hadden titel en omschrijving dezelfde kleur. Geeft de omschrijving die kleur ook, zodat die niet verandert.
-	 *
-	 * @param array<string,mixed> $kleuren
-	 * @return array<string,mixed>
-	 */
-	public static function splits_tekst( array $kleuren ): array {
-		foreach ( array( '', self::ACTIVITEIT ) as $soort ) {
-			if ( isset( $kleuren[ $soort . 'titel' ] ) ) {
-				$kleuren += array( $soort . 'tekst' => $kleuren[ $soort . 'titel' ] );
-			}
-		}
-		return $kleuren;
-	}
-
-	/**
-	 * Eén keer, na een update.
-	 *
-	 * @param callable(array<string,mixed>):array<string,mixed> $splits splits() of splits_tekst().
-	 */
-	public static function neem_over( callable $splits ): void {
-		$kleuren = self::gekozen();
-		if ( $kleuren ) {
-			update_option( self::OPTIE, $splits( $kleuren ) );
-		}
-	}
-
 	/** @return array<string,string> */
 	private static function gekozen(): array {
 		$waarden = get_option( self::OPTIE, array() );

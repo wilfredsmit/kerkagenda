@@ -1,6 +1,6 @@
 # Overdracht van Kerkagenda
 
-Voor wie de plug-in overneemt: beheerder, ontwikkelaar of een nieuw gesprek met een AI-assistent. Dit document legt uit wat er is gemaakt, waarom het zo is gemaakt en hoe je verdergaat. Bijgewerkt op 29 december 2026, bij versie 2.0.0.
+Voor wie de plug-in overneemt: beheerder, ontwikkelaar of een nieuw gesprek met een AI-assistent. Dit document legt uit wat er is gemaakt, waarom het zo is gemaakt en hoe je verdergaat. Bijgewerkt op 29 december 2026, bij versie 2.0.1.
 
 | Zoek je | Kijk dan in |
 |---|---|
@@ -48,9 +48,9 @@ De plug-in is van 23 tot en met 29 december 2026 gemaakt met Claude Code, in ove
 
 **Nieuwe namen in 2.0.0.** Tot en met 1.39.0 heette de map `baptistengemeente-de-schutse` en begonnen alle namen met `bgds_`. Omdat andere kerken de plug-in willen gebruiken, zijn die vervangen door `kerkagenda` en `kagenda_`. `ka_` was te kort en kan botsen met andere plug-ins; `kerkagenda_activiteit` is te lang voor een inhoudstype in WordPress. Alleen de codes voor redacteuren beginnen voluit met `kerkagenda_`. Dit was eenmalig: elke website die 2.x gebruikt, hangt nu aan deze namen.
 
-**De overstap staat in één map**, `kerkagenda/overstap`. Die zet de gegevens rechtstreeks in de database om, omdat WordPress de oude soorten niet meer kent. Elke stap mag vaker draaien, dus na een onderbreking komt het vanzelf goed. Nummers en webadressen blijven gelijk, en daarmee de afspraken bij abonnees. De tekst van pagina's wordt niet aangepast; oude codes en blokken worden herkend. Haal deze map pas weg als geen enkele website of agenda-app nog oude namen of adressen gebruikt.
+**Alles voor 1.x is weg (2.0.1).** Versie 2.0.0 zette de gegevens over en liet oude codes, blokken en abonnementsadressen nog werken. Op verzoek van de beheerder is dat verwijderd: de website draaide al op 2.0.0 met de nieuwe codes, er was een export uit 2.0.0 en de abonnementen waren nog niet aangekondigd. Komt er toch nog een website of reservekopie uit 1.x, gebruik dan eerst release 2.0.0.
 
-**Wat eigen was aan De Schutse, is een instelling geworden**: de naam in de abonnementen en de link naar de online diensten. Wie van 1.x komt, houdt de oude waarden.
+**Wat eigen was aan De Schutse, is een instelling geworden**: de naam in de abonnementen en de link naar de online diensten.
 
 **Preken zijn vervallen.** Die stonden in het eerste plan, maar zijn er op verzoek uitgehaald.
 
@@ -86,7 +86,7 @@ Nodig: Node.js, git en toegang tot de repository. PHP of een webserver is niet n
 2. Volg de stappen onder "Na een wijziging" in [INDELING.md](INDELING.md): versie ophogen, testen, zip maken en uitbrengen.
 3. Werk ook de changelog in `readme.txt` en de handleiding bij.
 
-De tests draaien op WordPress 7.1 en 7.2 met PHP 8.3. Ze gebruiken WordPress Playground en alleen verzonnen gegevens. Verandert de opzet van de reservekopie, hoog dan `VERSIE` op in `class-reservekopie.php` en voeg een stap toe in `zet_om()`; anders zijn oude reservekopieën niet meer te lezen.
+De tests draaien op WordPress 7.1 en 7.2 met PHP 8.3. Ze gebruiken WordPress Playground en alleen verzonnen gegevens. Verandert de opzet van de reservekopie, hoog dan `VERSIE` op in `class-reservekopie.php` en zet een ouder bestand om in `lees()`; anders zijn oude reservekopieën niet meer te lezen.
 
 ## Bekende beperkingen
 
@@ -100,9 +100,8 @@ Niet gedaan: een controle met PHPCS of Plugin Check, en geautomatiseerd testen m
 
 ## Open punten
 
-- De overstap naar 2.0.0 is door de beheerder geslaagd getest op een kopie van de website; de echte website moet nog over. Let daar op eigen CSS met `.bgds-` en op sjablonen in Divi die alleen voor diensten of activiteiten gelden.
 - Bekijk het venster met details (1.39.0) op de echte website, op de computer en op een telefoon.
-- `[bgds_eerstvolgende_dienst]` kan later misschien weg, omdat `[bgds_diensten weergave="kaart" aantal="1"]` hetzelfde toont. Vervang hem dan eerst op de startpagina.
+- `[kerkagenda_eerstvolgende_dienst]` kan later misschien weg, omdat `[kerkagenda_diensten weergave="kaart" aantal="1"]` hetzelfde toont. Vervang hem dan eerst op de startpagina.
 - `schermafbeeldingen/dienst.png` is van vóór de icoontjes.
 
 ## Bij een echte overdracht
