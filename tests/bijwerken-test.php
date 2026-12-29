@@ -41,6 +41,11 @@ function controle( mixed $antwoord ): array {
 }
 
 klopt( 'nieuwere versie wordt aangeboden', array( '9.9.9', ZIP, false ), controle( antwoord( release() ) ) );
+$beelden = array( get_site_transient( 'update_plugins' )->response[ PLUGIN ]->icons['svg'] ?? '', plugins_api( 'plugin_information', array( 'slug' => 'kerkagenda' ) )->banners['low'] ?? '' );
+foreach ( $beelden as $adres ) {
+	$pad = str_replace( plugins_url( '/' ), WP_PLUGIN_DIR . '/', $adres );
+	klopt( 'logo en banner: van de eigen website, geldig en zonder script', array( true, true, 0 ), array( str_starts_with( $adres, plugins_url( '/kerkagenda/' ) ), is_file( $pad ) && false !== simplexml_load_file( $pad ), preg_match( '/<script|\son\w+=|href|@import/i', (string) file_get_contents( $pad ) ) ) );
+}
 klopt( 'verzoek naar GitHub, zonder adres van de website', array( 'https://api.github.com/repos/wilfredsmit/kerkagenda/releases/latest', 'Kerkagenda/' . Kerkagenda\VERSIE ), $verzoek );
 $zelfde = 'v' . Kerkagenda\VERSIE;
 klopt( 'zelfde versie: bijgewerkt', array( '', '', true ), controle( antwoord( release( $zelfde, str_replace( 'v9.9.9', $zelfde, ZIP ) ) ) ) );

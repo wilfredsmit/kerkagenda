@@ -15,7 +15,7 @@ $bewaar = static function ( mixed $kleuren ): array {
 };
 
 klopt( 'zonder keuze geen extra CSS', '', Kleuren::css() );
-klopt( 'standaard en leeg worden niet bewaard', array( 'kop' => '#112233' ), $bewaar( array( 'accent' => '#8A5D22', 'vlak' => '', 'kop' => '#112233' ) ) );
+klopt( 'standaard en leeg worden niet bewaard', array( 'kop' => '#112233' ), $bewaar( array( 'accent' => '#1E73BE', 'vlak' => '', 'kop' => '#112233' ) ) );
 klopt( 'hoofdletters, kort en zonder hekje', array( 'accent' => '#aabbcc', 'vlak' => '#abc' ), $bewaar( array( 'accent' => 'AABBCC', 'vlak' => ' #ABC ' ) ) );
 klopt( 'ongeldig: oude kleur blijft, onbekende naam niet', array( 'accent' => '#aabbcc', 'vlak' => '#abc' ), $bewaar( array( 'accent' => 'red;}</style><script>', 'vlak' => array( 'x' ), 'onzin' => '#000000' ) ) );
 klopt( 'twee foutmeldingen', 2, count( get_settings_errors( Kleuren::OPTIE ) ) );
@@ -24,14 +24,14 @@ $bewaar( array( 'accent' => '#123456', 'vervallen-vlak' => '#eeeeee', 'knop' => 
 klopt( 'CSS', ':root{--kagenda-accent:#123456;--kagenda-vervallen-vlak:#eeeeee;}.kagenda-abonneren .wp-element-button,.kagenda-video .wp-element-button{background:#654321}', Kleuren::css() );
 
 // Transparantie.
-klopt( 'transparantie: alleen achtergronden, begrensd, en niet zonder kleur', array( 'vlak-transparant' => 25, 'kaart' => '#abc', 'kaart-transparant' => 100 ), $bewaar( array( 'vlak' => '#f4e9da', 'vlak-transparant' => '25', 'kaart' => '#abc', 'kaart-transparant' => '900', 'vervallen-vlak-transparant' => 'x', 'accent-transparant' => '50', 'knop' => '', 'knop-transparant' => '50' ) ) );
-klopt( 'transparantie in CSS, ook bij de standaardkleur', ':root{--kagenda-vlak:#f4e9dabf;--kagenda-kaart:#aabbcc00;}', Kleuren::css() );
+klopt( 'transparantie: alleen achtergronden, begrensd, en niet zonder kleur', array( 'vlak-transparant' => 25, 'kaart' => '#abc', 'kaart-transparant' => 100 ), $bewaar( array( 'vlak' => '#eef6fd', 'vlak-transparant' => '25', 'kaart' => '#abc', 'kaart-transparant' => '900', 'vervallen-vlak-transparant' => 'x', 'accent-transparant' => '50', 'knop' => '', 'knop-transparant' => '50' ) ) );
+klopt( 'transparantie in CSS, ook bij de standaardkleur', ':root{--kagenda-vlak:#eef6fdbf;--kagenda-kaart:#aabbcc00;}', Kleuren::css() );
 $bewaar( array( 'knop' => '#654321', 'knop-transparant' => '50', 'vlak-transparant' => '0' ) );
 klopt( 'transparante knop', '.kagenda-abonneren .wp-element-button,.kagenda-video .wp-element-button{background:#65432180}', Kleuren::css() );
 klopt( 'foute transparantie als array', array(), $bewaar( array( 'vlak-transparant' => array( '5' ) ) ) );
 
 // Dikte van de rand.
-klopt( 'dikte: alleen randen, begrensd, standaard niet bewaard', array( 'rand-dikte' => 10, 'activiteit-rand-dikte' => 0 ), $bewaar( array( 'rand' => '#e9e7e1', 'rand-dikte' => '99', 'activiteit-rand-dikte' => '-3', 'accent-dikte' => '5' ) ) );
+klopt( 'dikte: alleen randen, begrensd, standaard niet bewaard', array( 'rand-dikte' => 10, 'activiteit-rand-dikte' => 0 ), $bewaar( array( 'rand' => '#e1e6eb', 'rand-dikte' => '99', 'activiteit-rand-dikte' => '-3', 'accent-dikte' => '5' ) ) );
 klopt( 'dikte in CSS', ':root{--kagenda-rand-dikte:10px;--kagenda-activiteit-rand-dikte:0px;}', Kleuren::css() );
 klopt( 'dikte 1 of onzin is de standaard', array(), $bewaar( array( 'rand-dikte' => '1', 'activiteit-rand-dikte' => array( '5' ) ) ) );
 $bewaar( array( 'rand-dikte' => '4', 'rand' => '#1e73be' ) );

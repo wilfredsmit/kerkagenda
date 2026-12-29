@@ -1,3 +1,5 @@
+<img src="kerkagenda/algemeen/beeld/logo.svg" alt="Logo van Kerkagenda: een kalender waarin de dagen een kruis vormen" width="112">
+
 # Kerkagenda
 
 WordPress-plug-in waarmee een kerk haar diensten, activiteiten en vakanties zelf beheert en op de website toont. Bezoekers kunnen zich op de agenda abonneren.

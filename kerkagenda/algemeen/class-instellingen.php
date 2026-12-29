@@ -83,13 +83,14 @@ final class Instellingen {
 			)
 		);
 		printf(
-			'<p class="description"><strong>%1$s</strong> %2$s &middot; <a href="%3$s" target="_blank" rel="noopener">%4$s</a>%5$s</p>',
+			'<p class="description"><img src="%6$s" alt="" width="32" height="32" style="vertical-align:middle;margin-right:8px"><strong>%1$s</strong> %2$s &middot; <a href="%3$s" target="_blank" rel="noopener">%4$s</a>%5$s</p>',
 			esc_html( $kop['naam'] ),
 			/* translators: %s: versienummer. */
 			esc_html( sprintf( __( 'versie %s', 'kerkagenda' ), VERSIE ) ),
 			esc_url( $kop['adres'] ),
 			esc_html( (string) preg_replace( '#^https?://#', '', $kop['adres'] ) ),
-			Bijwerken::regel() // phpcs:ignore WordPress.Security.EscapeOutput -- ge-escaped in regel().
+			Bijwerken::regel(), // phpcs:ignore WordPress.Security.EscapeOutput -- ge-escaped in regel().
+			esc_url( Bijwerken::beeld( 'logo' ) )
 		);
 	}
 

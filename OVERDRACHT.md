@@ -1,6 +1,6 @@
 # Overdracht van Kerkagenda
 
-Voor wie de plug-in overneemt: beheerder, ontwikkelaar of een nieuw gesprek met een AI-assistent. Dit document legt uit wat er is gemaakt, waarom het zo is gemaakt en hoe je verdergaat. Bijgewerkt op 29 december 2026, bij versie 2.0.1.
+Voor wie de plug-in overneemt: beheerder, ontwikkelaar of een nieuw gesprek met een AI-assistent. Dit document legt uit wat er is gemaakt, waarom het zo is gemaakt en hoe je verdergaat. Bijgewerkt op 29 december 2026, bij versie 2.0.2.
 
 | Zoek je | Kijk dan in |
 |---|---|
@@ -52,6 +52,8 @@ De plug-in is van 23 tot en met 29 december 2026 gemaakt met Claude Code, in ove
 
 **Wat eigen was aan De Schutse, is een instelling geworden**: de naam in de abonnementen en de link naar de online diensten.
 
+**Het logo is een kruis van dagen (2.0.2)**, gekozen uit drie ontwerpen. De bron is `kerkagenda/algemeen/beeld/logo.svg`. Kleur `#1e73be`, ook de standaardkleur van kaarten en knoppen; tot 2.0.2 was die bruin. De PNG's in `logo/` hebben de namen en maten die wordpress.org vraagt; ze zitten niet in de zip.
+
 **Preken zijn vervallen.** Die stonden in het eerste plan, maar zijn er op verzoek uitgehaald.
 
 **`[bgds_vakanties]` is vervallen (1.37.0).** Vakanties zelf blijven: wekelijkse activiteiten gaan dan niet door.
@@ -102,7 +104,6 @@ Niet gedaan: een controle met PHPCS of Plugin Check, en geautomatiseerd testen m
 
 - Bekijk het venster met details (1.39.0) op de echte website, op de computer en op een telefoon.
 - `[kerkagenda_eerstvolgende_dienst]` kan later misschien weg, omdat `[kerkagenda_diensten weergave="kaart" aantal="1"]` hetzelfde toont. Vervang hem dan eerst op de startpagina.
-- `schermafbeeldingen/dienst.png` is van vóór de icoontjes.
 
 ## Bij een echte overdracht
 

@@ -27,6 +27,7 @@ Alles van één onderdeel staat in één map van `kerkagenda/`.
 | De afbeelding bij een spreker, medewerking of locatie | `algemeen/class-lijstafbeelding.php` en `algemeen/lijstafbeelding.js` |
 | Slug, kolommen en verwijderen in de lijsten met namen | `algemeen/class-lijstbeheer.php` |
 | Vet en cursief in de bijzonderheden | `algemeen/class-opmaak.php` |
+| Het logo en de brede afbeelding | `algemeen/beeld/`; de PNG's voor buiten de plug-in staan in `logo/` in de hoofdmap |
 | De versiecontrole bij importeren | `reservekopie/class-reservekopie.php`, `lees()` |
 | Bijwerken via GitHub | `algemeen/class-bijwerken.php` |
 | Wanneer de paginacache wordt geleegd, en bij welke cacheplug-ins | `agenda/class-cache.php` |

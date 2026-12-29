@@ -28,12 +28,12 @@ final class Kleuren {
 		'paginatitel' => '',
 		'paginaicoon' => '',
 		'tekst'       => '#1a1a1a',
-		'moment'      => '#50504c',
-		'accent'      => '#8a5d22',
-		'vlak'        => '#f4e9da',
+		'moment'      => '#4c5058',
+		'accent'      => '#1e73be',
+		'vlak'        => '#eef6fd',
 		'kaart'       => '#ffffff',
-		'rand'        => '#e9e7e1',
-		'schaduw'     => '#3c3214',
+		'rand'        => '#e1e6eb',
+		'schaduw'     => '#14283c',
 	);
 
 	/** Activiteiten hebben dezelfde kleuren als diensten, met dit ervoor. */
@@ -117,7 +117,7 @@ final class Kleuren {
 			}
 			if ( '' !== $waarde && ! sanitize_hex_color( $waarde ) ) {
 				/* translators: %s: naam van de kleur. */
-				add_settings_error( self::OPTIE, 'kagenda_kleur_' . $naam, sprintf( __( '%s: vul een geldige kleurcode in, bijvoorbeeld #8a5d22. De oude kleur is bewaard.', 'kerkagenda' ), $veld[0] ) );
+				add_settings_error( self::OPTIE, 'kagenda_kleur_' . $naam, sprintf( __( '%s: vul een geldige kleurcode in, bijvoorbeeld #1e73be. De oude kleur is bewaard.', 'kerkagenda' ), $veld[0] ) );
 				$waarde = $oud[ $naam ] ?? '';
 			}
 			if ( '' !== $waarde && $veld[1] !== $waarde ) {

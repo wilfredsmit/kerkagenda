@@ -1,21 +1,21 @@
 /* Standaardkleuren; gelijk aan class-kleuren.php. Aanpassen kan bij Kerkagenda > Instellingen. */
 :root {
-	--kagenda-accent: #8a5d22;
-	--kagenda-vlak: #f4e9da;
+	--kagenda-accent: #1e73be;
+	--kagenda-vlak: #eef6fd;
 	--kagenda-titel: #1a1a1a;
 	--kagenda-tekst: #1a1a1a;
-	--kagenda-moment: #50504c;
+	--kagenda-moment: #4c5058;
 	--kagenda-kaart: #ffffff;
-	--kagenda-rand: #e9e7e1;
-	--kagenda-schaduw: #3c3214;
-	--kagenda-activiteit-accent: #8a5d22;
-	--kagenda-activiteit-vlak: #f4e9da;
+	--kagenda-rand: #e1e6eb;
+	--kagenda-schaduw: #14283c;
+	--kagenda-activiteit-accent: #1e73be;
+	--kagenda-activiteit-vlak: #eef6fd;
 	--kagenda-activiteit-titel: #1a1a1a;
 	--kagenda-activiteit-tekst: #1a1a1a;
-	--kagenda-activiteit-moment: #50504c;
+	--kagenda-activiteit-moment: #4c5058;
 	--kagenda-activiteit-kaart: #ffffff;
-	--kagenda-activiteit-rand: #e9e7e1;
-	--kagenda-activiteit-schaduw: #3c3214;
+	--kagenda-activiteit-rand: #e1e6eb;
+	--kagenda-activiteit-schaduw: #14283c;
 	--kagenda-vervallen-accent: #5f6368;
 	--kagenda-vervallen-vlak: #ececec;
 

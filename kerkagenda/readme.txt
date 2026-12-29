@@ -2,7 +2,7 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,10 @@ Dat werkt met WP-Optimize, WP Super Cache, W3 Total Cache, WP Fastest Cache, Lit
 Een andere cacheplug-in, of een cache van de hosting zonder een van deze plug-ins, wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie kagenda_paginacache_legen gebruiken.
 
 == Changelog ==
+
+= 2.0.2 =
+* Kerkagenda heeft een eigen logo. Het staat bij Kerkagenda > Instellingen, bij een nieuwe versie op Dashboard > Updates en als brede afbeelding in het venster met details van de update.
+* De standaardkleuren van kaarten en knoppen zijn blauw in plaats van bruin. Kleuren die je zelf bij Kerkagenda > Instellingen hebt gekozen, blijven zoals ze zijn.
 
 = 2.0.1 =
 * Opgeruimd: alles voor versie 1.x is weg. Codes en blokken met de oude naam bgds en de oude adressen van de agenda-abonnementen werken niet meer. Vervang [bgds_...] eerst door [kerkagenda_...]. Abonnees met een oud adres abonneren zich opnieuw.

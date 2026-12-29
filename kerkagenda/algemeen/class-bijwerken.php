@@ -37,6 +37,7 @@ final class Bijwerken {
 			'version' => $release['versie'],
 			'url'     => self::PAGINA,
 			'package' => $release['zip'],
+			'icons'   => array( 'svg' => self::beeld( 'logo' ) ),
 		) : $update;
 	}
 
@@ -56,8 +57,14 @@ final class Bijwerken {
 			'homepage'      => self::PAGINA,
 			'download_link' => $release['zip'],
 			'external'      => true,
+			'banners'       => array( 'low' => self::beeld( 'banner' ) ),
 			'sections'      => array( 'changelog' => wpautop( esc_html( str_replace( array( '**', '`' ), '', $release['tekst'] ) ) ) ),
 		);
+	}
+
+	/** Adres van een afbeelding in de plug-in zelf, dus niets van een andere website. */
+	public static function beeld( string $naam ): string {
+		return plugins_url( "algemeen/beeld/$naam.svg", BESTAND );
 	}
 
 	/**
