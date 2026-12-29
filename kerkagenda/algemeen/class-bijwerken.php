@@ -13,7 +13,7 @@ final class Bijwerken {
 
 	private const SLUG   = 'kerkagenda';
 	private const PAGINA = 'https://github.com/wilfredsmit/kerkagenda';
-	private const API    = 'https://api.github.com/repos/wilfredsmit/kerkagenda/releases/latest';
+	private const API    = 'https://api.github.com/repos/wilfredsmit/kerkagenda';
 
 	public static function start(): void {
 		add_filter( 'update_plugins_github.com', array( self::class, 'aanbod' ), 10, 3 );
@@ -41,25 +41,36 @@ final class Bijwerken {
 		) : $update;
 	}
 
-	/** Het venster "Details bekijken" bij een update. */
+	/**
+	 * Het venster "Details bekijken", bij Plugins en bij een update.
+	 *
+	 * Bij een update gaat het over de nieuwe versie; anders, of zonder verbinding met GitHub, over de geïnstalleerde.
+	 */
 	public static function details( mixed $antwoord, string $actie, mixed $vraag ): mixed {
 		if ( 'plugin_information' !== $actie || self::SLUG !== ( $vraag->slug ?? '' ) ) {
 			return $antwoord;
 		}
-		$release = self::release();
-		if ( ! $release ) {
-			return new \WP_Error( 'kagenda_github', __( 'GitHub is nu niet bereikbaar. Probeer het later opnieuw.', 'kerkagenda' ) );
+		$release  = self::release();
+		$verschil = $release ? version_compare( $release['versie'], VERSIE ) : -1;
+		$nieuw    = $verschil > 0;
+		$leesmij  = $nieuw ? self::leesmij( $release['versie'] ) : Leesmij::eigen();
+		$tabs     = Leesmij::tabbladen( $leesmij ?? Leesmij::eigen() );
+		if ( null === $leesmij ) {
+			// De eisen van de nieuwe versie zijn dan niet bekend; wat er verandert wel.
+			$tabs['changelog'] = '<h3>' . esc_html( $release['versie'] ) . '</h3>' . wpautop( esc_html( str_replace( array( '**', '`' ), '', $release['tekst'] ) ) ) . ( $tabs['changelog'] ?? '' );
 		}
-		return (object) array(
-			'name'          => 'Kerkagenda',
-			'slug'          => self::SLUG,
-			'version'       => $release['versie'],
-			'homepage'      => self::PAGINA,
-			'download_link' => $release['zip'],
-			'external'      => true,
-			'banners'       => array( 'low' => self::beeld( 'banner' ) ),
-			'sections'      => array( 'changelog' => wpautop( esc_html( str_replace( array( '**', '`' ), '', $release['tekst'] ) ) ) ),
-		);
+		return (object) ( array(
+			'name'     => 'Kerkagenda',
+			'slug'     => self::SLUG,
+			'version'  => $nieuw ? $release['versie'] : VERSIE,
+			'author'   => '<a href="' . esc_url( self::PAGINA ) . '">Kerkagenda</a>',
+			'homepage' => self::PAGINA,
+			'external' => true,
+			'banners'  => array( 'low' => self::beeld( 'banner' ) ),
+			'sections' => $tabs,
+		) + ( null === $leesmij ? array() : Leesmij::vereisten( $leesmij ) )
+			+ ( $verschil >= 0 && $release['datum'] ? array( 'last_updated' => $release['datum'] ) : array() )
+			+ ( $verschil >= 0 ? array( 'download_link' => $release['zip'] ) : array() ) );
 	}
 
 	/** Adres van een afbeelding in de plug-in zelf, dus niets van een andere website. */
@@ -70,34 +81,45 @@ final class Bijwerken {
 	/**
 	 * De nieuwste release, of null als die er niet is of niet klopt.
 	 *
-	 * @return array{versie:string,zip:string,tekst:string}|null
+	 * @return array{versie:string,zip:string,tekst:string,datum:string}|null
 	 */
 	private static function release(): ?array {
-		$antwoord = wp_remote_get(
-			self::API,
-			array(
-				'timeout'    => 10,
-				'headers'    => array( 'Accept' => 'application/vnd.github+json' ),
-				// Anders stuurt WordPress het adres van de website mee.
-				'user-agent' => 'Kerkagenda/' . VERSIE,
-			)
-		);
-		if ( is_wp_error( $antwoord ) || 200 !== wp_remote_retrieve_response_code( $antwoord ) ) {
-			return null;
-		}
-		$gegevens = json_decode( wp_remote_retrieve_body( $antwoord ), true );
+		$gegevens = json_decode( self::haal( '/releases/latest', 'application/vnd.github+json' ) ?? '', true );
 		$tag      = is_array( $gegevens ) ? ( $gegevens['tag_name'] ?? '' ) : '';
 		if ( ! is_string( $tag ) || 1 !== preg_match( '/^v(\d+\.\d+\.\d+)$/D', $tag, $deel ) ) {
 			return null;
 		}
 		// Het adres bouwen we zelf, zodat er nooit iets van een andere plek wordt geïnstalleerd.
 		$zip      = self::PAGINA . "/releases/download/$tag/kerkagenda.zip";
+		$datum    = $gegevens['published_at'] ?? '';
 		$bijlagen = is_array( $gegevens['assets'] ?? null ) ? array_column( $gegevens['assets'], 'browser_download_url' ) : array();
 		return in_array( $zip, $bijlagen, true ) ? array(
 			'versie' => $deel[1],
 			'zip'    => $zip,
 			'tekst'  => is_string( $gegevens['body'] ?? null ) ? $gegevens['body'] : '',
+			'datum'  => is_string( $datum ) && preg_match( '/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/D', $datum ) ? $datum : '',
 		) : null;
+	}
+
+	/** De readme.txt van een andere versie dan de geïnstalleerde, of null als die niet op te halen is. */
+	private static function leesmij( string $versie ): ?string {
+		$tekst = self::haal( "/contents/kerkagenda/readme.txt?ref=v$versie", 'application/vnd.github.raw+json' );
+		return $tekst && wp_is_valid_utf8( $tekst ) && str_starts_with( $tekst, '=== Kerkagenda ===' ) ? $tekst : null;
+	}
+
+	/** Antwoord van GitHub, of null als dat niet lukt. */
+	private static function haal( string $pad, string $soort ): ?string {
+		$antwoord = wp_remote_get(
+			self::API . $pad,
+			array(
+				'timeout'             => 10,
+				'limit_response_size' => 500 * KB_IN_BYTES,
+				'headers'             => array( 'Accept' => $soort ),
+				// Anders stuurt WordPress het adres van de website mee.
+				'user-agent'          => 'Kerkagenda/' . VERSIE,
+			)
+		);
+		return is_wp_error( $antwoord ) || 200 !== wp_remote_retrieve_response_code( $antwoord ) ? null : wp_remote_retrieve_body( $antwoord );
 	}
 
 	/** Regel voor de instellingenpagina: een knop om bij te werken, of om te controleren. Alleen voor wie plug-ins mag bijwerken. */

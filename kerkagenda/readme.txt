@@ -2,13 +2,17 @@
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Diensten, activiteiten en agenda van een kerk beheren en tonen.
 
 == Description ==
+
+Met Kerkagenda beheert een kerk zelf haar diensten, activiteiten en vakanties en toont die op de website. Bezoekers kunnen zich op de agenda abonneren.
+
+= Wat kan het =
 
 * Diensten met datum, tijd, spreker, medewerking, thema en een link om online te kijken.
 * Diensten van een kwartaal in één keer overnemen uit het rooster in Word.
@@ -92,7 +96,20 @@ Dan toont de website een bewaarde pagina (cache). Kerkagenda leegt de paginacach
 Dat werkt met WP-Optimize, WP Super Cache, W3 Total Cache, WP Fastest Cache, LiteSpeed Cache, WP Rocket, Cache Enabler, Breeze, Hummingbird, SiteGround Speed Optimizer, Nginx Helper en Proxy Cache Purge. Zonder cacheplug-in hoeft er niets geleegd te worden.
 Een andere cacheplug-in, of een cache van de hosting zonder een van deze plug-ins, wordt niet vanzelf geleegd. Stel daar een bewaartijd van hooguit een uur in, of sluit de pagina's met de agenda uit. Een ontwikkelaar kan de actie kagenda_paginacache_legen gebruiken.
 
+== Screenshots ==
+
+1. De agenda per maand, met diensten en activiteiten samen
+2. Een overzicht van wat er komt, met een zelf gekozen aantal
+3. De pagina van een dienst, met knoppen voor kaart en route
+4. Een dienst invullen in het beheer
+5. Locaties, met adres en waar ze worden gebruikt
+6. Kleuren instellen, met een voorbeeld dat meteen meeverandert
+
 == Changelog ==
+
+= 2.0.3 =
+* Het venster Details bekijken bij Plugins heeft nu tabbladen: Beschrijving, Installatie, Changelog en Schermafbeeldingen.
+* Rechts in dat venster staan onder meer de versie, de datum van de laatste update en welke versies van WordPress en PHP nodig zijn.
 
 = 2.0.2 =
 * Kerkagenda heeft een eigen logo. Het staat bij Kerkagenda > Instellingen, bij een nieuwe versie op Dashboard > Updates en als brede afbeelding in het venster met details van de update.

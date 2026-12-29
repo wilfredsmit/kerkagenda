@@ -30,6 +30,7 @@ Alles van één onderdeel staat in één map van `kerkagenda/`.
 | Het logo en de brede afbeelding | `algemeen/beeld/`; de PNG's voor buiten de plug-in staan in `logo/` in de hoofdmap |
 | De versiecontrole bij importeren | `reservekopie/class-reservekopie.php`, `lees()` |
 | Bijwerken via GitHub | `algemeen/class-bijwerken.php` |
+| Venster Details bekijken: tabbladen en rechterkolom uit `readme.txt` | `algemeen/class-leesmij.php` |
 | Wanneer de paginacache wordt geleegd, en bij welke cacheplug-ins | `agenda/class-cache.php` |
 | De icoontjes bij spreker, medewerking, locatie en tijd | `algemeen/class-icoon.php` |
 | De ronding van de hoeken en de sterkte van de schaduw | `algemeen/class-vorm.php` |
@@ -48,7 +49,7 @@ Namen die met `kagenda_` beginnen, zoals inhoudstypen, velden en opties, de code
 
 ## Na een wijziging
 
-1. Versie ophogen: twee keer in het hoofdbestand, en in `readme.txt`.
+1. Versie ophogen: twee keer in het hoofdbestand, en in `readme.txt`. De teksten in `readme.txt` staan ook in het venster Details bekijken.
 2. `tests/test.sh 7.2` en `tests/test.sh 7.1`
 3. `./maak-zip.sh`, daarna `tests/zip-test.sh 7.2` en `tests/zip-test.sh 7.1`.
 4. Vastleggen en uploaden, en daarna op GitHub een release maken met de tag `v1.2.3` (gelijk aan de versie) en `kerkagenda.zip` als bijlage. Pas dan bieden websites de nieuwe versie aan. Een conceptrelease of pre-release telt niet mee.

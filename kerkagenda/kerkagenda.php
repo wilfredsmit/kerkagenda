@@ -3,7 +3,7 @@
  * Plugin Name:       Kerkagenda
  * Plugin URI:        https://github.com/wilfredsmit/kerkagenda
  * Description:       Diensten, activiteiten en agenda van een kerk beheren en tonen.
- * Version:           2.0.2
+ * Version:           2.0.3
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Author:            Kerkagenda
@@ -21,12 +21,12 @@ namespace Kerkagenda;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSIE = '2.0.2';
+const VERSIE = '2.0.3';
 const BESTAND = __FILE__;
 
 // Eerst algemeen, want de andere onderdelen bouwen daarop voort. Daarna per map alles van één onderdeel.
 foreach ( array(
-	'algemeen'     => array( 'tijd', 'opmaak', 'icoon', 'video', 'lichtbak', 'instellingentab', 'algemeentab', 'codestab', 'instellingen', 'kleuren', 'vorm', 'inhoudstype', 'detailpagina', 'lijstafbeelding', 'lijstbeheer', 'blokken', 'codes', 'beheermenu', 'bijwerken' ),
+	'algemeen'     => array( 'tijd', 'opmaak', 'icoon', 'video', 'lichtbak', 'instellingentab', 'algemeentab', 'codestab', 'instellingen', 'kleuren', 'vorm', 'inhoudstype', 'detailpagina', 'lijstafbeelding', 'lijstbeheer', 'blokken', 'codes', 'beheermenu', 'leesmij', 'bijwerken' ),
 	'sprekers'     => array( 'sprekers' ),
 	'medewerking'  => array( 'medewerking' ),
 	'locaties'     => array( 'locaties' ),

@@ -70,6 +70,8 @@ De plug-in is van 23 tot en met 29 december 2026 gemaakt met Claude Code, in ove
 
 **Bijwerken via GitHub.** WordPress haalt nieuwe versies van de releases van deze repository, zonder toegangscode. De repository moet daarom openbaar blijven.
 
+**Venster Details bekijken.** De tabbladen en de rechterkolom komen uit `readme.txt`: bij een update uit die van de nieuwe versie op GitHub, anders uit de eigen. De schermafbeeldingen zitten als `algemeen/beeld/schermafbeelding-1.webp` enzovoort in de plug-in, zodat er niets van een andere website wordt geladen; nummer en volgorde horen bij de lijst onder Screenshots in `readme.txt`. Vervang ze samen met die in `schermafbeeldingen/`.
+
 **Kleuren van de kaart en de detailpagina zijn gescheiden** (1.37.0 en 1.38.0). Witte letters op een donkere kaart waren op een witte detailpagina onzichtbaar.
 
 **Het venster met details haalt de gewone detailpagina op** (1.39.0). Er is geen apart adres op de server bijgekomen, en zonder JavaScript of bij een fout opent gewoon de pagina. Het staat standaard uit.
