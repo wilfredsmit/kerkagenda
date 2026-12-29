@@ -5,18 +5,18 @@ require_once '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 require_once __DIR__ . '/hulp.php';
 
-$type = 'bgds_activiteit';
+$type = 'kagenda_activiteit';
 $leeg = array( 'herhaling' => '', 'begintijd' => '10:00', 'eindtijd' => '', 'einddatum' => '', 'omschrijving' => '', 'locatie' => '', 'vakantiestop' => '' );
 $zet  = static fn( string $datum, string $titel, int $id = 0, array $extra = array() ): int => bewaar( $type, array( 'datum' => $datum ) + $extra + $leeg, $titel, 'redacteur', $id );
 $pad  = static fn( int $id ): string => get_post( $id )->post_name;
 /** Laadt het formulier het script dat het adres laat meelopen? */
 $script = static function ( int $id ) use ( $type ): array {
-	wp_dequeue_script( 'bgds-permalink' );
-	wp_deregister_script( 'bgds-permalink' );
+	wp_dequeue_script( 'kagenda-permalink' );
+	wp_deregister_script( 'kagenda-permalink' );
 	set_current_screen( $type );
 	$GLOBALS['post'] = get_post( $id );
-	( new DeSchutse\Activiteiten() )->permalinkscript();
-	return array( wp_script_is( 'bgds-permalink' ), str_contains( (string) wp_scripts()->get_data( 'bgds-permalink', 'data' ), '"gepubliceerd":"1"' ) );
+	( new Kerkagenda\Activiteiten() )->permalinkscript();
+	return array( wp_script_is( 'kagenda-permalink' ), str_contains( (string) wp_scripts()->get_data( 'kagenda-permalink', 'data' ), '"gepubliceerd":"1"' ) );
 };
 /** Kopie als concept, zoals kopieerplug-ins die maken: met alle velden. */
 $kopie = static function ( int $id, string $titel, string $adres ): int {
@@ -88,6 +88,6 @@ wp_publish_post( $nieuw );
 wp_update_post( array( 'ID' => $nieuw, 'post_status' => 'publish' ) );
 klopt( 'kopie zonder formulier gepubliceerd', true, str_starts_with( $pad( $nieuw ), 'wandelen-kopie' ) );
 
-$v = bewaar( 'bgds_vakantie', array( 'begindatum' => '2027-05-01', 'einddatum' => '2027-05-09' ), 'Meivakantie' );
+$v = bewaar( 'kagenda_vakantie', array( 'begindatum' => '2027-05-01', 'einddatum' => '2027-05-09' ), 'Meivakantie' );
 klopt( 'vakantie ongemoeid', 'meivakantie', $pad( $v ) );
 klaar();

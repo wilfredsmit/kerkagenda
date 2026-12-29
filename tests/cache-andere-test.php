@@ -3,7 +3,7 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Activiteiten, Algemeentab, Cache, Diensten, Vakanties};
+use Kerkagenda\{Activiteiten, Algemeentab, Cache, Diensten, Vakanties};
 
 require '/tests/hulp.php';
 Cache::na_wijziging();
@@ -36,7 +36,7 @@ if ( ! function_exists( 'wp_cache_clear_cache' ) ) { // Binnen een voorwaarde: a
 	}
 }
 eval( 'class VarnishPurger { public static function purge_url( $url ) { $GLOBALS["geleegd"][] = "Varnish " . $url; } }' );
-$acties = array( 'litespeed_purge_all', 'wpfc_clear_all_cache', 'cache_enabler_clear_site_cache', 'breeze_clear_all_cache', 'wphb_clear_page_cache', 'rt_nginx_helper_purge_all', 'bgds_paginacache_legen' );
+$acties = array( 'litespeed_purge_all', 'wpfc_clear_all_cache', 'cache_enabler_clear_site_cache', 'breeze_clear_all_cache', 'wphb_clear_page_cache', 'rt_nginx_helper_purge_all', 'kagenda_paginacache_legen' );
 foreach ( $acties as $actie ) {
 	add_action( $actie, static function ( $eerste = '' ) use ( $actie ): void {
 		$GLOBALS['geleegd'][] = $actie . ( $eerste ? ' met iets' : '' );
@@ -56,7 +56,7 @@ $keer = static function ( callable $doe ): int {
 	$doe();
 	Cache::na_wijziging();
 	Cache::na_wijziging();
-	return count( array_keys( $GLOBALS['geleegd'], 'bgds_paginacache_legen', true ) );
+	return count( array_keys( $GLOBALS['geleegd'], 'kagenda_paginacache_legen', true ) );
 };
 $velden = array( 'datum' => '2028-01-09', 'begintijd' => '10:00' );
 $id     = 0;

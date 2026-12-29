@@ -18,7 +18,7 @@ code { font-size: .9em; }
 </head>
 <body>
 <h1>Handleiding diensten en agenda</h1>
-<p>Voor redacteuren van de website van Baptistengemeente de Schutse, die werkt met de plug-in Kerkagenda. Je logt in op WordPress en werkt in het menu links bij <strong>Kerkagenda</strong>. Daar staan diensten, activiteiten, vakanties, sprekers, medewerking, locaties en instellingen bij elkaar.</p>
+<p>Voor redacteuren van een kerkelijke website die werkt met de plug-in Kerkagenda. Je logt in op WordPress en werkt in het menu links bij <strong>Kerkagenda</strong>. Daar staan diensten, activiteiten, vakanties, sprekers, medewerking, locaties en instellingen bij elkaar.</p>
 
 <h2>Een dienst toevoegen</h2>
 <ol>
@@ -46,7 +46,7 @@ code { font-size: .9em; }
 <li>Klik op <strong>Opslaan als concept</strong> om ze later te publiceren, of op <strong>Meteen publiceren</strong>.</li>
 </ol>
 <p>Staat er al een dienst op een datum, dan zie je dat erbij en is het vinkje uit. Een gewijzigd rooster past bestaande diensten niet aan; doe dat bij de dienst zelf. Namen van vrijwilligers worden niet overgenomen en het Word-bestand wordt niet bewaard.</p>
-<p>De opzet van het rooster moet gelijk blijven: een tabel met een rij <em>Datum</em>, en rijen met de namen <em>Voorganger</em>, <em>Medewerking</em> en <em>Video</em>.</p>
+<p>Het rooster moet een vaste opzet hebben: een tabel met één kolom per dienst, een rij <em>Datum</em>, en rijen met de namen <em>Voorganger</em>, <em>Medewerking</em> en <em>Video</em>. Andere rijen worden overgeslagen.</p>
 
 <h2>Een activiteit toevoegen</h2>
 <ol>
@@ -105,8 +105,8 @@ code { font-size: .9em; }
 <h2>Instellingen</h2>
 <p>Bij <strong>Kerkagenda → Instellingen</strong> regel je wat voor de hele website geldt. Er zijn vier tabbladen. Sla een tabblad op voordat je naar een ander gaat. Bovenaan zie je welke versie van Kerkagenda is geïnstalleerd. Is er een nieuwe versie, dan staat daar voor een beheerder een knop om bij te werken.</p>
 <ul>
-<li><strong>Algemeen</strong>: het adres van de kerk. Dat staat op de pagina van elke dienst of activiteit, behalve als daar een eigen locatie is ingevuld. Hier staan ook de hoeken en schaduw, de kleur van de maandtitel, en de kleuren van de knoppen in het abonneervenster en bij video.</li>
-<li><strong>Diensten</strong>: de begintijd die bij een nieuwe dienst al is ingevuld, en de duur zonder eindtijd. Ook de link naar de online diensten: waar "Bekijk de dienst online" naartoe gaat. Een wijziging geldt meteen voor alle diensten met het vinkje aan. Hier staan ook de kleuren van diensten.</li>
+<li><strong>Algemeen</strong>: de naam en het adres van de kerk. De naam zien mensen die zich abonneren in hun agenda-app; laat je die leeg, dan is het de naam van de website. Het adres staat op de pagina van elke dienst of activiteit, behalve als daar een eigen locatie is ingevuld. Hier staan ook de hoeken en schaduw, de kleur van de maandtitel, en de kleuren van de knoppen in het abonneervenster en bij video.</li>
+<li><strong>Diensten</strong>: de begintijd die bij een nieuwe dienst al is ingevuld, en de duur zonder eindtijd. Ook de link naar de online diensten: waar "Bekijk de dienst online" naartoe gaat. Laat die leeg als jullie diensten niet online te zien zijn. Een wijziging geldt meteen voor alle diensten met het vinkje aan. Hier staan ook de kleuren van diensten.</li>
 <li><strong>Activiteiten</strong>: de duur zonder eindtijd, en de kleuren van activiteiten.</li>
 <li><strong>Codes</strong>: alle codes bij elkaar, met uitleg. Er is niets in te stellen.</li>
 </ul>
@@ -151,22 +151,22 @@ code { font-size: .9em; }
 </table>
 
 <h2>Codes op een pagina zetten</h2>
-<p>In plaats van een blok kun je ook een code in de tekst plakken. Bij <strong>Kerkagenda → Instellingen</strong> staan ze allemaal op het tabblad <strong>Codes</strong>.</p>
+<p>In plaats van een blok kun je ook een code in de tekst plakken. Bij <strong>Kerkagenda → Instellingen</strong> staan ze allemaal op het tabblad <strong>Codes</strong>. Staan er op een pagina nog codes die beginnen met <code>bgds_</code>? Die blijven gewoon werken.</p>
 <table>
 <tr><th>Code</th><th>Wat het toont</th></tr>
-<tr><td><code>[bgds_agenda]</code></td><td>De agenda per maand</td></tr>
-<tr><td><code>[bgds_overzicht]</code></td><td>De komende 10 diensten en activiteiten samen</td></tr>
-<tr><td><code>[bgds_overzicht aantal="5"]</code></td><td>Hetzelfde overzicht met een eigen aantal, van 1 tot en met 50. Een wekelijkse activiteit telt elke week mee</td></tr>
-<tr><td><code>[bgds_eerstvolgende_dienst]</code></td><td>De eerstvolgende dienst, kort</td></tr>
-<tr><td><code>[bgds_eerstvolgende_dienst weergave="kaart"]</code></td><td>De eerstvolgende dienst als compacte kaart, bijvoorbeeld voor de startpagina</td></tr>
-<tr><td><code>[bgds_details]</code></td><td>De eerstvolgende dienst met afbeelding en alle gegevens</td></tr>
-<tr><td><code>[bgds_details id="123"]</code></td><td>Eén vaste dienst of activiteit; de juiste code staat bij het bewerken in het vak Publiceren</td></tr>
-<tr><td><code>[bgds_diensten]</code></td><td>De komende 10 diensten</td></tr>
-<tr><td><code>[bgds_diensten weergave="kaart" aantal="5"]</code></td><td>De komende 5 diensten als kaarten, zoals in de agenda</td></tr>
-<tr><td><code>[bgds_diensten spreker="ds. Jansen"]</code></td><td>Alleen diensten van deze spreker; schrijf de naam precies als bij Sprekers</td></tr>
-<tr><td><code>[bgds_activiteiten]</code></td><td>De komende 10 activiteiten</td></tr>
-<tr><td><code>[bgds_abonneren]</code></td><td>De knop om te abonneren op de hele agenda</td></tr>
-<tr><td><code>[bgds_abonneren feed="diensten"]</code></td><td>Dezelfde knop voor alleen diensten; direct onder de vorige staan de knoppen naast elkaar</td></tr>
+<tr><td><code>[kerkagenda_agenda]</code></td><td>De agenda per maand</td></tr>
+<tr><td><code>[kerkagenda_overzicht]</code></td><td>De komende 10 diensten en activiteiten samen</td></tr>
+<tr><td><code>[kerkagenda_overzicht aantal="5"]</code></td><td>Hetzelfde overzicht met een eigen aantal, van 1 tot en met 50. Een wekelijkse activiteit telt elke week mee</td></tr>
+<tr><td><code>[kerkagenda_eerstvolgende_dienst]</code></td><td>De eerstvolgende dienst, kort</td></tr>
+<tr><td><code>[kerkagenda_eerstvolgende_dienst weergave="kaart"]</code></td><td>De eerstvolgende dienst als compacte kaart, bijvoorbeeld voor de startpagina</td></tr>
+<tr><td><code>[kerkagenda_details]</code></td><td>De eerstvolgende dienst met afbeelding en alle gegevens</td></tr>
+<tr><td><code>[kerkagenda_details id="123"]</code></td><td>Eén vaste dienst of activiteit; de juiste code staat bij het bewerken in het vak Publiceren</td></tr>
+<tr><td><code>[kerkagenda_diensten]</code></td><td>De komende 10 diensten</td></tr>
+<tr><td><code>[kerkagenda_diensten weergave="kaart" aantal="5"]</code></td><td>De komende 5 diensten als kaarten, zoals in de agenda</td></tr>
+<tr><td><code>[kerkagenda_diensten spreker="ds. Jansen"]</code></td><td>Alleen diensten van deze spreker; schrijf de naam precies als bij Sprekers</td></tr>
+<tr><td><code>[kerkagenda_activiteiten]</code></td><td>De komende 10 activiteiten</td></tr>
+<tr><td><code>[kerkagenda_abonneren]</code></td><td>De knop om te abonneren op de hele agenda</td></tr>
+<tr><td><code>[kerkagenda_abonneren feed="diensten"]</code></td><td>Dezelfde knop voor alleen diensten; direct onder de vorige staan de knoppen naast elkaar</td></tr>
 </table>
 
 <h2>Goed om te weten</h2>

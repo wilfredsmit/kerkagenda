@@ -5,9 +5,10 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Activiteiten, Diensten, Ical, Tijd, Vakanties};
+use Kerkagenda\{Activiteiten, Diensten, Ical, Tijd, Vakanties};
 
 require '/tests/hulp.php';
+update_option( 'kagenda_livestream_url', 'https://www.voorbeeld.nl/live' );
 update_option( 'timezone_string', 'America/New_York' );
 $nu = Tijd::lees( '2027-01-01 12:00' );
 
@@ -49,7 +50,7 @@ klopt( 'alleen binnen 3 maanden terug en 12 vooruit', 2, count( $diensten ) );
 klopt( 'wintertijd in UTC', array( '20270321T090000Z', '20270321T101500Z' ), array( $diensten[0]['DTSTART'], $diensten[0]['DTEND'] ) );
 klopt( 'zomertijd in UTC', array( '20270328T080000Z', '20270328T091500Z' ), array( $diensten[1]['DTSTART'], $diensten[1]['DTEND'] ) );
 klopt( 'titel met spreker, leesbare tekens', true, 1 === preg_match( '/^Doop & .belijdenis. é - ds\. Jansen\\\\, em\. & zn\.$/u', $diensten[1]['SUMMARY'] ) );
-klopt( 'tekst ge-escaped, geen ingesmokkelde afspraak', 'Thema: Hoop\; troost \\\\ moed\nSpreker: ds. Jansen\, em. & zn.\nAvondmaal\nBEGIN:VEVENT\nBekijk de dienst online: https://www.youtube.com/@deschutsebaptistengemeente870/streams', $diensten[1]['DESCRIPTION'] );
+klopt( 'tekst ge-escaped, geen ingesmokkelde afspraak', 'Thema: Hoop\; troost \\\\ moed\nSpreker: ds. Jansen\, em. & zn.\nAvondmaal\nBEGIN:VEVENT\nBekijk de dienst online: https://www.voorbeeld.nl/live', $diensten[1]['DESCRIPTION'] );
 klopt( 'vaste UID', 0, strpos( $diensten[1]['UID'], "dienst-$d@" ) );
 
 // Activiteiten.
@@ -61,6 +62,16 @@ klopt( 'verplaatst vermeldt oude datum', 'Verplaatst van woensdag 27 januari\, 1
 klopt( 'locatie', 'Zaal 1\, boven', $agenda[0]['LOCATION'] );
 klopt( 'alles samen, unieke UIDs', 6, count( array_unique( array_column( afspraken( 'alles' ), 'UID' ) ) ) );
 
+// Naam van de kerk.
+$naam = static fn(): string => preg_match( '/X-WR-CALNAME:(.*)\r/', Ical::kalender( 'diensten', $GLOBALS['nu'] ), $m ) ? $m[1] : '';
+update_option( 'blogname', 'Kerk &amp; Co, Voorbeeldstad' );
+klopt( 'zonder naam die van de website', 'Kerk & Co\, Voorbeeldstad: diensten', $naam() );
+do_action( 'admin_init' );
+update_option( 'kagenda_naam', " <b>Voorbeeld</b>kerk\r\nBEGIN:VEVENT " );
+klopt( 'eigen naam, op één regel en zonder opmaak', 'Voorbeeldkerk BEGIN:VEVENT: diensten', $naam() );
+update_option( 'kagenda_naam', array( 'x' ) );
+klopt( 'onzin als naam', 'Kerk & Co\, Voorbeeldstad: diensten', $naam() );
+
 // Vorm.
 $ics    = Ical::kalender( 'alles', $nu );
 $regels = explode( "\r\n", rtrim( $ics ) );
@@ -71,10 +82,10 @@ wp_update_post( array( 'ID' => $d, 'post_status' => 'draft' ) );
 klopt( 'concept niet in feed', 1, count( afspraken( 'diensten' ) ) );
 
 // Adres en blok.
-klopt( 'adres', home_url( '/kalender/de-schutse-agenda.ics' ), Ical::url( 'alles' ) );
-klopt( 'adres diensten', home_url( '/kalender/de-schutse-diensten.ics' ), Ical::url( 'diensten' ) );
-klopt( 'adres activiteiten', home_url( '/kalender/de-schutse-activiteiten.ics' ), Ical::url( 'agenda' ) );
-$html = do_blocks( '<!-- wp:bgds/abonneren {"feed":"diensten"} /-->' );
+klopt( 'adres', home_url( '/kalender/agenda.ics' ), Ical::url( 'alles' ) );
+klopt( 'adres diensten', home_url( '/kalender/diensten.ics' ), Ical::url( 'diensten' ) );
+klopt( 'adres activiteiten', home_url( '/kalender/activiteiten.ics' ), Ical::url( 'agenda' ) );
+$html = do_blocks( '<!-- wp:kagenda/abonneren {"feed":"diensten"} /-->' );
 klopt( 'blok met webcal en Google', array( true, true ), array( str_contains( $html, 'href="webcal://' ), str_contains( $html, 'cid=webcal%3A%2F%2F' ) ) );
-klopt( 'onbekende feed wordt alles', true, str_contains( do_blocks( '<!-- wp:bgds/abonneren {"feed":"x\"><script>"} /-->' ), '/kalender/de-schutse-agenda.ics' ) );
+klopt( 'onbekende feed wordt alles', true, str_contains( do_blocks( '<!-- wp:kagenda/abonneren {"feed":"x\"><script>"} /-->' ), '/kalender/agenda.ics' ) );
 klaar();

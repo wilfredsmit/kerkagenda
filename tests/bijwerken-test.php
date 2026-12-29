@@ -6,11 +6,11 @@ require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 
-use DeSchutse\{Bijwerken, Instellingen};
+use Kerkagenda\{Bijwerken, Instellingen};
 
 require '/tests/hulp.php';
 
-const PLUGIN = 'baptistengemeente-de-schutse/kerkagenda.php';
+const PLUGIN = 'kerkagenda/kerkagenda.php';
 const ZIP    = 'https://github.com/wilfredsmit/kerkagenda/releases/download/v9.9.9/kerkagenda.zip';
 $github   = array();
 $verzoek  = array();
@@ -22,7 +22,7 @@ add_filter( 'pre_http_request', static function ( $uit, $opties, $adres ) use ( 
 	}
 	return array( 'response' => array( 'code' => 200 ), 'body' => '{"plugins":[],"translations":[],"no_update":[]}', 'headers' => array(), 'cookies' => array() );
 }, 10, 3 );
-add_action( 'bgds_paginacache_legen', static function () use ( &$geleegd ): void {
+add_action( 'kagenda_paginacache_legen', static function () use ( &$geleegd ): void {
 	++$geleegd;
 } );
 function antwoord( mixed $gegevens, int $code = 200 ): array {
@@ -41,8 +41,8 @@ function controle( mixed $antwoord ): array {
 }
 
 klopt( 'nieuwere versie wordt aangeboden', array( '9.9.9', ZIP, false ), controle( antwoord( release() ) ) );
-klopt( 'verzoek naar GitHub, zonder adres van de website', array( 'https://api.github.com/repos/wilfredsmit/kerkagenda/releases/latest', 'Kerkagenda/' . DeSchutse\VERSIE ), $verzoek );
-$zelfde = 'v' . DeSchutse\VERSIE;
+klopt( 'verzoek naar GitHub, zonder adres van de website', array( 'https://api.github.com/repos/wilfredsmit/kerkagenda/releases/latest', 'Kerkagenda/' . Kerkagenda\VERSIE ), $verzoek );
+$zelfde = 'v' . Kerkagenda\VERSIE;
 klopt( 'zelfde versie: bijgewerkt', array( '', '', true ), controle( antwoord( release( $zelfde, str_replace( 'v9.9.9', $zelfde, ZIP ) ) ) ) );
 klopt( 'oudere versie wordt niet aangeboden', array( '', '', true ), controle( antwoord( release( 'v1.0.0', str_replace( 'v9.9.9', 'v1.0.0', ZIP ) ) ) ) );
 foreach ( array(
@@ -60,10 +60,10 @@ klopt( 'andere plug-in op GitHub blijft ongemoeid', false, Bijwerken::aanbod( fa
 
 // Venster met details.
 $github  = antwoord( release() );
-$details = plugins_api( 'plugin_information', array( 'slug' => 'baptistengemeente-de-schutse' ) );
+$details = plugins_api( 'plugin_information', array( 'slug' => 'kerkagenda' ) );
 klopt( 'details: versie en veilige tekst', array( '9.9.9', true, false ), array( $details->version, str_contains( $details->sections['changelog'], 'code &lt;script&gt;' ), str_contains( $details->sections['changelog'], '<script' ) ) );
 $github = antwoord( '', 500 );
-klopt( 'details zonder verbinding: nette melding', true, is_wp_error( plugins_api( 'plugin_information', array( 'slug' => 'baptistengemeente-de-schutse' ) ) ) );
+klopt( 'details zonder verbinding: nette melding', true, is_wp_error( plugins_api( 'plugin_information', array( 'slug' => 'kerkagenda' ) ) ) );
 
 // Regel op de instellingenpagina.
 controle( antwoord( release() ) );
@@ -88,8 +88,8 @@ $stap = static function (): void {
 };
 $stap();
 klopt( 'zelfde versie: cache blijft', 0, $geleegd );
-update_option( 'bgds_versie', '1.24.0' );
+update_option( 'kagenda_versie', '1.24.0' );
 $stap();
 $stap();
-klopt( 'na een update één keer geleegd', array( 1, DeSchutse\VERSIE ), array( $geleegd, get_option( 'bgds_versie' ) ) );
+klopt( 'na een update één keer geleegd', array( 1, Kerkagenda\VERSIE ), array( $geleegd, get_option( 'kagenda_versie' ) ) );
 klaar();

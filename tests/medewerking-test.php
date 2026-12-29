@@ -3,7 +3,7 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Diensten, Medewerking, Sprekers, Tijd};
+use Kerkagenda\{Diensten, Medewerking, Sprekers, Tijd};
 
 require '/tests/hulp.php';
 $t    = Medewerking::TAXONOMIE;
@@ -38,7 +38,7 @@ wp_update_term( $s, Sprekers::TAXONOMIE, array( 'name' => 'Piet Voorbeeld' ) );
 klopt( 'ook bij sprekers loopt de slug mee', 'piet-voorbeeld', $slug( $s, Sprekers::TAXONOMIE ) );
 
 // Een oude naam is weer vrij, in alle drie de lijsten.
-foreach ( array( 'spreker' => 'bgds_spreker', 'medewerking' => $t, 'locatie' => 'bgds_locatie' ) as $veld => $lijst ) {
+foreach ( array( 'spreker' => 'kagenda_spreker', 'medewerking' => $t, 'locatie' => 'kagenda_locatie' ) as $veld => $lijst ) {
 	$oud = wp_insert_term( 'Oude Naam', $lijst )['term_id'];
 	wp_update_term( $oud, $lijst, array( 'name' => 'Andere Naam', 'slug' => 'oude-naam' ) );
 	$d2 = bewaar( Diensten::TYPE, array( 'datum' => Tijd::nu()->modify( '+6 days' )->format( 'Y-m-d' ), 'begintijd' => '10:00', $veld => 'Oude Naam' ), 'Dienst' );

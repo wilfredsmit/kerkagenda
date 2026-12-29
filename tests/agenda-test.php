@@ -5,7 +5,7 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Activiteiten, Agenda, Diensten, Tijd, Vakanties};
+use Kerkagenda\{Activiteiten, Agenda, Diensten, Tijd, Vakanties};
 
 require '/tests/hulp.php';
 update_option( 'timezone_string', 'America/New_York' );
@@ -93,7 +93,7 @@ $d1     = bewaar( Diensten::TYPE, $dienst, 'Ochtenddienst' );
 bewaar( Diensten::TYPE, array( 'begintijd' => '20:00' ) + $dienst, 'Avonddienst' );
 bewaar( Diensten::TYPE, array( 'datum' => '2027-07-04' ) + $dienst, 'Verre dienst' );
 bewaar( Diensten::TYPE, array( 'datum' => '2027-06-01' ) + $dienst, 'Oude dienst' );
-$blokken = new DeSchutse\Agendablokken();
+$blokken = new Kerkagenda\Agendablokken();
 $maand   = static fn( string $m, string $nu = '2027-06-03 12:00' ): string => $blokken->weergave( $m, Tijd::lees( $nu ) );
 $rijen   = static function ( string $html ): array {
 	preg_match_all( '#<li.*?</li>#s', $html, $items );
@@ -101,7 +101,7 @@ $rijen   = static function ( string $html ): array {
 };
 $kop  = static fn( string $html ): string => preg_match( '#<h2[^>]*>(.*?)</h2>#', $html, $t ) ? $t[1] : '';
 $html = $maand( '' );
-$delen = static fn( string $html ): array => explode( 'bgds-maand__eerder', $html ) + array( 1 => '' );
+$delen = static fn( string $html ): array => explode( 'kagenda-maand__eerder', $html ) + array( 1 => '' );
 klopt( 'huidige maand, eerst wat nog komt', array( 'Juni 2027', 6 ), array( $kop( $html ), count( $rijen( $delen( $html )[0] ) ) ) );
 klopt( 'daaronder alleen voorbije diensten, geen activiteiten', array( 1, true ), array( count( $rijen( $delen( $html )[1] ) ), str_contains( $delen( $html )[1], 'Oude dienst' ) ) );
 $bezig = $delen( $maand( '', '2027-06-23 11:00' ) );
@@ -116,9 +116,9 @@ klopt( 'op tijd gesorteerd', array( 'Ochtenddienst', 'Bidstond', 'Avonddienst' )
 $rij = $rijen( $html )[2];
 klopt( 'dienst met datum, standaardduur, link en spreker', array( true, true, true, true ), array( (bool) preg_match( '#>23</span> <span[^>]*>jun<#', $rij ), str_contains( $rij, '>woensdag 10:00–11:15 uur<' ), str_contains( $rij, 'href="' . esc_url( get_permalink( $d1 ) ) . '"' ), str_contains( $rij, '>ds. Jansen &amp; zn.<' ) ) );
 klopt( 'thema op de kaart, bijzonderheden niet', array( true, false ), array( str_contains( $rij, '>Thema: Hoop nu</p>' ), str_contains( $rij, 'Koffie' ) ) );
-$leeg = static fn( string $html ): string => preg_match( '#class="bgds-leeg">.*<span>([^<]*)</span></div>#', $html, $t ) ? $t[1] : '';
+$leeg = static fn( string $html ): string => preg_match( '#class="kagenda-leeg">.*<span>([^<]*)</span></div>#', $html, $t ) ? $t[1] : '';
 klopt( 'lege maand: tekst per tijdvak', array( 'Er stond in deze maand niets gepland.', 'Er staat in deze maand nog niets gepland.', 'Er staat deze maand niets meer gepland.' ), array( $leeg( $maand( '2026-10', '2026-11-03 12:00' ) ), $leeg( $maand( '2026-12', '2026-11-03 12:00' ) ), $leeg( $maand( '2026-11', '2026-11-03 12:00' ) ) ) );
-klopt( 'pijlen naar vorige en volgende maand', array( true, true ), array( str_contains( $html, 'bgds_maand=2027-05"' ), str_contains( $html, 'bgds_maand=2027-07"' ) ) );
+klopt( 'pijlen naar vorige en volgende maand', array( true, true ), array( str_contains( $html, 'kagenda_maand=2027-05"' ), str_contains( $html, 'kagenda_maand=2027-07"' ) ) );
 klopt( 'bladeren naar juli', array( 'Juli 2027', true ), array( $kop( $maand( '2027-07' ) ), str_contains( $maand( '2027-07' ), 'Verre dienst' ) ) );
 klopt( 'vorige maand is compleet', array( 'Juni 2027', 8 ), array( $kop( $maand( '2027-06', '2027-07-10 12:00' ) ), count( $rijen( $maand( '2027-06', '2027-07-10 12:00' ) ) ) ) );
 klopt( 'einde van de maand begint bij de volgende', 'Juli 2027', $kop( $maand( '', '2027-06-30 23:59' ) ) );
@@ -127,56 +127,56 @@ klopt( 'grenzen: geen pijl voorbij 12 maanden', array( 1, 1 ), array( substr_cou
 foreach ( array( '2030-01', '2027-13', 'x"><script>', '2027-06-01', '0000-00' ) as $m ) {
 	klopt( "ongeldige maand $m wordt de huidige", 'Juni 2027', $kop( $maand( $m ) ) );
 }
-$_GET['bgds_maand'] = array( '2027-07' );
-klopt( 'array als maand geeft geen fout', true, str_contains( do_blocks( '<!-- wp:bgds/agenda {"weken":3} /-->' ), 'bgds-maand__titel' ) );
-unset( $_GET['bgds_maand'] );
+$_GET['kagenda_maand'] = array( '2027-07' );
+klopt( 'array als maand geeft geen fout', true, str_contains( do_blocks( '<!-- wp:kagenda/agenda {"weken":3} /-->' ), 'kagenda-maand__titel' ) );
+unset( $_GET['kagenda_maand'] );
 wp_update_post( array( 'ID' => $d1, 'post_status' => 'draft' ) );
 klopt( 'concept niet in de agenda', false, str_contains( $maand( '' ), 'Ochtenddienst' ) );
 $GLOBALS['post'] = get_post( $bid );
 setup_postdata( $GLOBALS['post'] );
-$html = zonder_icoon( do_blocks( '<!-- wp:bgds/activiteit-details /-->' ) );
-klopt( 'detailpagina: alleen de eerstvolgende keer', array( 1, true ), array( substr_count( $html, 'bgds-pagina__moment' ), str_contains( $html, '<dt>Eerstvolgende keer</dt>' ) ) );
+$html = zonder_icoon( do_blocks( '<!-- wp:kagenda/activiteit-details /-->' ) );
+klopt( 'detailpagina: alleen de eerstvolgende keer', array( 1, true ), array( substr_count( $html, 'kagenda-pagina__moment' ), str_contains( $html, '<dt>Eerstvolgende keer</dt>' ) ) );
 klopt( 'detailpagina: titel veilig', true, str_contains( $html, 'Bidstond &#038; meer</h1>' ) );
 klopt( 'detailpagina: zaal zonder kaart', array( true, false ), array( str_contains( $html, '<dt>Locatie</dt><dd>Zaal 1</dd>' ), str_contains( $html, 'google.com/maps' ) ) );
-update_option( DeSchutse\Algemeentab::LOCATIE, "De Schutse\nHoogeveen" );
+update_option( Kerkagenda\Algemeentab::LOCATIE, "De Voorbeeldkerk\nVoorbeeldstad" );
 $een = bewaar( Activiteiten::TYPE, array( 'datum' => '2027-01-15', 'begintijd' => '18:00', 'omschrijving' => "Neem & deel\n\nTot dan" ), 'Maaltijd' );
 $GLOBALS['post'] = get_post( $een );
 setup_postdata( $GLOBALS['post'] );
-$html = zonder_icoon( do_blocks( '<!-- wp:bgds/activiteit-details /-->' ) );
-klopt( 'eenmalig: kerkadres met kaart, alinea\'s, geen datalijst', array( true, 2, false ), array( str_contains( $html, 'maps/search/?api=1&#038;query=De%20Schutse%2C%20Hoogeveen"' ), substr_count( substr( $html, strpos( $html, '<h2>' ) ), '<p>' ), str_contains( $html, 'Eerstvolgende keer' ) ) );
+$html = zonder_icoon( do_blocks( '<!-- wp:kagenda/activiteit-details /-->' ) );
+klopt( 'eenmalig: kerkadres met kaart, alinea\'s, geen datalijst', array( true, 2, false ), array( str_contains( $html, 'maps/search/?api=1&#038;query=De%20Voorbeeldkerk%2C%20Voorbeeldstad"' ), substr_count( substr( $html, strpos( $html, '<h2>' ) ), '<p>' ), str_contains( $html, 'Eerstvolgende keer' ) ) );
 // Hier telt de echte datum van vandaag, dus rekenen we vooruit.
 $dag    = static fn( int $n ): string => Tijd::nu()->modify( "+$n days" )->format( 'Y-m-d' );
 $keer   = static function ( array $velden, int $id ): string {
 	bewaar( Activiteiten::TYPE, $velden + array( 'begintijd' => '18:00' ), 'Maaltijd', 'redacteur', $id );
-	return do_blocks( '<!-- wp:bgds/activiteit-details /-->' );
+	return do_blocks( '<!-- wp:kagenda/activiteit-details /-->' );
 };
 $html = $keer( array( 'herhaling' => 'week', 'datum' => $dag( 3 ), 'uitzonderingen' => array( array( 'datum' => $dag( 3 ), 'wat' => 'vervalt' ) ) ), $een );
 klopt( 'vervallen datum wordt overgeslagen', array( true, false ), array( str_contains( $html, '__moment">' . Tijd::toon( Tijd::nu()->modify( '+10 days' ), 'l j F Y' ) ), str_contains( $html, 'Vervalt' ) ) );
 $html = $keer( array( 'datum' => $dag( 3 ), 'uitzonderingen' => array( array( 'datum' => $dag( 3 ), 'wat' => 'vervalt' ) ) ), $een );
-klopt( 'eenmalige activiteit die vervalt blijft zichtbaar', array( true, true ), array( str_contains( $html, 'bgds-pagina__moment is-vervallen' ), str_contains( $html, '>Vervalt<' ) ) );
+klopt( 'eenmalige activiteit die vervalt blijft zichtbaar', array( true, true ), array( str_contains( $html, 'kagenda-pagina__moment is-vervallen' ), str_contains( $html, '>Vervalt<' ) ) );
 // Kleine afbeelding op de kaart, alleen bij een dienst die er een heeft.
 $foto = wp_insert_attachment( array( 'post_mime_type' => 'image/jpeg', 'post_title' => 'Foto', 'post_status' => 'inherit' ), '2027/06/foto.jpg' );
 wp_update_attachment_metadata( $foto, array( 'width' => 1600, 'height' => 900, 'file' => '2027/06/foto.jpg', 'sizes' => array( 'medium_large' => array( 'file' => 'foto-768x432.jpg', 'width' => 768, 'height' => 432, 'mime-type' => 'image/jpeg' ) ) ) );
-$met    = bewaar( 'bgds_dienst', array( 'datum' => '2027-08-08', 'begintijd' => '10:00' ), 'Met foto' );
-$zonder = bewaar( 'bgds_dienst', array( 'datum' => '2027-08-15', 'begintijd' => '10:00' ), 'Zonder foto' );
+$met    = bewaar( 'kagenda_dienst', array( 'datum' => '2027-08-08', 'begintijd' => '10:00' ), 'Met foto' );
+$zonder = bewaar( 'kagenda_dienst', array( 'datum' => '2027-08-15', 'begintijd' => '10:00' ), 'Zonder foto' );
 set_post_thumbnail( $met, $foto );
 $kaarten = array_values( array_filter( explode( '<li ', $maand( '2027-08' ) ), static fn( string $k ): bool => str_contains( $k, ' foto</a>' ) ) );
 klopt( 'afbeelding alleen op kaart van dienst met foto', array( 2, true, true, false ), array( count( $kaarten ), str_contains( $kaarten[0], 'met-beeld' ), str_contains( $kaarten[0], 'foto-768x432.jpg' ), str_contains( $kaarten[1], '<img' ) || str_contains( $kaarten[1], 'met-beeld' ) ) );
 
-$groep = bewaar( 'bgds_activiteit', array( 'herhaling' => 'week', 'datum' => '2027-08-04', 'begintijd' => '20:00', 'einddatum' => '2027-08-11' ), 'Groep' );
+$groep = bewaar( 'kagenda_activiteit', array( 'herhaling' => 'week', 'datum' => '2027-08-04', 'begintijd' => '20:00', 'einddatum' => '2027-08-11' ), 'Groep' );
 set_post_thumbnail( $groep, $foto );
 $kaarten = array_filter( explode( '<li ', $maand( '2027-08' ) ), static fn( string $k ): bool => str_contains( $k, '>Groep</a>' ) );
 klopt( 'afbeelding op elke kaart van een activiteit', array( 2, 2 ), array( count( $kaarten ), count( preg_grep( '/met-beeld.*foto-768x432/s', $kaarten ) ) ) );
 
 // Kleuren: een activiteit is overal te herkennen aan zijn eigen klasse.
-$kaart = static fn( bool $activiteit ): string => ( new DeSchutse\Agendablokken() )->voorbeeld( $activiteit );
+$kaart = static fn( bool $activiteit ): string => ( new Kerkagenda\Agendablokken() )->voorbeeld( $activiteit );
 klopt( 'kaart van dienst en activiteit', array( 0, 2, 1 ), array( substr_count( $kaart( false ), 'is-activiteit' ), substr_count( $kaart( true ), 'is-activiteit' ), substr_count( $kaart( true ), 'is-vervallen' ) ) );
-klopt( 'abonneerknop en venster', array( 2, 0, 0 ), array_map( static fn( string $feed ): int => substr_count( do_shortcode( "[bgds_abonneren feed=\"$feed\"]" ), 'is-activiteit' ), array( 'agenda', 'diensten', 'alles' ) ) );
+klopt( 'abonneerknop en venster', array( 2, 0, 0 ), array_map( static fn( string $feed ): int => substr_count( do_shortcode( "[kerkagenda_abonneren feed=\"$feed\"]" ), 'is-activiteit' ), array( 'agenda', 'diensten', 'alles' ) ) );
 klopt( 'agenda: alleen activiteiten met eigen klasse', array( 'dienst' => false, 'activiteit' => true ), ( static function (): array {
-	$dag = DeSchutse\Tijd::nu()->modify( '+1 day' )->format( 'Y-m-d' );
-	bewaar( 'bgds_dienst', array( 'datum' => $dag, 'begintijd' => '10:00' ), 'Kleurdienst' );
-	bewaar( 'bgds_activiteit', array( 'datum' => $dag, 'begintijd' => '12:00' ), 'Kleuractiviteit' );
-	preg_match_all( '#<li class="([^"]*)".*?</li>#s', do_shortcode( '[bgds_overzicht aantal="50"]' ), $m );
+	$dag = Kerkagenda\Tijd::nu()->modify( '+1 day' )->format( 'Y-m-d' );
+	bewaar( 'kagenda_dienst', array( 'datum' => $dag, 'begintijd' => '10:00' ), 'Kleurdienst' );
+	bewaar( 'kagenda_activiteit', array( 'datum' => $dag, 'begintijd' => '12:00' ), 'Kleuractiviteit' );
+	preg_match_all( '#<li class="([^"]*)".*?</li>#s', do_shortcode( '[kerkagenda_overzicht aantal="50"]' ), $m );
 	$uit = array();
 	foreach ( $m[0] as $i => $li ) {
 		foreach ( array( 'dienst', 'activiteit' ) as $soort ) {

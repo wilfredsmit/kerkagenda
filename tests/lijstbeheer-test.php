@@ -3,7 +3,7 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Activiteiten, Cache, Diensten, Ical, Lijstafbeelding, Tijd, Vakanties};
+use Kerkagenda\{Activiteiten, Cache, Diensten, Ical, Lijstafbeelding, Tijd, Vakanties};
 
 require '/tests/hulp.php';
 $dag = static fn( int $n ): string => Tijd::nu()->modify( "$n days" )->format( 'Y-m-d' );
@@ -21,7 +21,7 @@ $ander = wp_insert_term( 'Nieuws', 'category' )['term_id'];
 klopt( 'andere lijsten van WordPress ongemoeid', true, current_user_can( 'delete_term', $ander ) );
 Cache::na_wijziging();
 $geleegd = 0;
-add_action( 'bgds_paginacache_legen', static function () use ( &$geleegd ): void { ++$geleegd; } );
+add_action( 'kagenda_paginacache_legen', static function () use ( &$geleegd ): void { ++$geleegd; } );
 foreach ( Lijstafbeelding::lijsten() as $lijst ) {
 	$geleegd = 0;
 	wp_delete_term( get_terms( array( 'taxonomy' => $lijst, 'hide_empty' => false, 'fields' => 'ids' ) )[0], $lijst );
@@ -55,10 +55,10 @@ $maak = static function ( int $van, int $tot ) use ( $dag, $foto ): void {
 $tel = static function () use ( $dag ): array {
 	$aantallen = array();
 	foreach ( array(
-		'overzicht'          => static fn() => do_shortcode( '[bgds_overzicht aantal="50"]' ),
-		'agenda'             => static fn() => do_shortcode( '[bgds_agenda]' ),
-		'diensten'           => static fn() => do_shortcode( '[bgds_diensten aantal="50"]' ),
-		'activiteiten'       => static fn() => do_shortcode( '[bgds_activiteiten aantal="50"]' ),
+		'overzicht'          => static fn() => do_shortcode( '[kerkagenda_overzicht aantal="50"]' ),
+		'agenda'             => static fn() => do_shortcode( '[kerkagenda_agenda]' ),
+		'diensten'           => static fn() => do_shortcode( '[kerkagenda_diensten aantal="50"]' ),
+		'activiteiten'       => static fn() => do_shortcode( '[kerkagenda_activiteiten aantal="50"]' ),
 		'agenda-app'         => static fn() => Ical::kalender( 'alles' ),
 		'tabblad Verlopen'   => static fn() => ( new ReflectionMethod( Activiteiten::class, 'verlopen' ) )->invoke( new Activiteiten() ),
 	) as $naam => $toon ) {

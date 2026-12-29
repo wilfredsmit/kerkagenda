@@ -16,13 +16,16 @@ draai() {
 	fs.writeFileSync(doel, JSON.stringify(b));
 	' "$map/tests/blueprint.json" "$1" "$uit/$1.json"
 	nice -n 15 ${PLAYGROUND:-npx @wp-playground/cli} run-blueprint --wp="$wp" --php="$php" --verbosity=quiet \
-		--mount="$map/baptistengemeente-de-schutse:/wordpress/wp-content/plugins/baptistengemeente-de-schutse" \
+		--mount="$map/kerkagenda:/wordpress/wp-content/plugins/kerkagenda" \
 		--mount="$map/tests:/tests" --mount="$uit:/uit" --blueprint="$uit/$1.json" >"$uit/$1.log" 2>&1
 }
 
 wp=${1:-7.2}
 php=${2:-8.3}
 status=0
+for script in "$map"/kerkagenda/*/*.js; do
+	node --check "$script" || status=1
+done
 taken=
 aantal=0
 for bestand in "$map"/tests/*-test.php; do

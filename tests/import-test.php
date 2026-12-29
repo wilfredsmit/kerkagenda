@@ -4,8 +4,9 @@ define( 'WP_ADMIN', true );
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 require '/tests/hulp.php';
+update_option( 'kagenda_livestream_url', 'https://www.voorbeeld.nl/live' );
 
-use DeSchutse\{Dienstimport, Diensten, Rooster, Sprekers, Tijd};
+use Kerkagenda\{Dienstimport, Diensten, Rooster, Sprekers, Tijd};
 
 /** Rij van cellen; een cel is tekst (| is een nieuwe alinea) of [tekst, breedte]. */
 $rij  = static function ( ...$cellen ): string {
@@ -129,7 +130,7 @@ klopt( 'concept: medewerking, lege naam, niet zichtbaar', array( 'draft', 'Diens
 wp_set_current_user( get_user_by( 'login', 'auteur' )->ID );
 klopt( 'auteur ziet niets', '', $scherm( new Dienstimport() ) );
 $_SERVER['REQUEST_METHOD'] = 'POST';
-$_POST                     = array( 'bgds_import' => $rijen );
+$_POST                     = array( 'kagenda_import' => $rijen );
 add_filter( 'wp_die_handler', static fn() => static function ( $m ) { throw new RuntimeException( 'gestopt' ); } );
 klopt( 'auteur mag niet versturen', true, $mis( static fn() => ( new Dienstimport() )->verwerk() ) );
 wp_set_current_user( get_user_by( 'login', 'redacteur' )->ID );

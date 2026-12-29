@@ -2,7 +2,7 @@
 
 WordPress-plug-in waarmee een kerk haar diensten, activiteiten en vakanties zelf beheert en op de website toont. Bezoekers kunnen zich op de agenda abonneren.
 
-Gemaakt voor [Baptistengemeente de Schutse](#gemaakt-voor-de-schutse) in Hoogeveen. De plug-in is volledig Nederlandstalig.
+Vrij te gebruiken door elke kerk. De plug-in is volledig Nederlandstalig.
 
 ![Agenda van januari met kaarten voor diensten en activiteiten](schermafbeeldingen/agenda.png)
 
@@ -62,10 +62,20 @@ Download **[kerkagenda.zip](https://github.com/wilfredsmit/kerkagenda/releases/l
 
 1. Ga in WordPress naar **Plugins → Nieuwe plugin → Plugin uploaden**.
 2. Kies `kerkagenda.zip`, installeer en activeer.
-3. Vul bij **Kerkagenda → Instellingen** het adres van de kerk, de link naar de online diensten en de standaardtijden in.
+3. Vul bij **Kerkagenda → Instellingen** de naam en het adres van de kerk, de link naar de online diensten en de standaardtijden in.
 4. Zet de blokken of codes op de gewenste pagina's.
 
-Bijwerken gaat vanaf versie 1.25.0 met de gewone updateknop van WordPress, bij **Plugins** of bij **Kerkagenda → Instellingen**. Bij een oudere versie upload je de nieuwe zip en kies je voor vervangen. Verwijder je de plug-in, dan blijven alle gegevens bewaard.
+Bijwerken gaat met de gewone updateknop van WordPress, bij **Plugins** of bij **Kerkagenda → Instellingen**. Verwijder je de plug-in, dan blijven alle gegevens bewaard.
+
+### Overstappen van versie 1.x
+
+Sinds 2.0.0 staat de plug-in in een andere map. Daarom gaat het deze ene keer anders:
+
+1. Maak een reservekopie van de hele website, met de database. Terug naar 1.x kan alleen daarmee.
+2. Upload `kerkagenda.zip` bij **Plugins → Nieuwe plugin → Plugin uploaden** en klik op **Plugin activeren**. De oude versie gaat vanzelf uit en alle gegevens gaan over.
+3. Bekijk de website en verwijder daarna de oude Kerkagenda. Dat wist geen gegevens.
+
+Bestaande codes, blokken en agenda-abonnementen blijven werken. Eigen CSS met `.bgds-` pas je zelf aan naar `.kagenda-`. Meer hierover staat in [readme.txt](kerkagenda/readme.txt).
 
 Zelf de zip maken uit de code kan met `./maak-zip.sh`.
 
@@ -75,20 +85,20 @@ Voor elk onderdeel is er een blok in de editor. Op plekken waar dat niet kan, ge
 
 | Code | Wat het toont |
 |---|---|
-| `[bgds_agenda]` | De agenda per maand |
-| `[bgds_overzicht aantal="5"]` | De eerstvolgende diensten en activiteiten samen |
-| `[bgds_eerstvolgende_dienst weergave="kaart"]` | De eerstvolgende dienst als compacte kaart |
-| `[bgds_diensten]` | De komende diensten als lijst |
-| `[bgds_diensten weergave="kaart"]` | De komende diensten als kaarten |
-| `[bgds_activiteiten]` | De komende activiteiten |
-| `[bgds_abonneren]` | Knop om op de agenda te abonneren |
+| `[kerkagenda_agenda]` | De agenda per maand |
+| `[kerkagenda_overzicht aantal="5"]` | De eerstvolgende diensten en activiteiten samen |
+| `[kerkagenda_eerstvolgende_dienst weergave="kaart"]` | De eerstvolgende dienst als compacte kaart |
+| `[kerkagenda_diensten]` | De komende diensten als lijst |
+| `[kerkagenda_diensten weergave="kaart"]` | De komende diensten als kaarten |
+| `[kerkagenda_activiteiten]` | De komende activiteiten |
+| `[kerkagenda_abonneren]` | Knop om op de agenda te abonneren |
 
 Alle codes met hun mogelijkheden staan in het beheer bij **Kerkagenda → Instellingen**.
 
 ## Meer lezen
 
 - [Handleiding voor redacteuren](handleiding-redacteuren.html) (download het bestand en open het in een browser)
-- [Wijzigingen per versie](baptistengemeente-de-schutse/readme.txt)
+- [Wijzigingen per versie](kerkagenda/readme.txt)
 - [Indeling van de code](INDELING.md)
 - [Overdracht: keuzes, werkwijze en open punten](OVERDRACHT.md)
 - [Werkafspraken, met security en privacy by design](CLAUDE.md)
@@ -101,11 +111,22 @@ De tests draaien in [WordPress Playground](https://wordpress.org/playground/). D
 tests/test.sh 7.2
 ```
 
-## Gemaakt voor De Schutse
+## Importeren uit Word
 
-Een paar dingen zijn eigen aan deze gemeente en staan vast in de code: de namen en webadressen van de agenda-abonnementen, en de standaardlink naar de online diensten (die is wel aan te passen bij de instellingen). Wil je de plug-in voor een andere kerk gebruiken, pas dan `agenda/class-ical.php` aan. Het importeren uit Word verwacht de opzet van het rooster van De Schutse.
+Het rooster is een `.docx` met een tabel: links de namen van de rijen, daarnaast één kolom per dienst.
 
-De map heet nog `baptistengemeente-de-schutse`, omdat WordPress een plug-in daaraan herkent.
+| Rij | Inhoud |
+|---|---|
+| Datum (verplicht) | Bijvoorbeeld `zondag 03-01-2027`, met eventueel op een nieuwe regel de naam van de dienst, zoals Avondmaal |
+| Voorganger | De spreker |
+| Medewerking | Bijvoorbeeld een koor |
+| Video | Een x betekent: niet online te zien |
+
+Alle andere rijen worden overgeslagen. Er mogen meer tabellen in het bestand staan.
+
+## Herkomst
+
+Kerkagenda is in 2026 gemaakt voor Baptistengemeente de Schutse in Hoogeveen, en sinds versie 2.0.0 geschikt voor andere kerken.
 
 ## Licentie
 

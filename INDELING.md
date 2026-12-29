@@ -1,6 +1,6 @@
 # Indeling van Kerkagenda
 
-Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`.
+Alles van één onderdeel staat in één map van `kerkagenda/`.
 
 | Map | Wat je er aanpast |
 |---|---|
@@ -12,6 +12,7 @@ Alles van één onderdeel staat in één map van `baptistengemeente-de-schutse/`
 | `medewerking` | De lijst met medewerking, zoals koren en combo's |
 | `locaties` | De lijst met locaties en hun adres |
 | `reservekopie` | Exporteren, importeren en alles verwijderen |
+| `overstap` | Overzetten van gegevens uit versie 1.x, en oude codes, blokken en adressen laten werken. Alleen hier staan nog oude namen |
 | `agenda` | Kaarten per maand, het overzicht van diensten en activiteiten samen, abonneerknoppen, iCal en het berekenen van data |
 
 ## Wat staat waar
@@ -41,13 +42,13 @@ Nieuwe klassen en tabbladen meld je aan in `kerkagenda.php`.
 
 ## Niet wijzigen
 
-De mapnaam `baptistengemeente-de-schutse`: met een andere map ziet WordPress dit als een nieuwe plug-in.
+De mapnaam `kerkagenda`: met een andere map ziet WordPress dit als een nieuwe plug-in.
 
-Namen die met `bgds_` beginnen, zoals inhoudstypen, velden, opties en codes, en de adressen van de agenda-abonnementen. Daar hangen bestaande gegevens, pagina's en abonnees aan.
+Namen die met `kagenda_` beginnen, zoals inhoudstypen, velden en opties, de codes met `kerkagenda_`, en de adressen van de agenda-abonnementen. Daar hangen bestaande gegevens, pagina's en abonnees aan.
 
 ## Na een wijziging
 
 1. Versie ophogen: twee keer in het hoofdbestand, en in `readme.txt`.
 2. `tests/test.sh 7.2` en `tests/test.sh 7.1`
-3. `./maak-zip.sh`, daarna `tests/zip-test.sh 7.2` en `tests/zip-test.sh 7.1`
+3. `./maak-zip.sh`, daarna `tests/zip-test.sh 7.2` en `tests/zip-test.sh 7.1`. Test ook de overstap vanaf 1.39.0: `tests/overstap.sh 7.2`, en met de updateknop `tests/overstap.sh 7.2 8.3 knop`; hetzelfde voor 7.1
 4. Vastleggen en uploaden, en daarna op GitHub een release maken met de tag `v1.2.3` (gelijk aan de versie) en `kerkagenda.zip` als bijlage. Pas dan bieden websites de nieuwe versie aan. Een conceptrelease of pre-release telt niet mee.

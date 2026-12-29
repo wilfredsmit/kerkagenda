@@ -1,6 +1,6 @@
 # Overdracht van Kerkagenda
 
-Voor wie de plug-in overneemt: beheerder, ontwikkelaar of een nieuw gesprek met een AI-assistent. Dit document legt uit wat er is gemaakt, waarom het zo is gemaakt en hoe je verdergaat. Bijgewerkt op 29 december 2026, bij versie 1.39.0.
+Voor wie de plug-in overneemt: beheerder, ontwikkelaar of een nieuw gesprek met een AI-assistent. Dit document legt uit wat er is gemaakt, waarom het zo is gemaakt en hoe je verdergaat. Bijgewerkt op 29 december 2026, bij versie 2.0.0.
 
 | Zoek je | Kijk dan in |
 |---|---|
@@ -8,7 +8,7 @@ Voor wie de plug-in overneemt: beheerder, ontwikkelaar of een nieuw gesprek met 
 | Uitleg voor redacteuren | [handleiding-redacteuren.html](handleiding-redacteuren.html) |
 | Welk bestand waarvoor is | [INDELING.md](INDELING.md) |
 | De werkafspraken, ook voor een AI-assistent | [CLAUDE.md](CLAUDE.md) |
-| Alle wijzigingen per versie | [readme.txt](baptistengemeente-de-schutse/readme.txt), onder Changelog |
+| Alle wijzigingen per versie | [readme.txt](kerkagenda/readme.txt), onder Changelog |
 
 ## Uitgangspunten
 
@@ -32,7 +32,7 @@ De plug-in heeft geen buildstap en geen externe bibliotheken. Wat in de map staa
 
 ## Hoe het is ontstaan
 
-De plug-in is van 23 tot en met 28 december 2026 gemaakt met Claude Code, in overleg met de beheerder van de website. Na elke stap werd er getest en zo nodig bijgestuurd. Git begint bij versie 1.14.1; van de versies daarvoor is alleen de lijst met wijzigingen bewaard.
+De plug-in is van 23 tot en met 29 december 2026 gemaakt met Claude Code, in overleg met de beheerder van de website. Na elke stap werd er getest en zo nodig bijgestuurd. Git begint bij versie 1.14.1; van de versies daarvoor is alleen de lijst met wijzigingen bewaard.
 
 | Versies | Wat er bijkwam |
 |---|---|
@@ -42,12 +42,15 @@ De plug-in is van 23 tot en met 28 december 2026 gemaakt met Claude Code, in ove
 | 1.26 – 1.31 | Komend en Verlopen, reservekopie, medewerking, afbeeldingen bij namen |
 | 1.32 – 1.36 | Eigen kleuren en vorm, icoontjes, dupliceren, tabblad Codes |
 | 1.37 – 1.39 | Kleur van titel en icoontjes, details in een venster |
+| 2.0 | Nieuwe map en namen, geschikt voor andere kerken |
 
 ## Keuzes en redenen
 
-**Naam en map verschillen.** De plug-in heet sinds 1.21.1 Kerkagenda, maar de map en de text domain heten nog `baptistengemeente-de-schutse`. Met een andere map ziet WordPress een nieuwe plug-in en werkt bijwerken niet meer.
+**Nieuwe namen in 2.0.0.** Tot en met 1.39.0 heette de map `baptistengemeente-de-schutse` en begonnen alle namen met `bgds_`. Omdat andere kerken de plug-in willen gebruiken, zijn die vervangen door `kerkagenda` en `kagenda_`. `ka_` was te kort en kan botsen met andere plug-ins; `kerkagenda_activiteit` is te lang voor een inhoudstype in WordPress. Alleen de codes voor redacteuren beginnen voluit met `kerkagenda_`. Dit was eenmalig: elke website die 2.x gebruikt, hangt nu aan deze namen.
 
-**Voorvoegsel `bgds_` ligt vast.** Bestaande gegevens, codes op pagina's en instellingen hangen eraan.
+**De overstap staat in één map**, `kerkagenda/overstap`. Die zet de gegevens rechtstreeks in de database om, omdat WordPress de oude soorten niet meer kent. Elke stap mag vaker draaien, dus na een onderbreking komt het vanzelf goed. Nummers en webadressen blijven gelijk, en daarmee de afspraken bij abonnees. De tekst van pagina's wordt niet aangepast; oude codes en blokken worden herkend. Haal deze map pas weg als geen enkele website of agenda-app nog oude namen of adressen gebruikt.
+
+**Wat eigen was aan De Schutse, is een instelling geworden**: de naam in de abonnementen en de link naar de online diensten. Wie van 1.x komt, houdt de oude waarden.
 
 **Preken zijn vervallen.** Die stonden in het eerste plan, maar zijn er op verzoek uitgehaald.
 
@@ -59,7 +62,7 @@ De plug-in is van 23 tot en met 28 december 2026 gemaakt met Claude Code, in ove
 
 **Namen in lijsten.** Sprekers, medewerking en locaties zijn lijsten. Een wijziging geldt daardoor overal. Een naam die nog in gebruik is bij een dienst of activiteit, kun je niet verwijderen.
 
-**Importeren uit Word** neemt bewust geen namen van vrijwilligers over en bewaart het bestand niet. Het verwacht de opzet van het rooster van De Schutse.
+**Importeren uit Word** neemt bewust geen namen van vrijwilligers over en bewaart het bestand niet. Het verwacht een vaste opzet, die in de [README](README.md#importeren-uit-word) staat.
 
 **De paginacache wordt vanzelf geleegd**, ook zodra een dienst voorbij is. Zonder dat bleef op de startpagina een oude dienst staan.
 
@@ -92,12 +95,12 @@ De tests draaien op WordPress 7.1 en 7.2 met PHP 8.3. Ze gebruiken WordPress Pla
 - Wijzig je de naam van een spreker, dan verandert de wijzigingsdatum in het abonnement niet mee. Een agenda-app kan de oude naam dan langer tonen.
 - Vakanties heeft geen tabbladen Komend en Verlopen.
 - Er zijn geen gestructureerde gegevens (schema.org) voor zoekmachines.
-- Namen en adressen van de abonnementen staan vast in `agenda/class-ical.php`.
 
 Niet gedaan: een controle met PHPCS of Plugin Check, en geautomatiseerd testen met Divi. De opmaak met Divi is alleen op de website zelf bekeken.
 
 ## Open punten
 
+- De overstap naar 2.0.0 is door de beheerder geslaagd getest op een kopie van de website; de echte website moet nog over. Let daar op eigen CSS met `.bgds-` en op sjablonen in Divi die alleen voor diensten of activiteiten gelden.
 - Bekijk het venster met details (1.39.0) op de echte website, op de computer en op een telefoon.
 - `[bgds_eerstvolgende_dienst]` kan later misschien weg, omdat `[bgds_diensten weergave="kaart" aantal="1"]` hetzelfde toont. Vervang hem dan eerst op de startpagina.
 - `schermafbeeldingen/dienst.png` is van vóór de icoontjes.

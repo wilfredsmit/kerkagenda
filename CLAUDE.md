@@ -44,8 +44,9 @@ Meet bij een wijziging aan lijsten, agenda of abonnement het aantal databasevrag
 
 - Alleen standaardfuncties van WordPress; geen betaalde diensten, buildstap of externe bibliotheken.
 - Moet werken met het standaard blokthema, met klassieke thema's zoals Divi en met de rol Redacteur.
+- Bruikbaar voor elke kerk: niets van één gemeente vast in de code, maar als instelling. Oude namen staan alleen in de map `overstap`.
 - Nederlandse interface. Alle tijden zijn Europe/Amsterdam, met juiste zomertijd.
-- Wijzig nooit de mapnaam `baptistengemeente-de-schutse`, de text domain, het voorvoegsel `bgds_` of de adressen van de abonnementen.
+- Wijzig nooit de mapnaam en text domain `kerkagenda`, het voorvoegsel `kagenda_`, de codes `kerkagenda_…` of de adressen van de abonnementen.
 - Gegevens blijven bewaard bij bijwerken en verwijderen. Verandert de opslag, zet bestaande gegevens dan om en test dat.
 - Verwijder geen functie of code zonder akkoord.
 

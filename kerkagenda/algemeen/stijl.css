@@ -1,0 +1,412 @@
+/* Standaardkleuren; gelijk aan class-kleuren.php. Aanpassen kan bij Kerkagenda > Instellingen. */
+:root {
+	--kagenda-accent: #8a5d22;
+	--kagenda-vlak: #f4e9da;
+	--kagenda-titel: #1a1a1a;
+	--kagenda-tekst: #1a1a1a;
+	--kagenda-moment: #50504c;
+	--kagenda-kaart: #ffffff;
+	--kagenda-rand: #e9e7e1;
+	--kagenda-schaduw: #3c3214;
+	--kagenda-activiteit-accent: #8a5d22;
+	--kagenda-activiteit-vlak: #f4e9da;
+	--kagenda-activiteit-titel: #1a1a1a;
+	--kagenda-activiteit-tekst: #1a1a1a;
+	--kagenda-activiteit-moment: #50504c;
+	--kagenda-activiteit-kaart: #ffffff;
+	--kagenda-activiteit-rand: #e9e7e1;
+	--kagenda-activiteit-schaduw: #3c3214;
+	--kagenda-vervallen-accent: #5f6368;
+	--kagenda-vervallen-vlak: #ececec;
+
+	/* Vorm, zie class-vorm.php: ronding van 0 (recht) tot 1, en hoe zichtbaar de schaduw is in rust en onder de muis. */
+	--kagenda-ronding: 1;
+	--kagenda-schaduw-rust: 9%;
+	--kagenda-schaduw-zweef: 16%;
+
+	/* Rand om de kaarten, zie class-kleuren.php. */
+	--kagenda-rand-dikte: 1px;
+	--kagenda-activiteit-rand-dikte: 1px;
+}
+
+/* De eerste acht zijn voor diensten; een activiteit gebruikt overal zijn eigen kleuren. */
+.kagenda-kaart.is-activiteit,
+.kagenda-pagina.is-activiteit,
+.kagenda-mini.is-activiteit,
+.kagenda-venster.is-activiteit,
+.kagenda-lichtbak.is-activiteit {
+	--kagenda-accent: var(--kagenda-activiteit-accent);
+	--kagenda-vlak: var(--kagenda-activiteit-vlak);
+	--kagenda-titel: var(--kagenda-activiteit-titel);
+	--kagenda-tekst: var(--kagenda-activiteit-tekst);
+	--kagenda-moment: var(--kagenda-activiteit-moment);
+	--kagenda-kaart: var(--kagenda-activiteit-kaart);
+	--kagenda-rand: var(--kagenda-activiteit-rand);
+	--kagenda-rand-dikte: var(--kagenda-activiteit-rand-dikte);
+	--kagenda-schaduw: var(--kagenda-activiteit-schaduw);
+}
+
+/* Icoontje vóór een tekst; het thema kan afbeeldingen als blok tonen. */
+.kagenda-icoon {
+	display: inline-block;
+	margin-inline-end: 0.15em;
+	vertical-align: -0.2em;
+}
+
+/* Ruimte om de detailpagina in een klassiek thema; een blokthema regelt dit zelf. */
+.kagenda-klassiek {
+	box-sizing: border-box;
+	width: min(100% - 3rem, var(--wp--style--global--wide-size, 1200px));
+	margin-inline: auto;
+	padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+/* Detailpagina van een dienst of activiteit. */
+.kagenda-pagina {
+	container-type: inline-size;
+}
+
+.kagenda-pagina__kop {
+	padding-block-end: 2.25rem;
+	border-bottom: 1px solid color-mix(in srgb, currentcolor 12%, transparent);
+}
+
+.kagenda-pagina__titel {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+/* Titel met rechts de knop Terug, in de stijl van de pijlknoppen van de agenda. Past het langste woord er niet naast, dan staat de knop erboven. */
+.kagenda-pagina__regel {
+	display: flex;
+	flex-wrap: wrap-reverse;
+	gap: 0.75rem 1rem;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.kagenda-pagina__regel .kagenda-pagina__titel {
+	flex: 1;
+	max-width: 100%;
+	padding: 0;
+	overflow-wrap: break-word;
+}
+
+.kagenda-pagina__terug {
+	display: inline-flex;
+	flex: none;
+	gap: 0.35rem;
+	align-items: center;
+	box-sizing: border-box;
+	height: 2.75rem;
+	margin-inline-start: auto;
+	padding-inline: 0.8rem 1.1rem;
+	border: 1px solid var(--kagenda-rand);
+	border-radius: calc(14px * var(--kagenda-ronding));
+	background: var(--kagenda-kaart);
+	box-shadow: 0 4px 10px color-mix(in srgb, var(--kagenda-schaduw) var(--kagenda-schaduw-rust), transparent);
+	color: var(--kagenda-accent);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.kagenda-pagina__terug:focus-visible {
+	outline: 3px solid var(--kagenda-accent);
+	outline-offset: 2px;
+}
+
+@media (hover: hover) {
+	.kagenda-pagina__terug:hover {
+		transform: translateY(-2px) scale(1.02);
+		box-shadow: 0 7px 16px color-mix(in srgb, var(--kagenda-schaduw) var(--kagenda-schaduw-zweef), transparent);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.kagenda-pagina__terug {
+		transition: none;
+	}
+
+	.kagenda-pagina__terug:hover {
+		transform: none;
+	}
+}
+
+.kagenda-pagina__datum {
+	margin: 0.5rem 0 0;
+	font-size: 1.125rem;
+}
+
+.kagenda-pagina__beeld {
+	margin-block-start: 1.75rem;
+}
+
+/* Een staande afbeelding wordt kleiner in plaats van bijgesneden. */
+.kagenda-pagina__beeld img {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: 48rem;
+	margin-inline: auto;
+	border-radius: calc(14px * var(--kagenda-ronding));
+}
+
+.kagenda-pagina__inhoud {
+	display: grid;
+	gap: 2.5rem 3rem;
+	padding-block-start: 2.25rem;
+}
+
+.kagenda-pagina__tekst {
+	max-width: 46rem;
+	overflow-wrap: anywhere;
+}
+
+.kagenda-pagina__tekst :is(h2, h3) {
+	margin: 0 0 0.75rem;
+	font-size: 1.35rem;
+}
+
+.kagenda-pagina__tekst p {
+	margin-block: 0 1.25rem;
+}
+
+/* Rechts: de knop om online te kijken, met de gegevens eronder. */
+.kagenda-pagina__kolom {
+	display: grid;
+	gap: 2rem;
+	align-content: start;
+	justify-items: start;
+}
+
+.kagenda-pagina__zij {
+	display: grid;
+	width: 100%;
+	gap: 2rem;
+	align-content: start;
+	margin: 0;
+	font-size: 1rem;
+	overflow-wrap: anywhere;
+}
+
+.kagenda-pagina__zij dt {
+	margin-block-end: 0.5rem;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+.kagenda-pagina__zij dd {
+	margin: 0;
+	line-height: 1.6;
+}
+
+/* Afbeelding van de spreker, medewerking of locatie; nooit bijgesneden. */
+.kagenda-pagina__foto {
+	display: block;
+	margin-block-start: 0.75rem;
+}
+
+.kagenda-pagina__foto img {
+	display: block;
+	width: auto;
+	max-width: min(100%, 18rem);
+	height: auto;
+	max-height: 18rem;
+	border-radius: calc(14px * var(--kagenda-ronding));
+}
+
+.kagenda-pagina__moment.is-vervallen {
+	text-decoration: line-through;
+}
+
+.kagenda-pagina__knoppen {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	margin-block-start: calc(0.75rem + 15px);
+}
+
+.kagenda-pagina__knop {
+	display: inline-block;
+	padding: 0.4rem 1.1rem;
+	border: 1px solid currentcolor;
+	border-radius: calc(14px * var(--kagenda-ronding));
+	color: inherit;
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+.kagenda-pagina__knop:hover {
+	background: color-mix(in srgb, currentcolor 10%, transparent);
+}
+
+/* Onder het vakje ligt de kleur van de kaart, zodat de tekst net zo leesbaar is als op de kaart. */
+.kagenda-pagina__knop.is-live {
+	--kagenda-knopvlak: var(--kagenda-vlak);
+
+	background: linear-gradient(var(--kagenda-knopvlak), var(--kagenda-knopvlak)), var(--kagenda-kaart);
+	color: var(--kagenda-accent);
+}
+
+.kagenda-pagina__knop.is-live:hover {
+	--kagenda-knopvlak: color-mix(in srgb, var(--kagenda-accent) 12%, var(--kagenda-vlak));
+}
+
+.kagenda-pagina__knop:focus-visible {
+	outline: 3px solid currentcolor;
+	outline-offset: 2px;
+}
+
+@container (min-width: 36rem) {
+	.kagenda-pagina__inhoud:has(.kagenda-pagina__tekst):has(.kagenda-pagina__kolom) {
+		grid-template-columns: 2fr 1fr;
+	}
+
+	/* Zonder tekst staan de gegevens naast elkaar. */
+	.kagenda-pagina__inhoud:not(:has(.kagenda-pagina__tekst)) .kagenda-pagina__zij {
+		grid-template-columns: repeat(3, 1fr);
+		column-gap: 3rem;
+	}
+}
+
+.kagenda-video {
+	margin-block: 1.5em;
+}
+
+.kagenda-video__knop {
+	display: inline-block;
+}
+
+.kagenda-video__uitleg {
+	margin-block: 0.5em 0;
+	font-size: 0.875em;
+}
+
+.kagenda-video__speler {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border: 0;
+}
+
+/* Klassieke thema's laten lijsten inspringen met een zwaardere regel, zoals "#left-area ul"; vandaar !important. */
+.kagenda-lijst {
+	margin-inline: 0 !important;
+	padding: 0 !important;
+	list-style: none !important;
+}
+
+.kagenda-lijst__item {
+	padding-block: 0.75em;
+	border-bottom: 1px solid color-mix(in srgb, currentcolor 20%, transparent);
+}
+
+.kagenda-lijst__moment,
+.kagenda-lijst__extra {
+	display: block;
+	font-size: 0.875em;
+}
+
+.kagenda-lijst__item.is-vervallen .kagenda-lijst__moment,
+.kagenda-lijst__item.is-vervallen a {
+	text-decoration: line-through;
+}
+
+.kagenda-lijst__status {
+	font-size: 0.875em;
+}
+
+/* Een dienst of activiteit in een venster over de pagina, zie lichtbak.js. */
+.kagenda-lichtbak {
+	box-sizing: border-box;
+	width: min(72rem, calc(100vw - 3rem));
+	max-width: none;
+	max-height: calc(100dvh - 3rem);
+	margin: auto;
+	padding: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: 0;
+	border-radius: calc(24px * var(--kagenda-ronding));
+	background: linear-gradient(var(--kagenda-pagina-achtergrond), var(--kagenda-pagina-achtergrond)), Canvas;
+	color: inherit;
+}
+
+.kagenda-lichtbak::backdrop {
+	background: color-mix(in srgb, black 60%, transparent);
+}
+
+/* De pagina erachter blijft staan waar hij stond. */
+html:has(.kagenda-lichtbak[open]) {
+	overflow: hidden;
+	scrollbar-gutter: stable;
+}
+
+/* Het kruisje blijft in beeld tijdens het scrollen en neemt geen ruimte in. */
+.kagenda-lichtbak__balk {
+	position: sticky;
+	z-index: 1;
+	top: 0;
+	display: flex;
+	justify-content: flex-end;
+	height: 0;
+}
+
+.kagenda-lichtbak__sluit {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 2.75rem;
+	height: 2.75rem;
+	margin: 1rem 1rem 0 0;
+	padding: 0;
+	border: 1px solid var(--kagenda-rand);
+	border-radius: calc(14px * var(--kagenda-ronding));
+	/* Een doorzichtige kaartkleur blijft hier leesbaar. */
+	background: linear-gradient(var(--kagenda-kaart), var(--kagenda-kaart)), Canvas;
+	box-shadow: 0 4px 10px color-mix(in srgb, var(--kagenda-schaduw) var(--kagenda-schaduw-rust), transparent);
+	color: var(--kagenda-accent);
+	cursor: pointer;
+}
+
+.kagenda-lichtbak__sluit:focus-visible {
+	outline: 3px solid var(--kagenda-accent);
+	outline-offset: 2px;
+}
+
+.kagenda-lichtbak__inhoud {
+	min-height: 8rem;
+	box-sizing: border-box;
+	padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.kagenda-lichtbak .kagenda-pagina {
+	max-width: none;
+	margin: 0;
+}
+
+.kagenda-lichtbak .kagenda-pagina__titel {
+	padding-inline-end: 3.5rem;
+}
+
+.kagenda-lichtbak .kagenda-pagina__beeld img {
+	max-height: 60dvh;
+}
+
+@media (max-width: 40rem) {
+	.kagenda-lichtbak {
+		width: 100vw;
+		height: 100dvh;
+		max-height: none;
+		border-radius: 0;
+	}
+}

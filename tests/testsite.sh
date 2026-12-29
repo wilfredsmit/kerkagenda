@@ -14,5 +14,5 @@ fs.writeFileSync(".testsite/blueprint.json", JSON.stringify(b));
 '
 exec npx --yes @wp-playground/cli server --wp=7.2 --php=8.3 --port=9400 --wordpress-install-mode="$modus" \
 	--mount-before-install="$site:/wordpress" \
-	--mount="$PWD/baptistengemeente-de-schutse:/wordpress/wp-content/plugins/baptistengemeente-de-schutse" \
+	--mount="$PWD/kerkagenda:/wordpress/wp-content/plugins/kerkagenda" \
 	--mount="$PWD/tests:/tests" --blueprint="$site/blueprint.json"

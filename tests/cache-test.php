@@ -5,7 +5,7 @@
 require '/wordpress/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-use DeSchutse\{Activiteiten, Activiteitentab, Algemeentab, Cache, Diensten, Kleuren, Tijd, Vakanties};
+use Kerkagenda\{Activiteiten, Activiteitentab, Algemeentab, Cache, Diensten, Kleuren, Tijd, Vakanties};
 
 require '/tests/hulp.php';
 update_option( 'timezone_string', 'America/New_York' );
@@ -87,7 +87,7 @@ $script = ob_get_clean();
 klopt( 'script noemt het moment', true, str_contains( $script, 'Date.now()>' . wp_next_scheduled( Cache::TAAK ) * 1000 ) );
 klopt( 'script roept wp-cron.php aan', true, str_contains( $script, 'fetch("' . site_url( 'wp-cron.php' ) . '"' ) );
 $eigen = 0;
-add_action( 'bgds_paginacache_legen', static function () use ( &$eigen ): void {
+add_action( 'kagenda_paginacache_legen', static function () use ( &$eigen ): void {
 	++$eigen;
 } );
 $nep->keer = $eigen = 0;
@@ -112,6 +112,6 @@ delete_option( Kleuren::OPTIE );
 Cache::na_wijziging();
 klopt( 'terug naar de standaard: geleegd', 2, $nep->keer );
 klopt( 'volgende taak staat klaar', true, wp_next_scheduled( Cache::TAAK ) > time() );
-do_action( 'deactivate_baptistengemeente-de-schutse/kerkagenda.php' );
+do_action( 'deactivate_kerkagenda/kerkagenda.php' );
 klopt( 'uitzetten ruimt de taak op', '', gepland() );
 klaar();
