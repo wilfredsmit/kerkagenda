@@ -91,6 +91,7 @@ Alle codes met hun mogelijkheden staan in het beheer bij **Kerkagenda → Instel
 - [Wijzigingen per versie](baptistengemeente-de-schutse/readme.txt)
 - [Indeling van de code](INDELING.md)
 - [Overdracht: keuzes, werkwijze en open punten](OVERDRACHT.md)
+- [Werkafspraken, met security en privacy by design](CLAUDE.md)
 
 ## Testen
 

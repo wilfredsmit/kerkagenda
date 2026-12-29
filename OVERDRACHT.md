@@ -7,11 +7,18 @@ Voor wie de plug-in overneemt: beheerder, ontwikkelaar of een nieuw gesprek met 
 | Wat de plug-in doet en hoe je hem installeert | [README.md](README.md) |
 | Uitleg voor redacteuren | [handleiding-redacteuren.html](handleiding-redacteuren.html) |
 | Welk bestand waarvoor is | [INDELING.md](INDELING.md) |
+| De werkafspraken, ook voor een AI-assistent | [CLAUDE.md](CLAUDE.md) |
 | Alle wijzigingen per versie | [readme.txt](baptistengemeente-de-schutse/readme.txt), onder Changelog |
 
 ## Uitgangspunten
 
-Deze eisen stonden vanaf het begin vast en gelden voor elke wijziging:
+Voor elke wijziging gelden drie principes, uitgewerkt in [CLAUDE.md](CLAUDE.md):
+
+- **Security by design**: beveiliging hoort bij het ontwerp, niet bij een controle achteraf.
+- **Privacy by design**: zo min mogelijk gegevens, en niets van andere partijen laden zonder klik van de bezoeker.
+- **Snel en zuinig**: na elke wijziging wordt nagegaan of de plug-in sneller kan of met minder toe kan.
+
+Daarnaast stonden deze eisen vanaf het begin vast:
 
 - Alleen standaardfuncties van WordPress, geen betaalde diensten.
 - Werkt met het standaard blokthema en met de rol Redacteur.
